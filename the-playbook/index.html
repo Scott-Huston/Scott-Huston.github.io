@@ -5801,9 +5801,11 @@ dialog.camp-dialog[open],.camp-dialog .modalbody{display:flex;flex-direction:col
 .camp-slots,.camp-rotation{display:grid;gap:10px}
 .camp-slot{display:grid;align-items:center;grid-template-columns:26px minmax(0,1.25fr) minmax(145px,.7fr) minmax(0,1.1fr);gap:8px;padding:12px;background:var(--well);border-radius:11px;border:1px solid var(--line)}
 .camp-no{font-size:13px;color:var(--sky);text-align:center}
-.camp-slot select{width:100%;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.camp-slot select{width:100%;min-width:0;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums}
 .camp-staff{display:flex;align-items:center;justify-content:space-between;gap:8px;grid-column:3/-1;color:#b8cde0;font-size:13px}
-.camp-staff button{background:transparent;color:var(--sky)}
+.camp-staff span{line-height:1.5;overflow-wrap:anywhere}
+.camp-staff b{display:block;color:var(--ink)}
+.camp-staff button{flex:none;background:transparent;color:var(--sky)}
 .camp-focus{display:flex;flex-wrap:wrap;align-items:center;column-gap:16px;row-gap:4px;color:#a6bdcf;font-size:12px;grid-column:2/-1}
 .camp-focus b,.camp-focus strong{font-size:13px;color:var(--ink)}
 .camp-focus strong{color:var(--lime)}
@@ -5824,13 +5826,15 @@ dialog.camp-dialog[open],.camp-dialog .modalbody{display:flex;flex-direction:col
 .camp-result>strong{color:var(--sky);font-size:13px;margin-left:auto}
 .camp-result>strong.of-warn{color:#ffd16d}
 .camp-result .camp-focus{width:100%}
-@media(max-width:710px){
- dialog.camp-dialog{--camp-pad:14px}
- .camp-scroll{padding-block:14px;gap:12px}
+@media(max-width:845px){
  .camp-slot{grid-template-columns:24px minmax(125px,.85fr) minmax(0,1.35fr);gap:7px;padding:10px}
  .camp-slot>select:first-of-type,.camp-staff{grid-column:2/-1}
  .camp-slot>select:nth-of-type(2){grid-column:2}
  .camp-reps{margin-left:0}
+}
+@media(max-width:710px){
+ dialog.camp-dialog{--camp-pad:14px}
+ .camp-scroll{padding-block:14px;gap:12px}
  .camp-strategy button{padding:12px}
  .camp-nav{display:grid;gap:0;padding-top:8px}
  .camp-nav .tabs button{flex:1;min-height:40px}
@@ -5848,11 +5852,11 @@ dialog.camp-dialog[open],.camp-dialog .modalbody{display:flex;flex-direction:col
  .camp-side select{min-height:40px}
  .camp-medical summary span{display:block;margin:4px 0 0}
  .camp-injury strong{max-width:116px;text-align:right}
- .camp-slot{grid-template-columns:minmax(122px,.9fr) minmax(0,1.25fr)}
+ .camp-slot{grid-template-columns:128px minmax(0,1fr)}
  .camp-slot>select:first-of-type,.camp-slot>select:nth-of-type(2),.camp-staff,.camp-focus{grid-column:auto}
  .camp-slot>select:first-of-type,.camp-staff,.camp-focus{grid-column:1/-1}
  .camp-no{display:none}
- .camp-slot select{font-size:12px;padding-left:8px}
+ .camp-slot select{min-height:40px;padding-left:8px}
  .camp-focus{column-gap:10px}
  .camp-footer{gap:6px;padding-block:10px}
  .camp-footer button{font-size:13px;padding-inline:10px}
@@ -5860,6 +5864,11 @@ dialog.camp-dialog[open],.camp-dialog .modalbody{display:flex;flex-direction:col
  .camp-strategy button{display:grid;grid-template-columns:96px 1fr;align-items:center;padding:9px 12px}
  .camp-strategy button b,.camp-strategy button span{font-size:12px}
  .camp-result>strong{margin-left:0}
+}
+@media(max-width:450px){
+ .camp-slot{grid-template-columns:minmax(0,1fr)}
+ .camp-staff{flex-wrap:wrap}
+ .camp-staff button{min-height:40px}
 }
 @media(max-height:450px){
  dialog.camp-dialog[open],.camp-dialog .modalbody{display:block;overflow:auto}
@@ -9036,6 +9045,41 @@ window.Drills=(()=>{
   return !physical.has(k)&&Number.isFinite(n)?Math.max(0,Math.min(costs.length,Math.floor(n))):0;
  }
  const total=p=>Object.keys(p.skillDelta||{}).reduce((n,k)=>n+offset(p,k),0);
+ function saved(p,k){
+  const bank=p?.drillWork?.[k];
+  return Number.isFinite(bank)?Math.max(0,bank):0;
+ }
+ // Lifetime credit includes both completed milestones and unspent work.
+ // Existing saves keep their original bank, even after a trade or aging.
+ function progress(p,k){
+  return costs.slice(0,offset(p,k)).reduce((sum,cost)=>sum+cost,saved(p,k));
+ }
+ // The scout's long-term projection follows the same general development
+ // as the skill rating. Do not promise the whole gap from one summer.
+ function projection(p,k){
+  const now=Traits.report(p,k).estimate;
+  const upside=Number.isFinite(p.pot-p.scout)?Math.max(0,p.pot-p.scout):0;
+  return {now,potential:Math.min(99,now+upside)};
+ }
+ // Draw twice on a separate, stable stream for a centered triangular
+ // spread. Switching skills, teams or reopening the menu cannot reroll it.
+ function variation(f,p,game=null){
+  const draw=window.Franchise?.tradeTools?.roleDraw,week=game?.week??f?.week;
+  if(!draw||!p?.id||!Number.isFinite(f?.year)||game&&!Number.isFinite(week))return 1;
+  const key=[f.year,game?week:'camp',game?.seed??f.seed??'',p.id].join('/');
+  const spread=game ? .25 : .70;
+  return 1+spread*(draw('practice/1/'+key)+draw('practice/2/'+key)-1);
+ }
+ const fraction=v=>Math.max(0,Math.min(1,v));
+ function learning(f,p){
+  if(!Number.isFinite(f?.year)||!Number.isFinite(p.age)||!Number.isFinite(p.ceiling-p.ovr))return 1;
+  // Only the simulation uses real runway. A young, inexperienced prospect
+  // with twelve points left learns at 1.6×. A seasoned player at his
+  // ceiling can still refine technique at 0.7×, independent of scout spend.
+  const years=Franchise.experience(f,p);
+  const early=(fraction((30-p.age)/8)+fraction((6-years)/6))/2;
+  return .7+.15*early+(.22+.53*early)*fraction((p.ceiling-p.ovr)/12);
+ }
  function options(p){
   if(!p||total(p)>=careerLimit)return [];
   const keys=new Set(window.Traits.keys(p));
@@ -9050,24 +9094,38 @@ window.Drills=(()=>{
   f.focusSkill=skill;
   return '';
  }
+ function apply(p,k,credit){
+  const level=offset(p,k),bank=p.drillWork??={};
+  bank[k]=saved(p,k)+credit;
+  if(bank[k]<costs[level])return false;
+  (p.skillDelta??={})[k]=level+1;
+  // At most one milestone per session. Keep any extra work just shy
+  // of the next award. There is nothing left to bank at a career cap.
+  if(level+1===costs.length||total(p)>=careerLimit)delete bank[k];
+  else bank[k]=Math.min(costs[level+1]-.01,bank[k]-costs[level]);
+  return true;
+ }
+ function camp(f,p,k,credit){
+  if(!Number.isFinite(credit)||credit<=0||!options(p).some(([skill])=>skill===k))return;
+  // Settle all three practice blocks together. Finishing a milestone
+  // early must never deprive a faster learner of the remaining work.
+  apply(p,k,Math.min(3*5.25,credit*learning(f,p)));
+ }
  function step(f,p,game,credit){
   const k=f.focusSkill;
   if(!k||p.id!==f.focus||!Number.isFinite(credit)||credit<=0)return '';
   const drill=options(p).find(([skill])=>skill===k);
   if(!drill){f.focusSkill='';return ''}
-  // The caller has already included snaps, coaching and morale. A big game
-  // can contribute at most half the first milestone. Film grades stay separate.
-  const level=offset(p,k),bank=p.drillWork??={};
-  bank[k]=(bank[k]||0)+Math.min(3.5,credit);
-  if(bank[k]<costs[level])return '';
-  bank[k]-=costs[level];
-  (p.skillDelta??={})[k]=level+1;
-  const done=level+1===costs.length||total(p)>=careerLimit;
+  // Weekly work includes snaps, coaching and morale before this session.
+  // No individual session can reach the first milestone on its own.
+  const work=Math.min(3.5,credit)*(game?variation(f,p,game):1);
+  if(!apply(p,k,Math.min(5.25,work*learning(f,p))))return '';
+  const done=offset(p,k)===costs.length||total(p)>=careerLimit;
   if(done)f.focusSkill='';
   return 'Practice report · '+p.name+' · '+drill[1]+'. Coaches see progress.'+
    (done?' Targeted work complete. Practice returns to balanced.':'');
  }
- return {options,set,step,offset};
+ return {options,set,step,camp,offset,projection,variation,progress};
 })();
 
 // Week 15 of 2026. Head coach, offensive coordinator, defensive coordinator.
@@ -9194,11 +9252,15 @@ window.Staff=(()=>{
   cache.set(t,{year,oc:hires?.OC,dc:hires?.DC,staff});
   return staff;
  }
- function development(p,prep,f={}){
+ // Coordinators spend more time correcting a specific technique in camp
+ // or a weekly drill. Keep general development on its original curve.
+ function development(p,prep,f={},technical=false){
   if(special.includes(p.pos))return 1;
   const c=team(f,f.club||'SEA');
-  const mark=offense.includes(p.pos)?c.teachO:c.teachD;
-  return 1+(mark-75)*.004+(prep==='practice'?.07:prep==='film'?-.04:0);
+  const mark=offense.includes(p.pos)?c?.teachO:c?.teachD;
+  if(!Number.isFinite(mark))return 1;
+  const teaching=technical?clamp((mark-75)*.012,-.25,.25):(mark-75)*.004;
+  return 1+teaching+(prep==='practice'?.07:prep==='film'?-.04:0);
  }
  // Small changes in expected rushing yards, before player matchups and
  // the breakaway roll. The reference point is Seattle's opening staff.
@@ -15545,11 +15607,14 @@ function updatePlayers(f,game,post=false,units){
   const trainingPlan=t===f.club?window.Staff?.development(p,f.prep,f)??1:1;
   const allocation=t===f.club?training:1;
   const development=window.Character?.development(f,p,t,room)??1;
-  const credit=boost*trainingPlan*allocation*(t===f.club&&f.recovery?.82:1)*fit*(window.Morale?.factor(p)??1)*(t===f.club?staff*(.65+f.chemistry/285+f.owner.trust/800):1)*development;
+  const morale=window.Morale?.factor(p)??1;
+  const credit=plan=>boost*plan*allocation*(t===f.club&&f.recovery?.82:1)*fit*morale*(t===f.club?staff*(.65+f.chemistry/285+f.owner.trust/800):1)*development;
   const drill=focused&&f.focusSkill&&window.Drills;
-  p.training+=credit*(drill?.67:1);
+  p.training+=credit(trainingPlan)*(drill?.67:1);
   if(drill){
-   const note=drill.step(f,p,game,credit);
+   // Reuse the workload, replacing the general teaching rate exactly once.
+   const technical=window.Staff?.development(p,f.prep,f,true)??1;
+   const note=drill.step(f,p,game,credit(technical));
    if(note)msg(f,note);
   }
   const trained=p.training>=5,shown=p.scout;
@@ -30542,6 +30607,7 @@ function suggest(f,plan=f.camp,t=f.club){
  };
  for(const slot of slots)if(slot)mark(slot);
  const grade=p=>t===f.club?p.scout:p.study?.[0]??p.scout;
+ const upside=p=>Math.max(0,(t===f.club?p.pot:p.study?.[1]??p.pot)-grade(p));
  const priority=p=>grade(p)+Math.min(5,27-p.age)*2+(starters.has(p)?8:0);
  const pool=roster.filter(p=>!used.has(p.id)).sort((a,b)=>priority(b)-priority(a));
  const projects={role:[],pair:[],skill:[]};
@@ -30566,7 +30632,10 @@ function suggest(f,plan=f.camp,t=f.club){
   if(list.length){
    const normal=list.filter(k=>!['block','cover','run','escape'].includes(k)||['T','G','C','ILB','MLB'].includes(p.pos));
    const target=(normal.length?normal:list).sort((a,b)=>Traits.priorGrade(p,a)-Traits.priorGrade(p,b))[0];
-   projects.skill.push({kind:'skill',id:p.id,target,rank:priority(p)});
+   // Judge the return on a drill using this staff's estimated headroom.
+   // Don't let the manager's scouting spending change rival selections.
+   const growth=Math.min(16,upside(p))*1.25+Math.max(0,27-p.age);
+   projects.skill.push({kind:'skill',id:p.id,target,rank:priority(p)+growth});
   }
  }
  for(const [kind,rows] of Object.entries(projects)){
@@ -30593,7 +30662,11 @@ function practice(f,plan){
    if(!slot)continue;
    const {id,target,kind}=slot,p=roster.find(q=>q.id===id);
    if(!p)continue;
-   const rate=budget*(window.Staff?.development(p,null,staff)??1)*
+   // One draw per player and camp. Less variation in timing and position
+   // reps, where the scheduled workload determines most of the result.
+   const variation=Drills.variation(f,p);
+   const rate=budget*(kind==='skill'?variation:1+.3*(variation-1))*
+    (window.Staff?.development(p,null,staff,true)??1)*
     (window.Character?.development(f,p,t,room)??1)*(window.Morale?.factor(p)??1);
    let before,after,reps,startGrade;
    if(kind==='role'){
@@ -30615,16 +30688,12 @@ function practice(f,plan){
     after=Connections.link(null,p,q).n;
    }else if(kind==='skill'&&skills(p).includes(target)){
     if(managed)startGrade=Traits.report(p,target).estimate;
-    const work={focus:p.id,focusSkill:target};
     before=Drills.offset(p,target);
-    // Three blocks of work use the same costs and career cap as weekly
-    // practice. Bank unspent progress, stop at one earned point.
-    reps=0;
-    for(let n=0;n<3&&Drills.offset(p,target)===before;n++){
-     const credit=Math.min(3.5,2.5*rate);
-     Drills.step(work,p,null,credit);reps+=credit;
-    }
-    reps=Math.round(reps*10)/10;
+    // Apply all three blocks together so early success never costs the
+    // player practice time. Save unused credit toward his next milestone.
+    const start=Drills.progress(p,target);
+    Drills.camp(f,p,target,7.5*rate);
+    reps=Math.round((Drills.progress(p,target)-start)*10)/10;
     after=Drills.offset(p,target);
     if(managed&&f.focus===id&&f.focusSkill&&!skills(p).includes(f.focusSkill))f.focusSkill='';
    }else continue;
@@ -38955,7 +39024,13 @@ function drillMenu(p){
  if(p.id!==f.focus||!window.Drills)return '';
  const options=Drills.options(p);
  if(!options.length)return '';
- return `<label class="of-focus-row">Practice focus ${sel('focusSkill',[['','Balanced'],...options].map(([key,title])=>opt(key,title,f.focusSkill||'')).join(''),'Practice skill')}</label><div class="of-note">Individual drills trade some general development for extra work on one skill. Game reps help reinforce it.</div>`;
+ const selected=f.focusSkill||'';
+ const drills=options.map(([key,title])=>{
+  const {now,potential}=Drills.projection(p,key);
+  return opt(key,`${title} · ${now} → ${potential}`,selected);
+ });
+ return `<label class="of-focus-row">Practice focus ${sel('focusSkill',opt('','Balanced',selected)+drills.join(''),'Practice skill · Scout grades, current to potential')}</label>
+  <div class="of-note">Scout grades show current → potential. A drill trades some general development for work on one skill. Gains vary with age and game reps.</div>`;
 }
 
 // Awards follow the player ID between clubs. Keep the team and position
@@ -42704,6 +42779,12 @@ function campBoardAction(a,v){
 // even when the manager closes the dialog after changing just the player.
 const campKinds={role:'New position',pair:'QB chemistry',skill:'Skill drill'};
 const campPlayer=id=>f.teams[club()].find(p=>p.id===id);
+// Lead with the comparison so a narrow selector can trim the end of a
+// long name without hiding either grade. Chemistry uses the same normalized
+// scale as Unit chemistry. Shared reps themselves have no fixed cap.
+const campPlayerLabel=p=>p.pos+' · '+p.scout+' → '+p.pot+' · '+p.name+
+ (p.age?' · '+p.age+'y':'')+(p.rookie===f.year?' · Rookie':'');
+const campBond=link=>Math.round(link.level*100)+'/100';
 function campTarget(p,kind,target,compare=false){
  if(kind==='role'){
   const name=target==='DT'?'One-gap tackle':positionNames[target]||target;
@@ -42713,10 +42794,19 @@ function campTarget(p,kind,target,compare=false){
  }
  if(kind==='pair'){
   const q=campPlayer(target);
-  return q?q.pos+' '+q.name:'Former teammate';
+  if(!q)return 'Former teammate';
+  return (compare?campBond(Connections.link(null,p,q))+' · ':'')+q.pos+' '+q.name;
  }
- const skill=Traits.label(p,target);
- return compare?skill+' · '+Traits.report(p,target,g).estimate:skill;
+ const skill=p.pos==='P'&&target==='accuracy'?'Directional punting':Traits.label(p,target);
+ if(!compare)return skill;
+ const {now,potential}=Drills.projection(p,target);
+ return skill+' · '+now+' → '+potential;
+}
+function campTeacher(p){
+ if(officeGroups.ST.includes(p.pos))return '';
+ const role=['QB','RB','FB','WR','TE','T','G','C'].includes(p.pos)?'OC':'DC';
+ const report=CoachEvaluation.report(f,club(),role);
+ return report?`<span>${role} ${esc(Hiring.current(f,role).name)} · Teaching est. <b>${report.teaching}</b></span>`:'';
 }
 function campFocus(p,slot,entry){
  const {kind,target}=slot;
@@ -42732,31 +42822,35 @@ function campFocus(p,slot,entry){
  if(kind==='pair'){
   const q=campPlayer(target);
   if(!q)return '';
-  const {n,label}=Connections.link(null,p,q);
+  const link=Connections.link(null,p,q);
   const timing=entry?entry.before.toLocaleString('en-US')+' → ':'';
-  return `<span><b>${label}</b> · ${timing}${n.toLocaleString('en-US')} shared reps</span>${entry?'':'<span>Work on timing and trust.</span>'}`;
+  return `<span>Chemistry <strong>${campBond(link)}</strong> · ${link.label}</span><span>${timing}${link.n.toLocaleString('en-US')} shared reps</span>`;
  }
- const grade=Traits.report(p,target,g).estimate;
- const result=entry?.after>entry?.before?'Drill milestone reached · +'+(entry.after-entry.before):'Progress carries into weekly practice.';
- return `<span>Staff grade ${initial==null?'':'<b>'+initial+'</b> → '}<b>${grade}</b></span><span>${result}</span>`;
+ const {now,potential}=Drills.projection(p,target);
+ if(!entry)return `<span>Current <b>${now}</b> → Potential <strong>${potential}</strong></span>${campTeacher(p)}`;
+ const result=entry.after>entry.before?'Drill milestone reached · +'+(entry.after-entry.before):
+  (entry.reps>=5?'Solid':'Light')+' progress · Carries into weekly practice';
+ return `<span>${initial==null?'':'Start <b>'+initial+'</b> → '}Now <b>${now}</b> · Potential <strong>${potential}</strong></span><span>${result}</span>`;
 }
 function campEditor(i,slot,roster,suggestion){
  const player=slot&&campPlayer(slot.id);
  const options=opt('','Let staff choose',slot?.id||'')+roster.map(p=>{
-  const label=p.pos+' · '+p.name+(p.rookie===f.year?' · Rookie':'');
-  return Object.keys(Camp.choices(f,p,i)).length?opt(p.id,label,slot?.id):'';
+  return Object.keys(Camp.choices(f,p,i)).length?opt(p.id,campPlayerLabel(p),slot?.id):'';
  }).join('');
- const pick=sel('camp-player-'+i,options,'Player for slot '+(i+1));
+ const pick=sel('camp-player-'+i,options,'Player for slot '+(i+1)+', current scout grade and potential');
  const n=`<b class="camp-no">${i+1}</b>`;
  if(!player){
   const p=suggestion&&campPlayer(suggestion.id);
-  const label=p?esc(p.name+' · '+campTarget(p,suggestion.kind,suggestion.target)):'Choose a player to get started.';
+  const label=p?`<b>${esc(campPlayerLabel(p))}</b>
+    ${suggestion.kind==='pair'?'Chemistry ':''}${esc(campTarget(p,suggestion.kind,suggestion.target,true))}${suggestion.kind==='role'?' fully proficient':''}`:
+    'Choose a player to get started.';
   return `<div class="camp-slot">${n}${pick}<div class="camp-staff">
    <span>${label}</span>${p?btn('camp-adopt','Edit pick','small',i,'aria-label="Edit staff pick for slot '+(i+1)+'"'):''}</div></div>`;
  }
  const {kind,target}=slot,choices=Camp.choices(f,player,i);
  const mode=sel('camp-kind-'+i,Object.keys(choices).map(k=>opt(k,campKinds[k],kind)).join(''),'Focus for slot '+(i+1));
- const aim=sel('camp-target-'+i,(choices[kind]||[]).map(k=>opt(k,campTarget(player,kind,k,true),target)).join(''),'Training target for slot '+(i+1));
+ const comparison={role:'current and fully proficient',pair:'chemistry out of 100',skill:'current and potential'};
+ const aim=sel('camp-target-'+i,(choices[kind]||[]).map(k=>opt(k,campTarget(player,kind,k,true),target)).join(''),'Training target for slot '+(i+1)+', '+comparison[kind]);
  return `<div class="camp-slot">${n}${pick}${mode}${aim}<div class="camp-focus">${campFocus(player,slot)}</div></div>`;
 }
 function campEmphasis(plan){
@@ -42784,9 +42878,9 @@ function campPlanner(plan){
  const roster=f.teams[club()].slice().sort((a,b)=>order.indexOf(a.pos)-order.indexOf(b.pos)||b.scout-a.scout||a.name.localeCompare(b.name));
  const suggestions=plan.slots.includes(null)?CampWork.suggest(f):[];
  return `<div><h3>Individual work</h3>
-   <p>Pick three players or leave slots to the staff. Select a quarterback to build chemistry with a receiver.</p></div>
+   <p>Scout estimates show current → potential. Choose a QB to work on chemistry.</p></div>
    <div class="camp-slots">${plan.slots.map((s,i)=>campEditor(i,s,roster,suggestions[i])).join('')}</div>
-   <p class="camp-hint">${plan.slots.some(s=>s?.kind==='role')?'Full proficiency assumes today’s skills and can take several camps. ':''}Practice runs OTAs and camp drills. Injuries can carry into Week 1.</p>`;
+   <p class="camp-hint">Young players with room to grow learn faster. Results vary. ${(suggestions.length?suggestions:plan.slots).some(s=>s?.kind==='role')?'Full proficiency assumes today’s skills and can take several camps. ':''}OTA and camp injuries can carry into Week 1.</p>`;
 }
 function campProgress(plan){
  const missed=(plan.skipped||[]).map(item=>
