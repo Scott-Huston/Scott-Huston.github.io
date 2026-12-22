@@ -3437,17 +3437,27 @@ dialog.player-report{
 @container scout (max-width:440px){
  .sh-grades .pr-range{grid-template-columns:1fr;gap:6px;margin-top:3px}
 }
-.pr-ratings .pr-group{min-width:0}
+/* Reused for draft and camp comparisons. Both fills use the same 35–99 axis. */
+.pr-group{min-width:0;font-variant-numeric:tabular-nums}
 .pr-ratings .pr-group:only-of-type{grid-column:span 2}
-.pr-ratings .pr-group h3{margin:0 0 11px;font-size:16px}
-.pr-group dl{display:grid;gap:10px;margin:0}
-.pr-grade{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;line-height:1.15}
-.pr-grade dt{font-size:13px;color:#d2e2f0;font-weight:500}
-.pr-grade dd{font-size:16px;font-weight:700;margin:0}
-.pr-grade i{display:block;height:6px;border-radius:2px}
-.pr-grade>i{grid-column:1/-1;background:var(--stroke);position:relative;overflow:hidden}
+.pr-grade-head,.pr-grade{
+ display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 28px 52px 52px;
+ gap:3px 7px;line-height:1.2
+}
+.pr-grade-head{margin-bottom:9px}
+.pr-group .pr-grade-head h3{font-size:14px;margin:0;overflow-wrap:anywhere}
+.pr-grade-head span{font-size:11px;font-weight:600;color:#bbcedf;text-align:right}
+.pr-group dl{display:grid;gap:7px;margin:0}
+.pr-grade dt{font-size:13px;color:#d2e2f0;font-weight:500;overflow-wrap:anywhere}
+.pr-grade dd{font-size:15px;font-weight:700;margin:0;color:var(--ink);text-align:right}
+.pr-grade .pr-upside{color:var(--comparison)}
+.pr-grade .pr-training{color:#bbcedf;font-size:12px;font-weight:500}
+.pr-grade i{display:block;height:5px;border-radius:2px}
+.pr-grade>i{
+ grid-column:1/-1;position:relative;overflow:hidden;
+ background:linear-gradient(90deg,var(--comparison) var(--potential),var(--stroke) var(--potential))
+}
 .pr-grade i i{background:var(--positive)}
-.pr-group:last-child .pr-grade i i{background:var(--comparison)}
 .pr-grade>i:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(100% - 1px),var(--well) 0);background-size:25% 100%;opacity:.68}
 .pr-context{display:grid;grid-template-columns:repeat(3,1fr);background:var(--raised);border-top:1px solid var(--stroke);padding:11px 21px}
 .pr-context>div{display:grid;gap:3px;align-content:center;line-height:1.3}
@@ -3524,13 +3534,7 @@ dialog.player-report{
 }
 .pr-evidence>summary{cursor:pointer;color:var(--sky);font-size:13px;font-weight:600;line-height:1.5;padding-block:6px}
 .pr-evidence>div{display:grid;gap:12px;align-items:start}
-@container ratings (min-width:680px){
- .pr-group:has(.pr-grade:nth-child(5)) .pr-grade{grid-template-columns:105px 1fr 24px;gap:6px}
- .pr-group:has(.pr-grade:nth-child(5)) .pr-grade>i{grid-area:1 / 2}
- .pr-group:has(.pr-grade:nth-child(5)) .pr-grade dd{text-align:right}
- .pr-group:has(.pr-grade:nth-child(5)) dl{gap:7px}
-}
-@container ratings (max-width:679px){
+@container ratings (max-width:789px){
  .pr-ratings{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 19px;padding:15px}
  .pr-ratings .pr-grades{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:start;border:0;border-bottom:1px solid var(--stroke);padding:0 0 13px;gap:6px}
  .pr-ratings .pr-grades>div,.pr-ratings .pr-grades .pr-overall{display:grid;gap:5px;margin:0;align-content:start}
@@ -3548,21 +3552,19 @@ dialog.player-report{
  .pr-context>div+div{padding-left:10px}
  .pr-context .pr-price{text-align:right}
  .pr-grade dt{font-size:12px}
- .pr-ratings .pr-group h3{font-size:14px;margin-bottom:11px}
- .pr-grade dd{font-size:15px}
+}
+@container ratings (max-width:535px){
+ .pr-ratings{grid-template-columns:minmax(0,1fr)}
 }
 @container ratings (max-width:420px){
  .pr-ratings{padding:13px;gap:13px 16px}
- .pr-grade{gap:4px}
- .pr-grade i{height:5px}
- .pr-group dl{gap:10px}
+ .pr-grade-head,.pr-grade{column-gap:4px}
  .pr-context>div>span{font-size:11px}
  .pr-grade dt{font-size:12px;letter-spacing:-.01em}
 }
 @container ratings (max-width:295px){
  .pr-ratings,.pr-context{padding:10px}
  .pr-ratings{gap:11px 13px}
- .pr-group dl{gap:8px}
  .pr-ratings .pr-group h3{font-size:13px}
  .pr-grade dt{font-size:11px}
  .pr-grade dd{font-size:14px}
@@ -5800,6 +5802,7 @@ dialog.camp-dialog[open],.camp-dialog .modalbody{display:flex;flex-direction:col
 .camp-injury b{overflow-wrap:anywhere}
 .camp-slots,.camp-rotation{display:grid;gap:10px}
 .camp-slot{display:grid;align-items:center;grid-template-columns:26px minmax(0,1.25fr) minmax(145px,.7fr) minmax(0,1.1fr);gap:8px;padding:12px;background:var(--well);border-radius:11px;border:1px solid var(--line)}
+.camp-skill{grid-template-columns:26px minmax(0,1fr) 136px 296px}
 .camp-no{font-size:13px;color:var(--sky);text-align:center}
 .camp-slot select{width:100%;min-width:0;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums}
 .camp-staff{display:flex;align-items:center;justify-content:space-between;gap:8px;grid-column:3/-1;color:#b8cde0;font-size:13px}
@@ -5828,6 +5831,7 @@ dialog.camp-dialog[open],.camp-dialog .modalbody{display:flex;flex-direction:col
 .camp-result .camp-focus{width:100%}
 @media(max-width:845px){
  .camp-slot{grid-template-columns:24px minmax(125px,.85fr) minmax(0,1.35fr);gap:7px;padding:10px}
+ .camp-skill{grid-template-columns:24px 136px minmax(0,1fr)}
  .camp-slot>select:first-of-type,.camp-staff{grid-column:2/-1}
  .camp-slot>select:nth-of-type(2){grid-column:2}
  .camp-reps{margin-left:0}
@@ -5844,6 +5848,10 @@ dialog.camp-dialog[open],.camp-dialog .modalbody{display:flex;flex-direction:col
  .camp-injury{grid-template-columns:minmax(0,1fr) auto}
  .camp-injury span{grid-row:2;grid-column:1/-1}
 }
+@media(max-width:556px){
+ .camp-skill>select{min-height:40px}
+ .camp-skill>select:nth-of-type(n+2){grid-column:2/-1}
+}
 @media(max-width:520px){
  .camp-nav .tabs button{font-size:13px;padding-inline:6px;white-space:nowrap}
  .camp-steps{gap:1px}
@@ -5854,7 +5862,7 @@ dialog.camp-dialog[open],.camp-dialog .modalbody{display:flex;flex-direction:col
  .camp-injury strong{max-width:116px;text-align:right}
  .camp-slot{grid-template-columns:128px minmax(0,1fr)}
  .camp-slot>select:first-of-type,.camp-slot>select:nth-of-type(2),.camp-staff,.camp-focus{grid-column:auto}
- .camp-slot>select:first-of-type,.camp-staff,.camp-focus{grid-column:1/-1}
+ .camp-slot>select:first-of-type,.camp-skill>select:nth-of-type(n+2),.camp-staff,.camp-focus{grid-column:1/-1}
  .camp-no{display:none}
  .camp-slot select{min-height:40px;padding-left:8px}
  .camp-focus{column-gap:10px}
@@ -5864,6 +5872,9 @@ dialog.camp-dialog[open],.camp-dialog .modalbody{display:flex;flex-direction:col
  .camp-strategy button{display:grid;grid-template-columns:96px 1fr;align-items:center;padding:9px 12px}
  .camp-strategy button b,.camp-strategy button span{font-size:12px}
  .camp-result>strong{margin-left:0}
+}
+@media(max-width:369px){
+ .camp-skill>select:last-of-type{font-weight:500;font-size:12px;padding-left:5px;letter-spacing:-.2px}
 }
 @media(max-width:450px){
  .camp-slot{grid-template-columns:minmax(0,1fr)}
@@ -5895,6 +5906,7 @@ dialog.camp-dialog[open],.camp-dialog .modalbody{display:flex;flex-direction:col
 .cb-inspect:hover,.cb-inspect[aria-expanded=true]{text-decoration:underline;text-underline-offset:3px}
 .cb-evidence{grid-column:1/-1;border-radius:8px;background:var(--well);color:var(--muted);padding:10px 12px;line-height:1.6}
 .cb-evidence b{color:var(--ink)}
+.cb-evidence .pr-group{margin-top:10px;color:var(--ink)}
 .cb-picked{background:var(--accent-soft)}
 .cb-picked button{border-color:var(--accent);color:var(--accent)}
 .cb-blocked{grid-column:1/-1;color:var(--muted);font-size:12px}
@@ -6480,12 +6492,9 @@ dialog.camp-dialog[open],.camp-dialog .modalbody{display:flex;flex-direction:col
  .player-report .pr-ratings .pr-grades span{font-size:clamp(11px,3.3vw,12px)}
  .player-report .pr-ratings .pr-overall em{line-height:1.25}
  .player-report .pr-ratings .pr-group{grid-column:1/-1}
- .player-report .pr-ratings .pr-group h3{font-size:14px;margin-bottom:6px}
+ .player-report .pr-grade-head{margin-bottom:6px}
  .player-report .pr-group dl{gap:5px}
- .player-report .pr-grade{grid-template-columns:44% minmax(0,1fr) 23px;gap:7px}
  .player-report .pr-grade dt{font-size:clamp(12px,3.45vw,13px);line-height:1.25}
- .player-report .pr-grade dd{text-align:right;font-size:15px}
- .player-report .pr-grade>i{grid-area:1/2}
  .player-report .pr-full .pr-sample{padding:0 11px 10px}
  .player-report .pr-context{padding:10px 11px}
  .player-report .pr-evidence>summary{padding-block:11px}
@@ -8720,6 +8729,24 @@ window.Aging=(()=>{
  const curve=p=>curves[p.pos]||curves.LB;
  const since=(p,a)=>Math.max(0,p.age-a);
 
+ // Recognition is retained while mixed skills still depend on whether
+ // the player can get there. Track the neutral scout and simulation peaks
+ // separately. Returning to an earlier level never earns the same gap twice.
+ const retention={reads:1,identify:1,poise:.65,pickup:.6,zone:.5};
+ const mentalPositions=new Set('QB RB HB FB OL LT LG C G T RG RT OT OG CB NB FS SS S SAF DB'.split(' '));
+ function remember(p){
+  if(!mentalPositions.has(p.pos))return;
+  const [best=0,scout=0]=p.mentalPeak||[];
+  // Let scouts revise early impressions. Start anchoring their estimates
+  // when this position enters its decline phase, after the learning years.
+  const opinion=p.age<curve(p)[1]?0:Math.max(scout,p.study?.[0]??p.scout??0);
+  p.mentalPeak=[Math.max(best,p.ovr??0),opinion];
+ }
+ function skillBase(p,key,grade,internal=false){
+  const peak=p.mentalPeak?.[internal?0:1],weight=retention[key];
+  return weight>0&&peak>grade?grade+Math.round((peak-grade)*weight):grade;
+ }
+
  // Use the age entering the new season. Every player consumes exactly five
  // independent draws, including those who beat the usual late-career decline.
  function step(p,rng){
@@ -8743,7 +8770,8 @@ window.Aging=(()=>{
   const [,peak,late]=curve(p),a=since(p,25),b=since(p,28),c=since(p,late);
   const physical=1.15*a+.65*b+.25*c;
   const technique=Math.min(9,.3*Math.min(since(p,22),8)+.48*since(p,peak)+.14*c);
-  const strength=Math.min(5,.34*since(p,peak)+.15*c);
+  const leverage=Math.min(5,.34*since(p,peak)+.15*c);
+  const recognition=.3*Math.min(since(p,22),8)+.45*Math.min(since(p,peak),4);
   let adj;
   switch(key){
    case 'speed': case 'burst': adj=-physical;break;
@@ -8757,11 +8785,13 @@ window.Aging=(()=>{
    case 'rushMove': adj=-physical*.22;break;
    case 'passSet': adj=-.29*b-.21*c;break;
    case 'power': adj=-.47*since(p,31)-.28*c;break;
-   case 'block': case 'runStop': case 'strength': adj=strength;break;
-   case 'zone': case 'hands': case 'route':
+   case 'strength': adj=.2*Math.min(since(p,23),4)-.27*since(p,31)-.18*since(p,35);break;
+   case 'block': case 'runStop': adj=leverage;break;
+   case 'zone': adj=.62*recognition;break;
+   case 'hands': case 'route':
    case 'press': case 'release': adj=.62*technique;break;
    case 'accuracy': adj=.77*technique;break;
-   case 'reads': case 'poise': case 'pickup': case 'identify': adj=technique;break;
+   case 'reads': case 'poise': case 'pickup': case 'identify': adj=recognition;break;
    default:return 0;
   }
   return Math.round(adj)||0;
@@ -8782,7 +8812,7 @@ window.Aging=(()=>{
   if(p.age<=peak)return 'Most players at this position are near their peak at this age.';
   return note;
  }
- return {step,skill,retirement,describe};
+ return {step,remember,skillBase,skill,retirement,describe};
 })();
 
 // Published Next Gen Stats observations, not comprehensive career maxima.
@@ -8940,8 +8970,11 @@ function estimate(p,key,internal=false){
  const shift=window.Traits?.ageOffset(p,key)||0;
  const link=key==='strength'?.48:key==='quickness'?.28:.20;
  const grade=(internal?p.ovr:p.scout)??x.base;
+ // Let an early decline affect strength normally. Past eight points
+ // below the entry grade, each additional point costs only 0.20 here.
+ const retained=key==='strength'&&p.age>age ? .28*Math.max(0,x.base-grade-8) : 0;
  const hidden=internal?variation(p.id||p.pos,'true'+key+(p.originTrait??p.trait)+p.fit)*x.spread[key]*.76:0;
- return Math.round(clamp(x[key]-startingLoss+shift+link*(grade-x.base)+hidden,35,99));
+ return Math.round(clamp(x[key]-startingLoss+shift+link*(grade-x.base)+retained+hidden,35,99));
 }
 function workouts(p){
  if(p.generated)return [];
@@ -9054,12 +9087,79 @@ window.Drills=(()=>{
  function progress(p,k){
   return costs.slice(0,offset(p,k)).reduce((sum,cost)=>sum+cost,saved(p,k));
  }
- // The scout's long-term projection follows the same general development
- // as the skill rating. Do not promise the whole gap from one summer.
- function projection(p,k){
-  const now=Traits.report(p,k).estimate;
-  const upside=Number.isFinite(p.pot-p.scout)?Math.max(0,p.pot-p.scout):0;
-  return {now,potential:Math.min(99,now+upside)};
+ // Growth assumptions. Mental skills mature later than athletic ones.
+ // Physical projections use the general-rating links in Physical.estimate.
+ const recognition={prime:32,pace:1.10,link:1.05};
+ const technique={prime:30,pace:1,link:.95};
+ const movement={prime:27,pace:.86,link:.72};
+ const explosiveness={prime:26,pace:.72,link:.50};
+ const families={
+  reads:recognition,identify:recognition,pickup:recognition,poise:recognition,zone:recognition,
+  route:technique,hands:technique,passSet:technique,block:technique,runStop:technique,
+  accuracy:technique,longSnap:technique,press:technique,release:technique,rushMove:technique,
+  escape:movement,rush:movement,man:movement,cover:movement,deep:movement,
+  run:explosiveness,burst:explosiveness,power:explosiveness,
+  speed:{prime:25,pace:.45,link:.20},quickness:{prime:26,pace:.52,link:.28},
+  strength:{prime:30,pace:.70,link:.48}
+ };
+ const familyOf=(p,k)=>k==='deep'&&p.pos==='QB'?technique:families[k]||technique;
+ const chartedMobility=(p,k)=>p.pos==='QB'&&(k==='run'||k==='escape')&&ProData.evidence?.[p.id]?.[k];
+ // The staff sees a noisy signal of a player's aptitude, not the complete
+ // simulation value. Cache each stable signal separately for live snaps.
+ const signals={report:new WeakMap(),private:new WeakMap()};
+ function aptitude(p,k,internal){
+  const source=internal?'private':'report',cache=signals[source];
+  let skills=cache.get(p);
+  if(!skills)cache.set(p,skills=Object.create(null));
+  if(skills[k]===undefined){
+   const draw=Franchise.tradeTools.roleDraw,id=p.id+'/'+k;
+   const shared=draw('aptitude/'+id),extra=draw('aptitude/'+source+'/'+id);
+   skills[k]=2*(.75*shared+.25*extra)-1;
+  }
+  return skills[k];
+ }
+ // Traits already follows each OVR point. Apply only the difference for
+ // that skill, once to the lifetime gain, never to past seasons on load.
+ // Physical estimates and charted QB movement have their own OVR links.
+ function adjustment(p,k,internal=false){
+  const gain=p?.naturalGrowth;
+  if(!Number.isFinite(gain)||gain<=0||physical.has(k)||chartedMobility(p,k))return 0;
+  const extra=familyOf(p,k).link-1+.19*aptitude(p,k,internal);
+  return Math.max(-3,Math.min(3,Math.round(gain*extra)))||0;
+ }
+ const fraction=v=>Math.max(0,Math.min(1,v));
+ // Both sides use this curve. Callers supply either the public scouting
+ // grades or their simulation counterparts. Never mix the two sets.
+ function development(p,k,now,overall,ceiling,years,talent){
+  const family=familyOf(p,k);
+  const early=(fraction((family.prime-(p.age??26))/8)+fraction((6-years)/6))/2;
+  const upside=Math.max(0,ceiling-overall);
+  const level=offset(p,k),left=physical.has(k)?0:Math.min(costs.length-level,careerLimit-total(p));
+  // Refining an elite skill is harder than bringing a weak one up to
+  // the player's usual standard. Each previous milestone uses some room.
+  const catchup=fraction((overall-now+12)/24)-.5;
+  const room=1-.35*fraction((now-72)/27);
+  const fit=1+.19*talent+.24*catchup;
+  const pace=.7+.15*early+(.22+.53*early)*fraction(upside/12);
+  const rate=pace*family.pace*fit*room*(1-.045*level);
+  const link=chartedMobility(p,k) ? .4 : family.link;
+  const natural=upside*link*(.55+.45*early);
+  const focused=left*family.pace*(.45+.40*early);
+  const gain=Math.min(99-now,Math.round((natural+focused)*fit*room));
+  return {gain,rate};
+ }
+ function projection(p,k,report){
+  const independent=report?.independent,base=independent&&p.study;
+  const now=typeof report==='number'?report:report?.estimate??
+   (independent?Traits.independentReport(p,k):Traits.report(p,k)).estimate;
+  const overall=base?.[0]??p.scout??now,ceiling=base?.[1]??p.pot??overall;
+  const elapsed=Math.max(0,(p.age??23)-(p.entryAge??23));
+  const years=Franchise.experience({year:(p.rookie||2026)+elapsed},p)||0;
+  const {gain,rate}=development(p,k,now,overall,ceiling,years,aptitude(p,k,false));
+  // Use one scale across rosters and prospects. Reserve High for a
+  // projected pace at least 40% above a standard session.
+  const trainability=gain<1||rate<.76?'Low':rate>=1.40?'High':'Medium';
+  return {now,potential:now+gain,trainability};
  }
  // Draw twice on a separate, stable stream for a centered triangular
  // spread. Switching skills, teams or reopening the menu cannot reroll it.
@@ -9070,15 +9170,10 @@ window.Drills=(()=>{
   const spread=game ? .25 : .70;
   return 1+spread*(draw('practice/1/'+key)+draw('practice/2/'+key)-1);
  }
- const fraction=v=>Math.max(0,Math.min(1,v));
- function learning(f,p){
+ function learning(f,p,k){
   if(!Number.isFinite(f?.year)||!Number.isFinite(p.age)||!Number.isFinite(p.ceiling-p.ovr))return 1;
-  // Only the simulation uses real runway. A young, inexperienced prospect
-  // with twelve points left learns at 1.6×. A seasoned player at his
-  // ceiling can still refine technique at 0.7×, independent of scout spend.
-  const years=Franchise.experience(f,p);
-  const early=(fraction((30-p.age)/8)+fraction((6-years)/6))/2;
-  return .7+.15*early+(.22+.53*early)*fraction((p.ceiling-p.ovr)/12);
+  return development(p,k,Traits.value(p,k),p.ovr,p.ceiling,
+   Franchise.experience(f,p),aptitude(p,k,true)).rate;
  }
  function options(p){
   if(!p||total(p)>=careerLimit)return [];
@@ -9109,7 +9204,7 @@ window.Drills=(()=>{
   if(!Number.isFinite(credit)||credit<=0||!options(p).some(([skill])=>skill===k))return;
   // Settle all three practice blocks together. Finishing a milestone
   // early must never deprive a faster learner of the remaining work.
-  apply(p,k,Math.min(3*5.25,credit*learning(f,p)));
+  apply(p,k,Math.min(3*5.25,credit*learning(f,p,k)));
  }
  function step(f,p,game,credit){
   const k=f.focusSkill;
@@ -9119,13 +9214,13 @@ window.Drills=(()=>{
   // Weekly work includes snaps, coaching and morale before this session.
   // No individual session can reach the first milestone on its own.
   const work=Math.min(3.5,credit)*(game?variation(f,p,game):1);
-  if(!apply(p,k,Math.min(5.25,work*learning(f,p))))return '';
+  if(!apply(p,k,Math.min(5.25,work*learning(f,p,k))))return '';
   const done=offset(p,k)===costs.length||total(p)>=careerLimit;
   if(done)f.focusSkill='';
   return 'Practice report · '+p.name+' · '+drill[1]+'. Coaches see progress.'+
    (done?' Targeted work complete. Practice returns to balanced.':'');
  }
- return {options,set,step,camp,offset,projection,variation,progress};
+ return {options,set,step,camp,offset,projection,variation,progress,adjustment};
 })();
 
 // Week 15 of 2026. Head coach, offensive coordinator, defensive coordinator.
@@ -9919,11 +10014,18 @@ window.Traits=(()=>{
  if(!window.Aging||p.entryAge==null||p.age<=p.entryAge)return 0;
  return window.Aging.skill(p,k)-window.Aging.skill({pos:p.pos,age:p.entryAge},k);
  }
- function prior(p,k){return basePrior(p,k)+ageOffset(p,k)+(window.Drills?.offset(p,k)||0)}
+ function technicalGrade(p,k,overall,internal=false,variation=0){
+  const base=window.Aging?.skillBase?.(p,k,overall,internal)??overall;
+  const growth=p.naturalGrowth?window.Drills?.adjustment?.(p,k,internal)??0:0;
+  // Banked drill points start at the actual skill floor, even when the
+  // underlying specialty (e.g. a tackle in coverage) would be below 35.
+  const grade=clamp(base+basePrior(p,k)+ageOffset(p,k)+growth+variation);
+  return Math.min(99,grade+(window.Drills?.offset(p,k)||0));
+ }
  // Assignment fit needs a repeatable technical profile before scouting
  // spend or game observations, without consulting the simulation value.
  function priorGrade(p,k){
-  return clamp((p.study?.[0]??p.scout??p.league??70)+prior(p,k));
+  return technicalGrade(p,k,p.study?.[0]??p.scout??p.league??70);
  }
  function basePrior(p,k){
  const src=historical[p.id]?.[k];
@@ -9952,14 +10054,16 @@ window.Traits=(()=>{
  if(!p)return 72;
  if(physical(k))return Physical.estimate(p,k,true);
  if(!keys(p).includes(k))return p.ovr;
- const offset=prior(p,k),salt=(p.originTrait??p.trait)+p.fit;
+ const salt=(p.originTrait??p.trait)+p.fit;
  const evidence=historical[p.id]?.[k]?.[1]||0;
+ let overall=p.ovr,spread=evidence>=75?3:evidence>12?6:10;
  if(p.pos==='QB'&&historical[p.id]?.[k]&&['speed','run','escape'].includes(k)){
-  const base=opening.get(p.id),spread=evidence>=90?3:evidence>24?6:10;
-  // A measured sprint is less sensitive to uncertainty in a backup's arm.
-  return Math.round(clamp(base+offset+(p.ovr-base)*(k==='speed'?.2:.4)+noise(p,'ability'+salt+k)*spread))
+  const base=opening.get(p.id);
+  // Charted mobility is less sensitive to changes in a passer's arm.
+  overall=base+(p.ovr-base)*(k==='speed'?.2:.4);
+  spread=evidence>=90?3:evidence>24?6:10;
  }
- return Math.round(clamp(p.ovr+offset+noise(p,'ability'+salt+k)*(evidence>=75?3:evidence>12?6:10)))
+ return Math.round(technicalGrade(p,k,overall,true,noise(p,'ability'+salt+k)*spread));
  }
  function observed(g,p,k){
  const x=p.observations?.[k],y=g?.observations?.[p.id]?.[k];
@@ -9990,7 +10094,7 @@ window.Traits=(()=>{
  const snapSlope=.04;
  const snapRisk=grade=>clamp(.0472*Math.exp((77-grade)*snapSlope),.02,.10);
  function snapReport(p,n,w,scale){
-  const before=clamp(p.scout+prior(p,'longSnap'));
+  const before=technicalGrade(p,'longSnap',p.scout);
   const expected=snapRisk(before);
   const observedRate=(180*expected+n-w)/(180+n);
   const estimate=Math.round(clamp(before+Math.log(expected/observedRate)/snapSlope));
@@ -10001,7 +10105,7 @@ window.Traits=(()=>{
  // split these contests evenly. Shrink toward the staff's prior because
  // opponent quality, leverage and athleticism all affect a single rep.
  function pressReport(p,k,n,w,scale){
-  const before=clamp(p.scout+prior(p,k));
+  const before=technicalGrade(p,k,p.scout);
   // Equal tools split 50/50. At 60% technique weight, one technical
   // point changes those odds by roughly 0.6 percentage points.
   const slope=.006,expected=clamp(.5+slope*(before-75),.3,.7);
@@ -10022,7 +10126,7 @@ window.Traits=(()=>{
  const init=physical(k)?Math.min(15,Physical.profile(p).spread[k]+Math.floor((p.age-(p.entryAge??p.age))/3)):sample>=90?5:sample>=25?8:sample>0?10:k==='pickup'?14:raw.confidence==='High'?9:13;
  const width=Math.max(3,Math.round(init*scale/Math.sqrt(1+n/6)));
  // Film is a noisy estimate, never a readout of true ability.
- const before=physical(k)?Physical.estimate(raw,k):clamp(raw.scout+prior(p,k));
+ const before=physical(k)?Physical.estimate(raw,k):technicalGrade(p,k,raw.scout);
  if(!n&&scale===1)return bounds(Math.round(clamp(before)),n,w,width);
  const baseline=k==='quickness'?(p.pos==='T'?.83:['OLB','DE'].includes(p.pos)?.17:['CB','FS','SS','MLB','ILB'].includes(p.pos)?.35:.65):k==='strength'?.54:p.pos==='QB'&&k==='speed'?.21:{run:.53,escape:.8,reads:.84,identify:.78,pickup:.82,passSet:.82,rushMove:.17,runStop:.48,block:.52,man:.37,zone:.37,cover:.37,speed:.57,deep:.47,poise:.51,burst:.18,accuracy:.69,hands:.69,route:.69,rush:.49,power:.74}[k]||.5;
  const actual=value(p,k);
@@ -15312,12 +15416,15 @@ function cutPlan(f,p,game){
  option&&option.remaining<0&&option.remaining<=option.priorRoom?'The guaranteed salary and replacement would exceed the '+(f.year+2)+' cap.':'');
  return {before,after,now,next,error,...option};
 }
+// Only mandatory retirement rules out an unpaid future year. A player's
+// private likelihood of retiring is never part of an offer preview.
+const finalSeason=p=>window.Aging?.retirement({pos:p.pos,age:p.age+1})===1;
 // Keep unsigned players in the transaction ledger. In later seasons some
 // higher-rated veterans don't take in-season offers. League opinion and age
 // stay fixed through a season, independent of scout spending and other deals.
 function takingOffers(f,p){
  if(f.phase==='offseason'){
-  if(f.retiring?.includes(p.id))return false;
+  if(f.retiring?.includes(p.id)||finalSeason(p))return false;
   if(window.Market?.status(f).closed)return false;
   if(p.rookie===f.year+1)return f.draft?.year===f.year+1&&!window.Draft?.pending(f);
   return true;
@@ -15340,6 +15447,7 @@ function signingPlan(f,p,offer){
  const unavailable=m&&!takingOffers(f,p);
  const psError=m&&p.poolStatus==='PS'?window.PracticeSquad?.signingError(f,p):'';
  const error=f.retiring?.includes(p.id)?'This player has decided to retire.':
+  future&&finalSeason(p)?'This player will retire before the new contract starts.':
   p.psElevated?'Promote this player before negotiating a contract.':psError?psError:
   unavailable&&f.phase!=='offseason'?'This player is not taking in-season offers.':
   unavailable?(window.Market?.status(f).closed?'Free agency has closed.':'Rookies become available after the draft.'):
@@ -15580,6 +15688,13 @@ function gameWork(snaps,stSnaps=0){
  const reps=Math.max(0,snaps)+.4*Math.max(0,stSnaps);
  return 1.8*reps/(60+reps);
 }
+// Count only gains actually earned from here on. Older saves have no
+// counter, and a decline never erases technique already learned.
+function develop(p,next){
+ const gain=next-p.ovr;
+ if(gain>0)p.naturalGrowth=(p.naturalGrowth||0)+gain;
+ p.ovr=next;
+}
 function updatePlayers(f,game,post=false,units){
  window.Stats?.record(f,game,post);
  window.PracticeEvidence?.commit(f,game);
@@ -15621,7 +15736,7 @@ function updatePlayers(f,game,post=false,units){
   if(trained){
    p.training-=5;
    unstudy(p);
-   if(p.age<=(p.pos==='QB'?32:['G','C','T','K','P'].includes(p.pos)?30:p.pos==='RB'?26:27)&&p.ovr<p.ceiling&&noise(f)<.58)p.ovr++;
+   if(p.age<=(p.pos==='QB'?32:['G','C','T','K','P'].includes(p.pos)?30:p.pos==='RB'?26:27)&&p.ovr<p.ceiling&&noise(f)<.58)develop(p,p.ovr+1);
    const old=p.scout;
    p.scout=clamp(p.scout+clamp(p.ovr-p.scout+rand(f,3),-2,2));
    p.pot=Math.max(p.pot,p.scout);
@@ -15656,9 +15771,17 @@ function archiveClubYear(f,players=[...f.teams[f.club],...(f.released||[])]){
 // roster intact until rollover so the final game and reports still work.
 function announceRetirements(f,unsigned){
  f.retiring=[];
+ // Capture this career's seed once. A late-career veteran can walk away
+ // under contract without changing the draws for expiring players.
+ const contractKey='retirement:'+f.seed+':'+f.year+':';
  const announce=(p,team,free=false)=>{
   const risk=window.Aging.retirement({pos:p.pos,ovr:p.ovr,age:p.age+1});
-  if(!risk||risk<1&&(!free&&p.years>1||noise(f)>=risk))return;
+  if(!risk)return;
+  if(risk<1){
+   if(!free&&p.years>1){
+    if(risk<=.5||roleDraw(contractKey+p.id)>=risk*.25)return;
+   }else if(noise(f)>=risk)return;
+  }
   f.retiring.push(p.id);
   (f.retirements??=[]).push({id:p.id,name:p.name,pos:p.pos,team,year:f.year,age:p.age,...(p.clubYears?.length?{clubYears:p.clubYears}:{})});
   if(team===f.club){
@@ -15730,12 +15853,13 @@ function offseason(f,game){
 function evolve(f,p,age=true) {
  const shown=p.scout;
  unstudy(p);
+ window.Aging.remember?.(p);
  const evidence=window.PlayerEvidence?.renewal(f,p);
  const old=p.scout;
  p.entryAge??=p.age;
  if(age)p.age++;
  const {change,ceilingLoss}=window.Aging.step(p,()=>noise(f));
- p.ovr=clamp(p.ovr+change,45,p.ceiling);
+ develop(p,clamp(p.ovr+change,45,p.ceiling));
  p.ceiling=Math.max(p.ovr,p.ceiling-ceilingLoss);
  p.scout=clamp(Math.round(.32*old+.68*p.ovr)+rand(f,evidence?.scout??(p.confidence==='High'?3:6)),48,99);
  p.league=clamp(Math.round(.4*p.league+.6*p.ovr)+rand(f,evidence?.league??5),48,99);
@@ -22940,16 +23064,16 @@ const profiles=new WeakMap();
 // Many skills are queried for the same job in one snap. Cache the public
 // inputs, leaving play assignments and accumulated reps live.
 function profile(p,view){
- const overall=base(p);
+ const overall=base(p),growth=p.naturalGrowth,peak=p.mentalPeak?.[1];
  let x=profiles.get(p),training=0;
  if(p.skillDelta)for(const k in p.skillDelta)training+=p.skillDelta[k];
- if(!view&&x&&x.overall===overall&&x.age===p.age&&x.pos===p.pos&&x.training===training)return x;
+ if(!view&&x&&x.overall===overall&&x.age===p.age&&x.pos===p.pos&&x.training===training&&x.growth===growth&&x.peak===peak)return x;
  const raw=p.study&&!view?Object.create(p,{scout:{value:overall}}):p;
  const body=window.Physical?.profile(raw);
  const grade=k=>view&&window.Traits&&(p.study||p.observations?.[k]||view.g?.observations?.[p.id]?.[k])?
   Traits.report(p,k,view.g).estimate:null;
  const athletic=k=>grade(k)??window.Physical?.estimate(raw,k);
- x={overall,age:p.age,pos:p.pos,training,height:body?.height??74,weight:body?.weight??225,
+ x={overall,age:p.age,pos:p.pos,training,growth,peak,height:body?.height??74,weight:body?.weight??225,
     speed:athletic('speed')??75,quick:athletic('quickness')??75,strength:athletic('strength')??75,
     history:window.RoleHistory?.roles(p)||[]};
  const skill=k=>grade(k)??window.Traits?.priorGrade?.(p,k)??75;
@@ -30599,16 +30723,28 @@ function suggest(f,plan=f.camp,t=f.club){
  const slots=Array.from({length:3},(_,i)=>plan?.slots?.[i]||null);
  if(slots.every(Boolean))return slots;
  const roster=f.teams[t].filter(eligible),used=new Set(),jobs=new Set();
- const unit=Franchise.chart({...f,teams:{[t]:roster},restingIds:[]},t),starters=new Set(Object.values(unit));
+ const unit=Franchise.chart({...f,teams:{[t]:roster},restingIds:[]},t);
+ const starters=new Map(Object.entries(unit).map(([role,p])=>[p,role]));
  const mark=slot=>{
   used.add(slot.id);
   if(slot.kind==='pair')used.add(slot.target);
   if(slot.kind==='role')jobs.add(roleKey(slot.target));
  };
  for(const slot of slots)if(slot)mark(slot);
- const grade=p=>t===f.club?p.scout:p.study?.[0]??p.scout;
- const upside=p=>Math.max(0,(t===f.club?p.pot:p.study?.[1]??p.pot)-grade(p));
+ const view={independent:t!==f.club};
+ const grade=p=>view.independent?p.study?.[0]??p.scout:p.scout;
  const priority=p=>grade(p)+Math.min(5,27-p.age)*2+(starters.has(p)?8:0);
+ // Prefer the techniques the assignment actually calls for. A guard
+ // playing tackle needs pass sets more than interior run blocking.
+ const core={
+  QB:['accuracy','deep','poise','reads'],RB:['rush','burst','pickup'],FB:['pickup'],
+  X:['route','hands','release'],Z:['deep','route'],S:['route','hands'],WR:['route','hands','deep','release'],
+  TE:['route','hands','block'],T:['passSet'],C:['identify'],G:['block','passSet'],
+  DT:['rushMove'],NT:['runStop'],EDGE:['rushMove','runStop'],LB:['cover','runStop'],
+  CB:['man','zone','press'],NB:['man','zone','runStop'],
+  FS:['zone'],SS:['zone','runStop']
+ };
+ const ease={High:1.25,Medium:1,Low:.65};
  const pool=roster.filter(p=>!used.has(p.id)).sort((a,b)=>priority(b)-priority(a));
  const projects={role:[],pair:[],skill:[]};
  const qb=roster.includes(unit.QB)?unit.QB:null;
@@ -30622,21 +30758,25 @@ function suggest(f,plan=f.camp,t=f.club){
    const {goal,remaining}=progress(p,target);
    if(remaining<=0)continue;
    const current=unit[target]===p||target==='CB1'&&unit.CB2===p;
-   const report=RoleFit.report(p,target,{independent:t!==f.club});
+   const report=RoleFit.report(p,target,view);
    // Cross-training a reserve should have a plausible payoff. Don't
    // reassign a veteran starter just to use an available project.
    if(!current&&(starters.has(p)||goal>900||report.proficient<grade(p)-6))continue;
    projects.role.push({kind:'role',id:p.id,target,rank:priority(p)+(current?50:0)+report.proficient-report.grade});
   }
-  const list=skills(p);
-  if(list.length){
-   const normal=list.filter(k=>!['block','cover','run','escape'].includes(k)||['T','G','C','ILB','MLB'].includes(p.pos));
-   const target=(normal.length?normal:list).sort((a,b)=>Traits.priorGrade(p,a)-Traits.priorGrade(p,b))[0];
-   // Judge the return on a drill using this staff's estimated headroom.
-   // Don't let the manager's scouting spending change rival selections.
-   const growth=Math.min(16,upside(p))*1.25+Math.max(0,27-p.age);
-   projects.skill.push({kind:'skill',id:p.id,target,rank:priority(p)+growth});
+  const job=starters.get(p)||p.pos,focus=core[job]||core[Franchise.marketGroup(job)];
+  let target,best=-1;
+  for(const k of skills(p)){
+   const {now,potential,trainability}=Drills.projection(p,k,view);
+   if(now>=99)continue;
+   const room=Math.min(16,Math.max(0,potential-now));
+   // Later milestones cost more work. Projected ceilings are estimates,
+   // so give a small amount of credit for refining an established skill.
+   const relevance=!focus||focus.includes(k)?1:.45;
+   const value=(room+2)*relevance*(ease[trainability]??1)/(1+.25*Drills.offset(p,k));
+   if(value>best){target=k;best=value}
   }
+  if(target)projects.skill.push({kind:'skill',id:p.id,target,rank:priority(p)+best});
  }
  for(const [kind,rows] of Object.entries(projects)){
   if(kind!=='skill'&&slots.some(s=>s?.kind===kind))continue;
@@ -35970,8 +36110,10 @@ function draftProfile(id){
  ${slot.round===1?'<div class="of-note">First round · Decide on a fifth-year option after season three.</div>':''}
  ${error?'<div class="of-warn">'+esc(error)+' You can hold his rights until the season starts.</div>':'<div class="of-note">'+money(space)+' projected space after signing in '+d.year+'. Submitting this pick is final.</div>'}
  ${btn('draft-submit',error?'Draft and hold rights':'Draft '+esc(p.name),'primary',slot.id+'|'+p.id)}</div>`:!available?'<div class="of-note">'+esc(p.bio)+' · '+money(salary)+'/yr</div>':''}
- <section class="of-box attr-card"><div class="attr-heading"><h3>Likely range by skill</h3></div>
- ${Traits.ranges(p,skills.map(s=>s.key))}</section>
+ <section class="of-box stack">
+ ${ratingGroup(p,'Scout estimates',skills.map(s=>s.key))}
+ <details class="attr-card"><summary>Likely range by skill</summary>
+ ${Traits.ranges(p,skills.map(s=>s.key))}</details></section>
  <div class="of-note">All grades are estimates. League opinion can differ from your scouts. No professional snaps yet.</div>
  <div class="spread of-wrap">${btn('close','Back')}${available?btn('draft-watch',d.watch.includes(id)?'Remove from saved':'Save prospect','small',id):''}</div>
  </div>`,d.year+' · Simulated prospect · '+p.pos);
@@ -37868,20 +38010,38 @@ function longSnapNote(p,r,range){
 }
 function ratingGroup(p,title,keys){
  if(!keys.length)return '';
- let noteBelow='';
+ const athletic=keys.every(key=>key==='stamina'||Physical.keys.includes(key));
+ const drills=athletic?null:new Set(Drills.options(p).map(([key])=>key));
+ const heading=athletic?'Age +3y':'Training';
+ const explanation=athletic?'Age +3y shows the change from aging alone at today’s overall grade.':'How readily a skill improves with focused practice';
+ // Keep player identity stable for stamina. Never copy hidden attributes.
+ const older=athletic&&Number.isFinite(p.age)?{id:p.id,name:p.name,pos:p.pos,age:p.age+3}:null;
+ const ageChange=(key,current)=>{
+  if(!older)return '—';
+  const delta=key==='stamina'?Energy.stamina(older)-current:Aging.skill(older,key)-Aging.skill(p,key);
+  return delta<0?'−'+Math.abs(delta):delta>0?'+'+delta:'0';
+ };
+ const scale=n=>(n-35)*100/64+'%';
+ let noteBelow=athletic?`<p class="of-note">${explanation}</p>`:'';
  const row=key=>{
   const stamina=key==='stamina',label=stamina?'Stamina':Traits.label(p,key);
   const r=stamina?{estimate:Energy.stamina(p)}:Traits.report(p,key,g);
   const range=stamina?'Slows fatigue':`${r.lo}–${r.hi} · ${r.confidence} confidence`;
   if(key==='longSnap')noteBelow=longSnapNote(p,r,range);
-  const width=(r.estimate-35)*100/64;
+  const forecast=stamina?null:Drills.projection(p,key,r);
+  const comparison=athletic?ageChange(key,r.estimate):drills.has(key)?forecast.trainability:'No drill';
   const guide=Traits.description(key);
   const note=guide?'. '+guide:'';
   return `<div class="pr-grade" data-skill="${key}" title="${esc(label+' · '+range+note)}">
    <dt>${esc(label)}</dt><dd>${r.estimate}</dd>
-   <i aria-hidden="true"><i style="width:${width}%"></i></i></div>`;
+   <dd class="pr-upside" aria-label="${forecast?'Potential '+forecast.potential:'No projection'}">${forecast?.potential??'—'}</dd>
+   <dd class="pr-training" aria-label="${heading} · ${comparison}">${comparison}</dd>
+   <i aria-hidden="true" style="--potential:${scale(forecast?.potential??r.estimate)}"><i style="width:${scale(r.estimate)}"></i></i></div>`;
  };
- return `<section class="pr-group"><h3>${title}</h3><dl>${keys.map(row).join('')}</dl>${noteBelow}</section>`;
+ return `<section class="pr-group">
+  <div class="pr-grade-head"><h3>${esc(title)}</h3><span>Now</span><span>Potential</span>
+   <span title="${explanation}">${heading}</span></div>
+  <dl>${keys.map(row).join('')}</dl>${noteBelow}</section>`;
 }
 // Today's grades use the same 35–99 axis on both profile tabs. Older
 // reports retain the original opinions without reconstructed intervals.
@@ -39020,17 +39180,28 @@ function physicalRoster(list){
  <tbody>${rows.map(p=>`<tr><td><span class="of-num">#${p.num}</span>${officeP(p)}</td><td>${p.pos}</td>${status?p.statusCell:''}${Physical.keys.map(k=>cell(p,k)).join('')}${window.Energy?`<td>${officeGrade(p.stamina)}</td><td class="${p.wear>5?'of-warn':''}">${p.wear.toFixed(1)}</td>`:''}<td>${p.age}</td><td>${Math.floor(p.height/12)}′${p.height%12}″</td><td>${p.weight} lb</td><td>${p.peak?p.peak.toFixed(2):'—'}</td></tr>`).join('')}</tbody></table>${rows.length?'':'<p class="muted">No players in this group.</p>'}</div>
  <div class="of-note">Grades run from 35 to 99. Narrower bands mean more confidence. Stamina slows fatigue. Wear above 5 out of 35 affects play. Select a player for speed sources.</div>`;
 }
+// Camp and weekly practice compare the same public skill projections.
+const drillLegend='Scout grades show current → potential. Trainability estimates how readily a skill improves with practice.';
+function drillLabel(title,{now,potential,trainability}){
+ return `${title} · ${now} → ${potential} · ${trainability}`;
+}
+function drillSummary({now,potential,trainability}){
+ return `<span>Current <b>${now}</b> → Potential <strong>${potential}</strong></span> <span>Trainability <b>${esc(trainability)}</b></span>`;
+}
 function drillMenu(p){
  if(p.id!==f.focus||!window.Drills)return '';
  const options=Drills.options(p);
  if(!options.length)return '';
  const selected=f.focusSkill||'';
+ let summary='';
  const drills=options.map(([key,title])=>{
-  const {now,potential}=Drills.projection(p,key);
-  return opt(key,`${title} · ${now} → ${potential}`,selected);
+  const projection=Drills.projection(p,key);
+  if(key===selected)summary=drillSummary(projection);
+  return opt(key,drillLabel(title,projection),selected);
  });
- return `<label class="of-focus-row">Practice focus ${sel('focusSkill',opt('','Balanced',selected)+drills.join(''),'Practice skill · Scout grades, current to potential')}</label>
-  <div class="of-note">Scout grades show current → potential. A drill trades some general development for work on one skill. Gains vary with age and game reps.</div>`;
+ return `<label class="of-focus-row">Practice focus ${sel('focusSkill',opt('','Balanced',selected)+drills.join(''),'Practice skill · Scout grades, current to potential, and trainability')}</label>
+  ${summary?'<div class="of-focus-row">'+summary+'</div>':''}
+  <div class="of-note">${drillLegend} Drills trade some general development for focused work. Gains vary with age and game reps.</div>`;
 }
 
 // Awards follow the player ID between clubs. Keep the team and position
@@ -42543,10 +42714,6 @@ function campBoardButton(key,label,v='',cls='small',more=''){
  return btn('camp-board-'+key,label,cls,v,more);
 }
 const campCost=n=>(n<0?'−':'')+money(Math.abs(n));
-function campScoutSkills(p){
- const skill=Traits.keys(p).slice(0,4).map(k=>esc(Traits.label(p,k))+' <b>'+Traits.report(p,k,g).estimate+'</b>');
- return skill.length?'<div>Scout estimates · '+skill.join(' · ')+'</div>':'';
-}
 function campScoutDetail(p,r){
  const latest=r?.after||PlayerEvidence.report(f,p).scout;
  const prior=r?.before;
@@ -42554,7 +42721,7 @@ function campScoutDetail(p,r){
  return `<div class="cb-evidence">
    <div>Scout range <b>${prior?range(prior)+' → ':''}${range(latest)}</b> · ${esc(latest.confidence)} confidence</div>
    ${prior?`<div>Overall <b>${prior.scout} → ${latest.scout}</b> · Potential <b>${prior.pot} → ${latest.pot}</b></div>`:''}
-   ${campScoutSkills(p)}
+   ${ratingGroup(p,'Scout estimates',Traits.keys(p))}
   </div>`;
 }
 function campOffer(candidate,status){
@@ -42799,8 +42966,7 @@ function campTarget(p,kind,target,compare=false){
  }
  const skill=p.pos==='P'&&target==='accuracy'?'Directional punting':Traits.label(p,target);
  if(!compare)return skill;
- const {now,potential}=Drills.projection(p,target);
- return skill+' · '+now+' → '+potential;
+ return drillLabel(skill,Drills.projection(p,target));
 }
 function campTeacher(p){
  if(officeGroups.ST.includes(p.pos))return '';
@@ -42826,8 +42992,9 @@ function campFocus(p,slot,entry){
   const timing=entry?entry.before.toLocaleString('en-US')+' → ':'';
   return `<span>Chemistry <strong>${campBond(link)}</strong> · ${link.label}</span><span>${timing}${link.n.toLocaleString('en-US')} shared reps</span>`;
  }
- const {now,potential}=Drills.projection(p,target);
- if(!entry)return `<span>Current <b>${now}</b> → Potential <strong>${potential}</strong></span>${campTeacher(p)}`;
+ const projection=Drills.projection(p,target);
+ if(!entry)return drillSummary(projection)+campTeacher(p);
+ const {now,potential}=projection;
  const result=entry.after>entry.before?'Drill milestone reached · +'+(entry.after-entry.before):
   (entry.reps>=5?'Solid':'Light')+' progress · Carries into weekly practice';
  return `<span>${initial==null?'':'Start <b>'+initial+'</b> → '}Now <b>${now}</b> · Potential <strong>${potential}</strong></span><span>${result}</span>`;
@@ -42849,9 +43016,9 @@ function campEditor(i,slot,roster,suggestion){
  }
  const {kind,target}=slot,choices=Camp.choices(f,player,i);
  const mode=sel('camp-kind-'+i,Object.keys(choices).map(k=>opt(k,campKinds[k],kind)).join(''),'Focus for slot '+(i+1));
- const comparison={role:'current and fully proficient',pair:'chemistry out of 100',skill:'current and potential'};
+ const comparison={role:'current and fully proficient',pair:'chemistry out of 100',skill:'current, potential and trainability'};
  const aim=sel('camp-target-'+i,(choices[kind]||[]).map(k=>opt(k,campTarget(player,kind,k,true),target)).join(''),'Training target for slot '+(i+1)+', '+comparison[kind]);
- return `<div class="camp-slot">${n}${pick}${mode}${aim}<div class="camp-focus">${campFocus(player,slot)}</div></div>`;
+ return `<div class="camp-slot${kind==='skill'?' camp-skill':''}">${n}${pick}${mode}${aim}<div class="camp-focus">${campFocus(player,slot)}</div></div>`;
 }
 function campEmphasis(plan){
  const sides=[['offense','Offense'],['defense','Defense']];
@@ -42878,7 +43045,7 @@ function campPlanner(plan){
  const roster=f.teams[club()].slice().sort((a,b)=>order.indexOf(a.pos)-order.indexOf(b.pos)||b.scout-a.scout||a.name.localeCompare(b.name));
  const suggestions=plan.slots.includes(null)?CampWork.suggest(f):[];
  return `<div><h3>Individual work</h3>
-   <p>Scout estimates show current → potential. Choose a QB to work on chemistry.</p></div>
+   <p>${drillLegend} Choose a QB to work on chemistry.</p></div>
    <div class="camp-slots">${plan.slots.map((s,i)=>campEditor(i,s,roster,suggestions[i])).join('')}</div>
    <p class="camp-hint">Young players with room to grow learn faster. Results vary. ${(suggestions.length?suggestions:plan.slots).some(s=>s?.kind==='role')?'Full proficiency assumes today’s skills and can take several camps. ':''}OTA and camp injuries can carry into Week 1.</p>`;
 }
