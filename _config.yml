@@ -22,6 +22,7 @@ description: A collection of projects and thoughts
 navbar-links:
   About Me: "about_me"
   Projects:
+    - The Playbook: "projects/the-playbook/"
     - Overtone: "projects/overtone/"
     - Yelp Insights: "Yelp_Insights"
     - Robo Romo: "Robo_Romo"
