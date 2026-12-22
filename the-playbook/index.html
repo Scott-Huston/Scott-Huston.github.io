@@ -2821,10 +2821,14 @@ dialog .stack:has(>[data-a=dotSub]) .choice {padding:10px 13px}
 .play-mix .mix-key{justify-content:end;margin-bottom:4px}
 .front-office .pay-chart{padding-block:14px;display:grid;gap:10px}
 .pay-title,.pay-year{display:flex;align-items:center;gap:10px;justify-content:space-between}
-.pay-year{display:grid;grid-template-columns:44px 108px minmax(60px,1fr) 110px;font-size:14px}
+.pay-heading{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
+.pay-heading span{font-size:12px;color:var(--muted)}
+.pay-year{display:grid;grid-template-columns:42px 148px minmax(60px,1fr) 120px;font-size:14px;font-variant-numeric:tabular-nums}
 .pay-year strong{text-align:right;white-space:nowrap}
 .pay-year+.pay-year{margin-top:6px}
-.pay-year .pay-limit{font-size:13px;color:#b8c9d9}
+.pay-year .pay-limit{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;font-weight:650}
+.pay-limit span{font-size:12px;font-weight:500}
+.pay-growth{color:var(--sky)}
 .pay-year .pay-track{height:12px;background:var(--soft)}
 .pay-year .pay-track i{min-width:1px}
 .pay-title{flex-wrap:wrap}
@@ -2873,7 +2877,7 @@ dialog .stack:has(>[data-a=dotSub]) .choice {padding:10px 13px}
  .roster-page .roster-views .of-note{width:100%;text-align:left}
  .roster-page .roster-views .of-note a{display:inline}
  .grade-scale{width:58px}
- .pay-year{font-size:13px;grid-template-columns:38px auto 1fr;gap:4px 10px}
+ .pay-year{font-size:13px;grid-template-columns:34px minmax(0,1fr) max-content;gap:4px 7px}
  .pay-year .pay-track{grid-area:2/1/3/-1;height:9px}
  .pay-year+.pay-year{margin-top:10px}
  .pay-chart .mix-key{font-size:11.5px}
@@ -2978,6 +2982,7 @@ dialog .stack:has(>[data-a=dotSub]) .choice {padding:10px 13px}
 .op-pay {--group:#aaa4e9}
 .op-eval {--group:var(--comparison)}
 .op-prep {--group:#62d7bb}
+.op-health {--group:#f0b574}
 .op-free {--group:var(--positive)}
 .op-allocation {display:grid;grid-template-columns:auto 1fr;gap:clamp(22px,3vw,44px);align-items:center;margin:14px 0}
 .op-total {display:grid;gap:3px;padding-right:clamp(22px,3vw,44px);border-right:1px solid var(--line)}
@@ -2999,8 +3004,8 @@ dialog .stack:has(>[data-a=dotSub]) .choice {padding:10px 13px}
 .op-score small {font-size:12px;font-weight:500;color:var(--muted)}
 .op-score i {grid-column:1/-1;height:6px;border-radius:3px;background:linear-gradient(to right,var(--accent) var(--score),var(--stroke) var(--score))}
 .op-rule {display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;align-items:baseline;padding-top:10px;border-top:1px solid var(--line)}
-.op-rule summary {color:var(--sky);cursor:pointer}
-.op-rule summary:focus-visible {outline:2px solid var(--lime);outline-offset:2px}
+.op-rule summary,.op-explain summary {color:var(--sky);cursor:pointer}
+.op-rule summary:focus-visible,.op-explain summary:focus-visible {outline:2px solid var(--lime);outline-offset:2px}
 .op-rule details[open] {width:100%}
 .op-rule details>div {margin-top:6px}
 .op-board .of-split {align-items:stretch}
@@ -3017,6 +3022,34 @@ dialog .stack:has(>[data-a=dotSub]) .choice {padding:10px 13px}
 .op-scale {display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
 .op-scale i {background:#2c4153;height:9px;border-radius:2px}
 .op-scale .funded {background:var(--group)}
+.op-benefits {display:flex;align-items:center;gap:8px 24px;justify-content:space-between;margin:9px 0 12px}
+.op-curve {display:grid;grid-template-columns:repeat(6,1fr);background:var(--well);border-radius:6px;padding:6px 0}
+.op-curve span {display:flex;align-items:baseline;justify-content:center;gap:6px;padding:0 11px;font-size:12px;color:var(--muted)}
+.op-curve span+span {border-left:1px solid var(--line)}
+.op-curve b {color:var(--ink);font-weight:600}
+.op-curve span:nth-child(-n+2) b,.op-health .op-effect .of-warn {color:var(--group)}
+.op-curve span:nth-child(n+4) b,.op-health .op-effect .good {color:var(--positive)}
+.op-explain {padding-top:10px;margin-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.op-explain>div {margin-top:7px}
+.op-explain strong {color:var(--ink)}
+@media(min-width:960px) {
+ .op-medicine {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);padding-top:12px}
+ .op-medicine .op-program {grid-template-columns:minmax(0,1fr) 74px;grid-template-rows:1fr auto;gap:8px 10px;padding:0 16px;border:0}
+ .op-medicine .op-program:first-child {padding-left:0}
+ .op-medicine .op-program:last-child {padding-right:0}
+ .op-medicine .op-program+.op-program {border-left:1px solid var(--line)}
+ .op-medicine .op-program>div:first-child {align-self:start}
+ .op-medicine .op-scale {grid-column:1/-1}
+ .op-medicine .op-program select {grid-area:1/2}
+}
+@media(max-width:1040px) {
+ .op-benefits {flex-direction:column;align-items:stretch}
+}
+@media(max-width:560px) {
+ .op-curve span {display:grid;gap:0;padding:0;text-align:center;font-size:11px}
+ .op-key {display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+ .op-explain {font-size:12px}
+}
 .op-payroll {display:flex;align-items:center;gap:15px}
 .op-payroll>div {display:flex;align-items:baseline;gap:9px;border-left:1px solid var(--line);padding-left:16px;flex:1}
 .op-payroll span {font-weight:550}
@@ -3030,14 +3063,14 @@ dialog .stack:has(>[data-a=dotSub]) .choice {padding:10px 13px}
 .op-plan>span {color:#c5d4e1}
 .op-load {padding-top:12px;border-top:1px solid var(--line)}
 .op-load>.spread {font-size:12px;color:var(--muted);gap:3px 10px}
-.op-wear {display:grid;align-items:center;gap:10px;grid-template-columns:1.15fr 1fr 30px;font-size:13px;margin:9px 0}
+.op-wear {display:grid;align-items:center;gap:10px;grid-template-columns:1.15fr 1fr max-content;font-size:13px;margin:9px 0}
 .op-wear>span:first-child {display:flex;align-items:baseline}
 .op-wear button.of-name {white-space:normal;text-align:left}
 .op-wear>span:nth-child(2) {display:flex;position:relative;background:#2b4052;height:7px;border-radius:2px}
 .op-wear>span:nth-child(2):after {content:"";position:absolute;inset:-3px auto -3px calc(100% / 7);border-left:2px solid #f9fcff;box-shadow:-1px 0 0 #081a2680}
 .op-wear i {border-radius:2px;background:var(--comparison)}
 .op-wear.high i {background:#efbc77}
-.op-wear b {text-align:right}
+.op-wear b {min-width:4ch;text-align:right;font-variant-numeric:tabular-nums}
 .op-wear.high b {color:#efbc77}
 
 /* Short-term fatigue, endurance, and wear use different units. */
@@ -3074,12 +3107,12 @@ dialog .stack:has(>[data-a=dotSub]) .choice {padding:10px 13px}
 .staff-report:has(>.staff-sample:only-child) .op-rate {grid-template-columns:minmax(0,1fr) 45% 58px}
 @media(max-width:1020px) {
  .op-rate {gap:9px}
- .op-wear {grid-template-columns:1.45fr 1fr 30px}
+ .op-wear {grid-template-columns:1.45fr 1fr max-content}
 }
 @media(max-width:560px) {
  .op-rate,.staff-report:has(>.staff-sample:only-child) .op-rate {grid-template-columns:minmax(0,1fr) auto;gap:7px}
  .op-clubs {grid-area:2/1/3/3;height:22px;gap:2px}
- .op-wear {grid-template-columns:1.65fr 1fr 26px}
+ .op-wear {grid-template-columns:1.65fr 1fr max-content}
  .op-wear .of-num {min-width:28px}
 }
 @media(min-width:841px) and (max-width:1179px),(max-width:560px) {
@@ -7359,35 +7392,64 @@ window.Character=(()=>{
 // touches player contracts or the salary cap.
 window.Budget=(()=>{
  'use strict';
- const scout=['self','pro','draft'],keys=[...scout,'film','training','science'];
+ const scout=['self','pro','draft'],original=[...scout,'film','training','science'];
+ const keys=[...original,'conditioning','rehab'],expansion=4;
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
- const sum=a=>keys.reduce((n,k)=>n+a[k],0);
+ const sum=a=>Object.values(a).reduce((n,v)=>n+v,0);
  const target=n=>Number.isInteger(n)?clamp(n,0,5):2;
  const prior=n=>Number.isFinite(n)?clamp(n,0,5):2;
  const staffBase=10;
+ const staffPay=f=>Number.isFinite(f.staffCost)?Math.max(0,Math.round(f.staffCost)):staffBase;
  function base(f){
   const funding=f.owner?.funding;
-  return staffBase+clamp(Math.round(13.5+18*((Number.isFinite(funding)?funding:1)-1)),12,16);
+  return staffBase+expansion+clamp(Math.round(13.5+18*((Number.isFinite(funding)?funding:1)-1)),12,16);
  }
  // A cut falls first on the largest allocations, one million at a time.
  // Tie order is stable, and unfunded programs stay unfunded.
- function fit(source,room){
-  const a=Object.fromEntries(keys.map(k=>[k,target(source?.[k])]));
+ function fit(source,room,programs=keys){
+  const a=Object.fromEntries(programs.map(k=>[k,target(source?.[k])]));
   for(let n=sum(a);n>Math.max(0,room);n--){
-   const largest=keys.reduce((x,y)=>a[x]>a[y]?x:y);
+   const largest=programs.reduce((x,y)=>a[x]>a[y]?x:y);
    a[largest]--;
   }
   return a;
  }
+ // Give older clubs exactly the cost of the two new standard programs.
+ // Fit the original ledger first so even a tight budget keeps its choices.
+ // Previews and shallow-copied operations pages must leave the save alone.
+ function expanded(f){
+  const s=f.operations;
+  if(!s||s.alloc?.conditioning!=null||s.alloc?.rehab!=null)return s;
+  const total=Number.isInteger(s.total)?s.total+expansion:base(f);
+  const old=fit(s.alloc,total-expansion-staffPay(f),original);
+  const next={...s,total,alloc:{...old,conditioning:2,rehab:2}};
+  if(s.reason)next.reason=s.reason+' Added $4M for conditioning and rehab.';
+  if(s.fanReview){
+   next.fanReview={...s.fanReview};
+   for(const k of ['current','projected'])if(Number.isFinite(s.fanReview[k]))next.fanReview[k]+=expansion;
+  }
+  return next;
+ }
+ function migrate(f){
+  if(f.operations)f.operations=expanded(f);
+ }
  function get(f){
-  const state=f.operations,opening=base(f);
+  const state=expanded(f),opening=base(f);
   const total=Number.isInteger(state?.total)?state.total:opening;
-  const staff=Number.isFinite(f.staffCost)?Math.max(0,Math.round(f.staffCost)):staffBase;
+  const staff=staffPay(f);
   const alloc=fit(state?.alloc,total-staff),programs=sum(alloc),spent=staff+programs;
   const levels={...alloc};
   for(const k of scout)levels[k]=prior(state?.levels?.[k]);
   return {base:opening,total,staff,programs,spent,available:total-spent,alloc,levels,
-   change:state?.change??0,reason:state?.reason||'Ownership sets the opening fund. Staff pay and all six programs share it.'};
+   change:state?.change??0,reason:state?.reason||'Ownership sets the opening fund. Staff pay and all eight programs share it.'};
+ }
+ // Signed changes from the $2M standard. The final two blocks buy less.
+ const effects=[-.08,-.04,0,.04,.07,.09];
+ const healthEffect=n=>effects[target(n)];
+ function health(f,team=f?.club??'SEA'){
+  if(!f||f.background||f.exhibition||team!==(f.club??'SEA'))return {prevention:0,conditioning:0,rehab:0};
+  const a=get(f).alloc;
+  return {prevention:healthEffect(a.science),conditioning:healthEffect(a.conditioning),rehab:healthEffect(a.rehab)};
  }
  function level(f,key){
   if(scout.includes(key))return prior(f.operations?.levels?.[key]);
@@ -7399,21 +7461,21 @@ window.Budget=(()=>{
   if(!Number.isInteger(n)||n<0||n>5)return 'Choose $0M through $5M in whole millions.';
   const b=get(f);
   if(n-b.alloc[key]>b.available)return 'Reduce another program or free up staff pay first.';
-  (f.operations??={}).alloc={...b.alloc,[key]:n};
+  f.operations={...expanded(f),alloc:{...b.alloc,[key]:n}};
   return '';
  }
  function reset(f){
   const b=get(f);
-  (f.operations??={}).alloc=fit(null,b.total-b.staff);
+  f.operations={...expanded(f),alloc:fit(null,b.total-b.staff)};
   return '';
  }
  function commit(f){
   if(f.exhibition)return;
-  const b=get(f),state=f.operations??={};
+  const b=get(f);
   // Scouting knowledge closes one eighth of the gap per game. Reallocating
   // today cannot change a report, and old work fades as the league changes.
-  state.alloc=b.alloc;
-  state.levels=Object.fromEntries(scout.map(k=>[k,b.levels[k]+(b.alloc[k]-b.levels[k])/8]));
+  const levels=Object.fromEntries(scout.map(k=>[k,b.levels[k]+(b.alloc[k]-b.levels[k])/8]));
+  f.operations={...expanded(f),alloc:b.alloc,levels};
   window.FanEngagement?.commit(f);
  }
  const signed=n=>n?(n>0?'+':'−')+'$'+Math.abs(n)+'M':'unchanged';
@@ -7436,6 +7498,7 @@ window.Budget=(()=>{
  }
  const project=(f,impact=0)=>funding(f,impact,true).total;
  function annual(f){
+  migrate(f);
   if(f.operations?.reviewed===f.year&&f.year!=null)return '';
   const b=get(f),fans=window.FanEngagement?.report(f);
   const {total,confidence,record,postseason,trust,wins,goal}=funding(f,fans?.impact??0);
@@ -7458,7 +7521,7 @@ window.Budget=(()=>{
   }
   return reason;
  }
- return {get,set,reset,commit,annual,level,project};
+ return {get,set,reset,commit,annual,level,project,migrate,health,healthEffect};
 })();
 
 // Coaching history as of December 18, 2026. Candidate roles, availability
@@ -7777,7 +7840,7 @@ window.Energy=(()=>{
  // Seven normal days dissipate 20% of carryover plus 6.3 workload units.
  const rest=(prior,days,added=0)=>Math.max(0,prior*.8**(days/7)+added-days*.9);
  const rounded=n=>Math.min(35,Math.round(n*10)/10);
- function week(p,stats,week,year,{days,recovery=false,science=1,scienceBudget}={}){
+ function week(p,stats,week,year,{days,recovery=false,conditioning,science=1,scienceBudget}={}){
   if(!p||!Number.isFinite(week)||!Number.isFinite(year))return load(p);
   if(p.wearYear>year||p.wearYear===year&&p.wearWeek>=week)return load(p);
   let prior=p.wearYear!=null&&p.wearYear!==year?0:load(p);
@@ -7786,9 +7849,11 @@ window.Energy=(()=>{
   if(p.wearUntil==null&&p.wearYear===year&&week>p.wearWeek+1)
    prior=rest(prior,7*(week-p.wearWeek-1));
   const scheduled=Number.isFinite(days)?clamp(days,1,28):7;
-  // Older callers passed a 0/1/2 tier. Operations use whole millions.
-  const factor=1+(clamp(scienceBudget??2*science,0,5)-2)*.04;
-  const effective=scheduled*factor+(recovery?2:0);
+  // Apply conditioning once to calendar recovery, never to snap totals.
+  // Older callers specified sports science as a dollar level or a tier.
+  const effect=Number.isFinite(conditioning)?clamp(conditioning,-.08,.09):
+   (clamp(scienceBudget??2*science,0,5)-2)*.04;
+  const effective=scheduled*(1+effect)+(recovery?2:0);
   let next=rest(prior,Math.min(7,effective),work(p,stats||{}));
   if(effective>7)next=rest(next,effective-7);
   p.wear=rounded(next);
@@ -7815,9 +7880,10 @@ window.Energy=(()=>{
    if(counts)counts.set(e.playerId,1+(counts.get(e.playerId)||0));
   }
   for(const team of [(f.club||'SEA'),opp]){
-   const roster=f.teams[team]||[],ours=team===(f.club||'SEA');
+   const roster=f.teams[team]||[],ours=team===(f.club||'SEA')&&!game.background&&!f.background;
    const timing={days:window.Calendar?.nextRest?.(f,team,f.week),
-    recovery:ours&&!!f.recovery,scienceBudget:ours?window.Budget?.level(f,'science')??2*(f.sportsScience??1):2};
+    recovery:ours&&!!f.recovery,conditioning:ours?window.Budget?.health?.(f,team)?.conditioning:0};
+   if(timing.conditioning==null)timing.scienceBudget=window.Budget?.level(f,'science')??2*(f.sportsScience??1);
    for(const p of roster){
     const row=game.players?.[p.id]||{};
     const stats=p.pos==='QB'?{...row,sacksTaken:sacks.get(p.id)??row.sacksTaken??row.sacks,
@@ -7880,7 +7946,7 @@ window.HomeField=(()=>{
  function preSnap(g,e,a,r,special){
   if(['spike','kneel'].includes(e.call))return false;
   const punt=e.call==='punt',kick=punt||e.call==='fg';
-  if(kick&&(!g.rest||g.scenario||g.q>4||g.spot<2||!special?.[e.pos]?.formation))return false;
+  if(kick&&(!g.rest||g.scenario||g.spot<2||!special?.[e.pos]?.formation))return false;
   // 2025 regular-season nflverse: 626 false starts on scrimmage plays,
   // 28 on punts, four in the placekick unit. Delay split 149 / 20 / 6.
   const {count,delay}=kick?(punt?{count:.013,delay:.0098}:{count:.0038,delay:.006}):chances(g,e.tempo);
@@ -7888,7 +7954,7 @@ window.HomeField=(()=>{
   if(draw>=count+delay)return false;
   const unit=kick?special[e.pos].formation(g,e.call)?.roles:a;
   if(kick&&!unit)return false;
-  const warning=g.q===2||g.q>=4,late=warning&&g.time<=120;
+  const period=Engine.timingPeriod(g),warning=period%2===0,late=warning&&g.time<=120;
   const running=g.running&&!(e.runoff&&g.time===120&&late);
   const falseStart=draw<count;
   // Do not charge delay when the quarter would end before the play clock.
@@ -7912,21 +7978,8 @@ window.HomeField=(()=>{
   const offender=culprit?.name?' · '+culprit.name.replace(/\.$/,''):'';
   e.detail=e.pos+offender+'. '+(yards===5?'Five yards.':'Half the distance to the goal.')+' Same down.';
   if(visitor(g)&&pressure(g)>1.12)e.detail+=' The crowd is loud at the line.';
-  g.running=false;
-  // The game manages the clock choice automatically. A trailing or tied
-  // offense spends a timeout to avoid a late runoff when one is available.
-  if(running&&late&&(g.q===2||g.score[e.pos]<=g.score[e.pos===(g.club||'SEA')?g.opp:(g.club||'SEA')])){
-   if(g.timeouts[e.pos]){
-    g.timeouts[e.pos]--;e.penalty.saved=true;
-    for(const id in g.fatigue)g.fatigue[id]=Math.max(0,g.fatigue[id]-4);
-    e.detail+=' '+e.pos+' takes a timeout to avoid the runoff.';
-   }else{
-    const cost=Math.min(g.time,10);g.time-=cost;e.runoff+=cost;
-    g.stats[e.pos].top+=cost;e.penalty.runoff=cost;
-    e.detail+=' Ten-second runoff.';
-    if(g.time>0)g.running=true;
-   }
-  }else if(running&&(!late||g.q>=4))g.running=true;
+  g.running=running&&!late&&period!==4;
+  if(running&&late)Engine.clockFoul(g,e);
   return true;
  }
  // Small rest/familiarity effects. Travel is represented by a small extra
@@ -7939,7 +7992,7 @@ window.HomeField=(()=>{
 })();
 
 // League-wide simulated availability. See AVAILABILITY.md for evidence
-// and gameplay assumptions. A plan ends after "days" calendar days, with
+// and gameplay assumptions. A plan ends after "days" of recovery, with
 // the final "limitedDays" open to a play-or-rest decision.
 window.Availability=(()=>{
  'use strict';
@@ -7950,12 +8003,17 @@ window.Availability=(()=>{
  const limitedPenalty=days=>Math.min(6,1+Math.floor(days/2));
  // Shift the existing contact draw toward players further from recovery.
  // This is a relative weight, not a probability or a second injury roll.
- const setbackWeight=report=>1+(report?.penalty||0)*.1;
+ const setbackWeight=(report,rehab=0)=>1+(report?.penalty||0)*.1*(1-3*rehab);
+ const neutral={prevention:0,rehab:0};
+ const health=(f,t,g)=>!g?.background&&!f?.background&&t===(f?.club||'SEA')?
+  window.Budget?.health?.(f)??neutral:neutral;
+ // Rehab can credit more or less than a calendar day per day.
+ const recoveryLeft=days=>days+' recovery day'+(days===1?'':'s')+' left';
  function describe(plan,elapsed=0){
   if(!plan||!(plan.days>elapsed))return null;
   const days=plan.days-elapsed,limited=days<=(plan.limitedDays||0);
   const penalty=limited?limitedPenalty(days):0;
-  const time=days+' day'+(days===1?'':'s')+' to full availability.';
+  const time=recoveryLeft(days)+'.';
   const state=limited?'Limited. Cleared to play at −'+penalty+'.':'Out for this game.';
   const note=plan.reportedAfterGame?'Reported after the game. ':'';
   return {label:limited?'Limited':'Out',detail:'Simulated injury · '+note+state+' '+time,
@@ -8007,8 +8065,28 @@ window.Availability=(()=>{
   const row=g?.players?.[p.id];
   return !g?.injuries?.[p.id]&&!row?.snaps&&!row?.stSnaps&&status(p)?.limited?2:0;
  }
- function project(p,g,gap,rest=false){
-  return describe(active(p,g),gap+(rest?restBonus(p,g):0));
+ // Apply only whole bonus days or delays. Keep hundredths so a split bye
+ // and a single long break have identical results at the same funding.
+ function recovery(plan,gap,rehab){
+  const hundredths=Math.round(100*((plan?.rehabCarry||0)+gap*rehab));
+  const extra=Math.trunc(hundredths/100);
+  return {days:gap+extra,carry:(hundredths-100*extra)/100};
+ }
+ function recoveryDays(p,g,gap,f){
+  const t=f?.club||'SEA';
+  const rehab=f?.teams?.[t]?.includes(p)?health(f,t,g).rehab:0;
+  return recovery(active(p,g),gap,rehab).days;
+ }
+ function project(p,g,gap,rest=false,f){
+  return describe(active(p,g),recoveryDays(p,g,gap,f)+(rest?restBonus(p,g):0));
+ }
+ function heal(p,gap,rehab=0,plan=p.injury,bonus=0){
+  if(!plan)return;
+  const {days,carry}=recovery(plan,gap,rehab);
+  if(plan.days<=days+bonus){delete p.injury;return}
+  p.injury={...plan,days:plan.days-days-bonus,simulated:true};
+  if(carry)p.injury.rehabCarry=carry;
+  else delete p.injury.rehabCarry;
  }
 
  // Separate from the play, franchise and film RNG. Replaying a snapshot
@@ -8114,6 +8192,7 @@ window.Availability=(()=>{
   const count=g.injuryCounts?.[team]??(managed&&!g.injuryCounts?g.injuryCount||0:0);
   if(count>=3)return null;
   const attacking=e.pos===team,choices=[],seen=new Set();
+  const {prevention,rehab}=health(f,team,g);
   let risk=0,total=0;
   for(const role of attacking?offense:defense){
    const p=lineup[team][role],id=p?.id;
@@ -8129,12 +8208,12 @@ window.Availability=(()=>{
    risk+=contact*load;
    // A limited player can suffer a setback on the same team event roll.
    // The extra weight changes who is affected, not the number of events.
-   total+=contact*load*setbackWeight(prior);
+   total+=contact*load*setbackWeight(prior,rehab);
    choices.push({p,prior,total});
   }
   if(!total)return null;
-  const roll=stream(g,e,managed?'':team+'/'),science=managed?window.Budget?.level(f,'science')??2:2;
-  const chance=Math.min(attacking&&qbContact(e)>2?.044:.028,.00049*risk*(1-.04*(science-2)));
+  const roll=stream(g,e,managed?'':team+'/');
+  const chance=Math.min(attacking&&qbContact(e)>2?.044:.028,.00049*risk*(1-prevention));
   if(roll()>=chance)return null;
   const draw=roll()*total,{p,prior}=choices.find(c=>draw<c.total);
   // Ask only for the selected player. No reroll onto a teammate if this
@@ -8174,15 +8253,10 @@ window.Availability=(()=>{
   if(t!==(f.club||'SEA'))return roster;
   return new Set([...roster,...(f.market||[]),...(f.released||[])]);
  }
- function age(p,plan,days){
-  if(!plan)return;
-  if(plan.days>days)p.injury={...plan,days:plan.days-days,simulated:true};
-  else delete p.injury;
- }
  // Some missed starts have no injury notice on the preceding play log.
  // Model a small subset at weekly review. Never invent a play, diagnose a
  // condition, or stack a second event on an existing injury. See AVAILABILITY.md.
- function qbReview(f,t,week,game){
+ function qbReview(f,t,week,game,prevention){
   if(!game.done||!game.players||!['regular','playoffs'].includes(f.phase)||week>=22)return;
   const line=p=>game.players[p.id];
   let p;
@@ -8194,8 +8268,7 @@ window.Availability=(()=>{
     f.restingIds?.includes(p.id))return;
   const row=line(p),runs=Math.max(0,(row.runs||0)-(row.kneels||0));
   const contact=clamp(.72+.075*(row.sacksTaken||0)+.025*runs,.72,1.5);
-  const science=t===f.club&&!game.background?window.Budget?.level(f,'science')??2:2;
-  const risk=.0115*contact*exposure(p,game.fatigue?.[p.id],row)*(1-.04*(science-2));
+  const risk=.0115*contact*exposure(p,game.fatigue?.[p.id],row)*(1-prevention);
   const roll=stream(game,{i:week},'qbReview/'+f.year+'/'+t+'/');
   if(roll()>=risk)return;
   const kind=roll(),between=(a,b)=>a+Math.floor(roll()*(b-a+1));
@@ -8242,16 +8315,18 @@ window.Availability=(()=>{
  }
  function recover(f,t,week,game){
   const days=window.Calendar?.nextRest(f,t,week)??7,managed=t===(f.club||'SEA');
-  const review=qbReview(f,t,week,game);
+  const {prevention,rehab}=health(f,t,game);
+  const review=qbReview(f,t,week,game,prevention);
   // A first-round bye is not usually known until the playoff draw.
   if(week===18&&days>10)(f.availabilityByes??={})[t]=f.year;
   for(const p of players(f,t)){
    const fresh=game.injuries?.[p.id];
    // Unsigned players age on the manager's calendar but have no team games.
-   if((p.injury||p.injuryGames)&&f.dates?.[week]?.[t]!==null&&f.teams?.[t]?.includes(p))
-    missedKickoff(p);
+   if(!fresh&&!p.injury&&!p.injuryGames)continue;
+   const rostered=f.teams?.[t]?.includes(p);
+   if(rostered&&f.dates?.[week]?.[t]!==null)missedKickoff(p);
    if(!fresh&&!p.injury)continue;
-   age(p,fresh||p.injury,days+(f.restingIds?.includes(p.id)?restBonus(p,game):0));
+   heal(p,days,rostered?rehab:0,fresh||p.injury,f.restingIds?.includes(p.id)?restBonus(p,game):0);
    const next=status(p);
    if(managed&&fresh&&next){
     (f.news??=[]).unshift(p.name+' · '+next.detail);
@@ -8260,9 +8335,9 @@ window.Availability=(()=>{
   }
   // Check next week's cover after the regular injury recoveries, with
   // temporary elevations excluded by canSit. A bye can clear the report.
-  if(review&&review.plan.days>days&&window.Franchise?.canSit(f,review.p,undefined,t)){
+  if(review&&review.plan.days>recovery(review.plan,days,rehab).days&&window.Franchise?.canSit(f,review.p,undefined,t)){
    const {p,plan}=review;
-   age(p,plan,days);
+   heal(p,days,rehab,plan);
    p.qbReportYear=f.year;
    if(managed&&!game.background){
     (f.news??=[]).unshift(p.name+' · '+status(p).detail);
@@ -8279,6 +8354,7 @@ window.Availability=(()=>{
   const g={seed:f.seed,injuries:{}};
   const roll=stream(g,{i:week},'quick/'+f.year+'/'+t+'/');
   const days=window.Calendar?.rest(f,t,week)??7;
+  const {prevention,rehab}=health(f,t,g);
   const rest=clamp(1+(7-days)*.025,.88,1.1);
   const choices=[];
   for(const role of offense.concat(defense)){
@@ -8289,9 +8365,9 @@ window.Availability=(()=>{
    const fatigue=(row.snaps*.26+row.runs*1.15+row.rec)*rest*(window.Energy?.rate(p)??1);
    const contact=role==='QB'?.42:role==='RB'?1.7:1;
    const risk=contact*exposure(p,fatigue,row)*(row.snaps/60);
-   choices.push({p,risk,weight:risk*setbackWeight(status(p))});
+   choices.push({p,risk,weight:risk*setbackWeight(status(p),rehab)});
   }
-  const chance=clamp(.014*choices.reduce((n,x)=>n+x.risk,0),0,.48);
+  const chance=clamp(.014*choices.reduce((n,x)=>n+x.risk,0)*(1-prevention),0,.48);
   for(let trial=0;trial<2;trial++){
    if(roll()>=chance)continue;
    let draw=roll()*choices.reduce((n,x)=>n+x.weight,0);
@@ -8306,14 +8382,15 @@ window.Availability=(()=>{
   const managed=t===(f.club||'SEA');
   if(f.exhibition||managed&&f.availabilityBye===f.year||f.availabilityByes?.[t]===f.year)return;
   (f.availabilityByes??={})[t]=f.year;
-  for(const p of players(f,t))age(p,p.injury,7);
+  const {rehab}=health(f,t);
+  for(const p of players(f,t))if(p.injury)heal(p,7,f.teams?.[t]?.includes(p)?rehab:0);
  }
  function reset(f){
   delete f.availabilityBye;delete f.availabilityByes;
   for(const roster of [...Object.values(f.teams||{}),f.market||[],f.released||[]])
    for(const p of roster){delete p.injury;delete p.suspension;delete p.injuryGames}
  }
- return {status,unavailable,returning,missedKickoff,ratePenalty,restBonus,project,exposure,afterSnap,lineupChanged,commit,quick,bye,reset};
+ return {status,unavailable,returning,missedKickoff,ratePenalty,restBonus,project,recoveryDays,recoveryLeft,heal,exposure,afterSnap,lineupChanged,commit,quick,bye,reset};
 })();
 
 // Simulated morale starts neutral. All clubs share the same game effects.
@@ -14949,7 +15026,22 @@ function focus(f,id){
  f.focus=id||'';
  return '';
 }
-const limit=year=>round(301*1.045**(year-2026));
+// NFL Football Operations, 2016 and 2026 per-club caps in millions:
+// https://operations.nfl.com/calendar-events/nfl-free-agency/nfl-salary-cap
+// Project 2027 at the midpoint of the reported $315M–$325M planning range,
+// then compound at the trailing decade's rate without rounding each step.
+const capGrowth=(301.2/155.27)**.1;
+const limit=year=>round(year<=2026?301.2*capGrowth**(year-2026):320*capGrowth**(year-2027));
+const scale=(year,base=2026)=>limit(year)/limit(base);
+// Active minimums in $K for zero and 7+ credited seasons (CBA Art. 26 §1a).
+// https://overthecap.com/collective-bargaining-agreement/article/26
+// After 2030 project at the cap rate. Round up to the game's $0.01M step.
+function minimumSalary(year,base){
+ const floor=base+45*(Math.min(year,2030)-2026);
+ return Math.ceil(floor*(year>2030?scale(year,2030):1)/10)/100;
+}
+const depthCost=year=>minimumSalary(year,885);
+const veteranFloor=year=>minimumSalary(year,1300);
 function forecast(f,i,addition=null){
  const roster=payroll(f).concat(f.draftees?.[f.club]||[],f.reserveDeals?.[f.club]||[]).filter(p=>p.caps[i]>0&&!f.retiring?.includes(p.id));
  let due=roster.reduce((a,p)=>a+p.caps[i]+incentiveHold(p,f.year+i),0);
@@ -14963,9 +15055,9 @@ function forecast(f,i,addition=null){
  }
  if(addition)roster.push(addition);
  const required=buckets.reduce((n,g)=>n+Math.max(0,quota[g]-count(roster,g)),0);
- const perSlot=.9;
+ const perSlot=depthCost(f.year+i);
  const reserve=round(perSlot*Math.max(required,53-roster.length));
- const dead=i===1?(f.deadNext||0):0;
+ const dead=i===1?(f.deadNext||0):i===2?(f.optionDead||0):0;
  return {reserve,room:round(limit(f.year+i)-due-reserve-dead)+0,slots:roster.length+required,committed:roster.length,perSlot};
 }
 // A reserve contract still costs money. An elevation never takes a
@@ -14993,22 +15085,21 @@ function signingRoom(f,p,years=ask(f,p).years){
  for(let i=1;i<years+Number(future);i++)room=Math.min(room,forecast(f,i,p).room);
  return room;
 }
-// Allow one reserve job at the 7+ season minimum, rounded up in $0.01M.
-// CBA Art. 26 §1(a), then continue the annual step beyond 2030.
-const veteranFloor=year=>Math.ceil((1300+45*(year-2026))/10)/100;
-function ask(f,p) {
+// Extensions and spring signings start next season. In-season free agents
+// join immediately. Only new terms move with the cap, never booked charges.
+function ask(f,p,year=f.year+Number(f.phase==='offseason'||p.years===1)) {
  const age=p.age,g=group(p),rookie=p.rookie===f.year+1;
  const premium={QB:2.45,RB:.43,WR:1.25,TE:.75,T:1.15,EDGE:1.2,CB:1.08,G:.92,C:.7,LB:.73,SAF:.8,K:.23,P:.17,LS:.07}[g]||1;
  const baseline=Math.max(0,p.league-59);
- let salary=round((1+premium*baseline*baseline/43)*(1.045**(f.year-2026)));
- if(rookie)salary=round(1+Math.max(0,p.league-63)*.13);
+ let salary=rookie?round((1+Math.max(0,p.league-63)*.13)*scale(year,2027)):
+  round((1+premium*baseline*baseline/43)*scale(year));
  // After the offseason market clears, unsigned veteran backups will
  // consider a one-year reserve job at the same price for every club.
- const reserve=g==='QB'&&!p.years&&p.qbCampYear===f.year;
- if(reserve)salary=round(veteranFloor(f.year)+Math.max(0,p.league-67)*.4*(1.045**(f.year-2026)));
+ const reserve=g==='QB'&&!p.years&&p.qbCampYear===year;
+ if(reserve)salary=round(veteranFloor(year)+Math.max(0,p.league-67)*.4*scale(year));
  const honors=!rookie&&(f.awards||f.championshipRings)&&window.AwardMarket?.premium(f,p,salary);
  if(honors)salary=round(salary+honors.extra);
- const years=rookie?4:reserve||age>30||p.league<68||p.poolStatus==='CAMP'&&!p.years?1:p.league<81||age>27?2:3;
+ const years=rookie?(p.drafted?4:3):reserve||age>30||p.league<68||p.poolStatus==='CAMP'&&!p.years?1:p.league<81||age>27?2:3;
  const share=reserve?0:round(salary*.3);
  return {salary,years,share,bonus:round(share*years),...(honors&&{honors})};
 }
@@ -15023,16 +15114,26 @@ function bonuses(p){
  let n=0;return p.caps.map(c=>c>0&&n++<years?share:0);
 }
 function cutPlan(f,p,game){
- const shares=bonuses(p),now=round((shares[0]||0)+(window.Negotiation?.vested?.(f,p)||0)),next=round(shares.slice(1).reduce((a,b)=>a+b,0));
+ const shares=bonuses(p);
+ // Guaranteed option pay survives a cut. Count each bonus only once.
+ const charges=shares.map((share,i)=>window.RookieOptions?.guaranteed(p,f.year+i)?p.caps[i]:share);
+ const now=round((charges[0]||0)+(window.Negotiation?.vested?.(f,p)||0));
+ // An option exercised this spring guarantees a salary two years out.
+ // Keep it in its scheduled season even on an immediate release.
+ const later=window.RookieOptions?.guaranteed(p,f.year+2)?p.caps[2]:0;
+ const next=round(charges.slice(1).reduce((a,b)=>a+b,0)-later);
  const before=budget(f);
  const copy={...f,teams:{...f.teams,[f.club]:f.teams[f.club].filter(q=>q.id!==p.id)},dead:round(before.dead+now),deadNext:round(before.deadNext+next)};
+ if(later)copy.optionDead=round((f.optionDead||0)+later);
  const after=budget(copy);
+ const option=later&&{later,priorRoom:forecast(f,2).room,remaining:forecast(copy,2).room};
  const error=window.PracticeSquad?.cutError(f,p)||(f.retiring?.includes(p.id)?'This player is retiring.':
  !p.salary&&!window.Reserves?.returned(f,p)?'This player joins next season.':
  count(f.teams[f.club],group(p))<=quota[group(p)]?'Sign a replacement at this position first.':
  !canSit(f,p,game)?'Keep a healthy replacement available before releasing this player.':
- after.next<0&&after.next<=before.next?'This release would put next year’s payroll over budget.':'');
- return {before,after,now,next,error};
+ after.next<0&&after.next<=before.next?'This release would put next year’s payroll over budget.':
+ option&&option.remaining<0&&option.remaining<=option.priorRoom?'The guaranteed salary and replacement would exceed the '+(f.year+2)+' cap.':'');
+ return {before,after,now,next,error,...option};
 }
 // Keep unsigned players in the transaction ledger. In later seasons some
 // higher-rated veterans don't take in-season offers. League opinion and age
@@ -15122,14 +15223,17 @@ function vacate(f,p,game){
 function release(f,id,game){
  const A=f.teams[f.club],p=A.find(q=>q.id===id);
  if(!p)return 'Choose a player on your roster.';
- const {after,now,next,error}=cutPlan(f,p,game);
+ const {after,now,next,later,error}=cutPlan(f,p,game);
  if(error)return error;
  f.dead=after.dead;f.deadNext=after.deadNext;
+ if(later)f.optionDead=round((f.optionDead||0)+later);
+ window.RookieOptions?.endDeal(p);
  window.Negotiation?.cancel?.(p,f);
  vacate(f,p,game);
  f.teams[f.club]=A.filter(q=>q!==p);
  (f.released??=[]).push(p);
- msg(f,'Released '+p.name.replace(/\.$/,'')+'. Dead cap · $'+now.toFixed(2)+'M this year, $'+next.toFixed(2)+'M next year.');
+ msg(f,'Released '+p.name.replace(/\.$/,'')+'. Dead cap · $'+now.toFixed(2)+'M this year, $'+next.toFixed(2)+'M next year'+
+  (later?', $'+later.toFixed(2)+'M in '+(f.year+2):'')+'.');
  chemistry(f);
  return '';
 }
@@ -15422,6 +15526,7 @@ function offseason(f,game){
  f.market=f.market.filter(p=>released.has(p.id));
  window.Reserves?.restore(f,player);
  announceRetirements(f,unsigned);
+ window.RookieOptions?.open(f);
  delete f.offers;
  for(const t of codes)if(t!==f.club){
   const keep=[];
@@ -15461,15 +15566,15 @@ function evolve(f,p,age=true) {
  window.Traits?.age(p);
 }
 // Rival clubs use independent opinions, positional need and the asking
-// price. Leave $1M per depth signing and include retained trade bonuses.
+// price. Reserve minimum depth salaries and include retained trade bonuses.
 function rivalPayroll(f,t){
  const retained=(f.trades||[]).reduce((sum,x)=>sum+(x.year===f.year&&x.team===t?x.rivalNext||0:0),0);
  return f.teams[t].reduce((sum,p)=>sum+p.salary+incentiveHold(p,f.year+1),retained);
 }
-const depthReserve=(slots,needs)=>Math.max(0,53-slots,needs);
+const depthReserve=(year,slots,needs)=>depthCost(year)*Math.max(0,53-slots,needs);
 function campReserve(year,slots,needs,qbs){
  const open=qbs<quota.QB||qbs<targets.QB&&slots+needs<53;
- return depthReserve(slots,needs)+(open?veteranFloor(year)-1:0);
+ return depthReserve(year,slots,needs)+(open?veteranFloor(year)-depthCost(year):0);
 }
 
 // The cost of replacing a starter depends on who is behind him. Compare
@@ -15481,6 +15586,7 @@ function starterUpgrade(g,ratings,grade){
 }
 function clearMarket(f,walked,cuts){
  const carry=[],moves=window.Market?.moves(f)||[];
+ const prices=scale(f.year+1);
  // Cap casualties have already aged with their old club. Give them the
  // same chance to sign with a new club before filling out the depth chart.
  const aged=new Set(cuts);
@@ -15508,7 +15614,7 @@ function clearMarket(f,walked,cuts){
    const upgrade=grade-(list.length?Math.min(...list):55);
    const shortage=targets[g]-list.length;
    if(!gap&&shortage<=0&&upgrade<5)continue;
-   const cost=deal.salary*(club.spending>.9*limit(f.year+1)?.85:.42);
+   const cost=deal.salary/prices*(club.spending>.9*limit(f.year+1)?.85:.42);
    const fit=window.Motivation?.evaluate(f,p,club.t).score||0;
    const bid=(gap?40:0)+6*shortage+upgrade+starterUpgrade(g,list,grade)-cost+Math.max(-6,(27-p.age)*.6)+fit;
    if(bid>bestBid){bestBid=bid;best=club}
@@ -15538,7 +15644,7 @@ function clearMarket(f,walked,cuts){
 // Protect this year's selections and offseason acquisitions. Expensive
 // depth and expiring veterans are the first options for cap relief.
 function trimRivals(f,renewing){
- const released=[],cap=limit(f.year+1);
+ const released=[],year=f.year+1,cap=limit(year),prices=scale(year);
  const protectedIds=new Set((f.trades||[]).filter(x=>x.year===f.year&&!x.week).map(x=>x.outId));
  for(const move of window.Market?.moves(f)||[])protectedIds.add(move.id);
  for(const t of codes)if(t!==f.club){
@@ -15551,19 +15657,20 @@ function trimRivals(f,renewing){
    let choice,lowest=Infinity;
    for(const p of A){
     const g=group(p),gap=sizes[g]<=quota[g];
-    if(gap&&over<=0||p.rookie===f.year+1||protectedIds.has(p.id))continue;
-    const cost=p.salary+depthReserve(A.length,needs)-depthReserve(A.length-1,needs+Number(gap));
+    if(gap&&over<=0||p.rookie===f.year+1||protectedIds.has(p.id)||window.RookieOptions?.guaranteed(p,f.year+1))continue;
+    const cost=p.salary+depthReserve(year,A.length,needs)-depthReserve(year,A.length-1,needs+Number(gap));
     if(over>0&&cost<=0)continue;
     const starter=g==='QB'&&p.league>=75&&!A.some(q=>q.pos==='QB'&&q.league>p.league);
     const drop=over>0&&!starter?starterUpgrade(g,A.filter(q=>p!==q&&group(q)===g).map(q=>q.league),p.league):0;
     const keep=p.league+(starter?95:drop)+(gap?9:0)-(renewing.has(p)?10:0)
-     -Math.max(0,p.age-28)*.6-(over>0?Math.min(cost,over+2)*1.1:0);
+     -Math.max(0,p.age-28)*.6-(over>0?Math.min(cost/prices,over/prices+2)*1.1:0);
     if(keep<lowest){choice=p;lowest=keep}
    }
    if(!choice)break;
    const g=group(choice);
    if(sizes[g]--<=quota[g])needs++;
    paid-=choice.salary+incentiveHold(choice,f.year+1);A.splice(A.indexOf(choice),1);
+   window.RookieOptions?.endDeal(choice);
    window.Negotiation?.cancel?.(choice);
    if(choice.league>=65){
     choice.salary=choice.years=0;choice.caps=[];choice.bonuses=[];choice.from=t;
@@ -15578,16 +15685,17 @@ function nextWinGoal(f){
  return clamp(f.records[f.club].w+pressure,8,12);
 }
 function campQuarterback(f,t,carry,room,fallback){
+ // The year has rolled over here, but calendar() has yet to end the offseason.
  let best,score=opinion(f,t,fallback);
  for(const p of carry){
   if(p.qbCampYear!==f.year||p.from===t)continue;
-  const deal=ask(f,p);
+  const deal=ask(f,p,f.year);
   if(deal.salary>room)continue;
-  const value=opinion(f,t,p)+2-(deal.salary-1);
+  const value=opinion(f,t,p)+2-(deal.salary-fallback.salary)/scale(f.year);
   if(value>score){best=p;score=value}
  }
  if(!best)return fallback;
- const {salary,share}=ask(f,best);
+ const {salary,share}=ask(f,best,f.year);
  carry.splice(carry.indexOf(best),1);
  Object.assign(best,{salary,caps:[salary],bonuses:[share],years:1});
  const move={id:best.id,name:best.name,pos:'QB',from:best.from,to:t,league:best.league,salary,years:1,rookie:false};
@@ -15599,6 +15707,7 @@ function campQuarterback(f,t,carry,room,fallback){
 function newYear(f){
  window.InjuredReserve?.restore(f);
  window.Reserves?.restore(f,player);
+ window.RookieOptions?.close(f);
  // Outstanding offers resolve even if the manager skips straight to camp.
  // Leave unsigned draft rights open until losing bids release their holds.
  window.Market?.finish(f);
@@ -15640,15 +15749,15 @@ function newYear(f){
  for(const p of walked)window.Morale?.depart(p);
  const cuts=trimRivals(f,renewing);
  const carry=clearMarket(f,walked,cuts);
- // Reserve $1M per remaining spot, including unsigned mandatory depth.
+ // Reserve a minimum salary per remaining spot, including mandatory depth.
  // Compute before rollover while trade retention is still in next year.
- const depthRoom={};
+ const depthRoom={},depth=depthCost(f.year+1);
  for(const t of codes)if(t!==f.club)
-  depthRoom[t]=round(limit(f.year+1)-rivalPayroll(f,t)-Math.max(0,53-f.teams[t].length));
+  depthRoom[t]=round(limit(f.year+1)-rivalPayroll(f,t)-depthReserve(f.year+1,f.teams[t].length,0));
  // Include the imported Weeks 1–14 on the first rollover. Later seasons
  // are complete on the player, regardless of transfers during the year.
  const opening=f.year===2026?new Map(window.Stats?.rows(f).map(row=>[row.id,row])):null;
- f.year++;f.dead=f.deadNext||0;f.deadNext=0;delete f.tradePaid;
+ f.year++;f.dead=f.deadNext||0;f.deadNext=f.optionDead||0;delete f.optionDead;delete f.tradePaid;
  delete f.seasonHighlights;
  delete f.inSeasonMoves;delete f.rivalReviewWeek;
  for(const group of [...Object.values(f.teams),carry])for(const p of group)
@@ -15667,10 +15776,10 @@ function newYear(f){
     // Draw him first so using a veteran never rerolls later camp players.
     let p=prospect(f,g,qb?Math.min(65,rating):rating);
     p.bio='Generated depth signing · '+f.year;
-    p.salary=t===f.club?.9:1;p.caps=[p.salary];
+    p.salary=depth;p.caps=[p.salary];
     if(qb){
-     p=campQuarterback(f,t,carry,round(1+depthRoom[t]),p);
-     depthRoom[t]=round(depthRoom[t]+1-p.salary);
+     p=campQuarterback(f,t,carry,round(depth+depthRoom[t]),p);
+     depthRoom[t]=round(depthRoom[t]+depth-p.salary);
     }
     assignNumber(A,p);A.push(p);slots[g]++;
    }
@@ -15781,6 +15890,8 @@ function migrate(f,game=null){
   Budget.set(f,first,high?1:0);
   Budget.set(f,second,Math.min(high?4:3,2+Budget.get(f).available));
  }
+ window.Budget?.migrate?.(f);
+ if(game)window.GameRoster?.applyConditioning?.(f,game);
  if(window.Calendar&&!f.dates)f.dates=Calendar.dates(f);
  if(window.OpeningWear&&f.year===2026&&f.week===15&&f.phase==='regular'){
   for(const p of Object.values(f.teams).flat())if(p.wear==null&&OpeningWear[p.id])p.wear=OpeningWear[p.id];
@@ -15810,6 +15921,7 @@ function migrate(f,game=null){
  }
  if(changed)chemistry(f);
  window.PracticeSquad?.init(f,player,game);
+ window.RookieOptions?.open(f);
  window.ScoutHistory?.migrate(f);
 }
 // Some snapshots project an overage before any offseason transactions.
@@ -15872,7 +15984,7 @@ function create(seed=31291,club='SEA'){
  window.ScoutHistory?.capture(f,'opening');
  return f;
 }
-const tradeTools={player,vacateDepth,prospect,reports,estimate,scoutingLevel,buckets,limit,quota,targets,group,assignNumber,chemistry,forecast,vacate,archiveClubYear,rateClub,msg,unstudy,opinion,chart,roleDraw};
+const tradeTools={player,vacateDepth,prospect,reports,estimate,scoutingLevel,buckets,limit,scale,depthCost,quota,targets,group,assignNumber,chemistry,forecast,vacate,archiveClubYear,rateClub,msg,unstudy,opinion,chart,roleDraw};
 return {rosterExcess,chart,nextWinGoal,tradeTools,names,roles,offense,defense,roleGroup,migrate,experience,canSupport,gameWork,matchWeather,divisions,styles,staffFit,staffReport,fitRates,setStyle,ownerGoals,signingRoom,bonuses,cutPlan,create,lineups,options,eligible,canSit,sub,subPlan,fullback,setPonyBack,setSlotWR,gameDepth,depth,editDepth,resetDepth,setRotation,budget,ask,sign,release,focus,advance,marketGroup,marketPosition,marketUnit,marketPool,signingPlan,replacements};
 })();
 
@@ -17878,13 +17990,13 @@ function status(f,e,g){
   'Week 15 roster · Return timing unavailable. Rejoins the roster in the offseason.');
  const remaining=info.remaining=imported?0:Math.max(0,4-e.missed.length-Number(!!e.bye));
  if(remaining)return show('Injured reserve',remaining+' more team game'+(remaining===1?'':'s')+
-  ' before practice. '+(p.injury?p.injury.days+' days to full availability.':'Medically cleared.'));
+  ' before practice. '+(p.injury?Availability.recoveryLeft(p.injury.days)+'.':'Medically cleared.'));
  if(!start){
   const {left,player}=limits(f,p.id);
   if(player>=2||!left&&f.phase==='playoffs')return show('Out for season',
    player>=2?'Both player return designations used.':'All postseason designations used.');
   if(!left)return show('Injured reserve','No designations left. A playoff berth adds two.');
-  if(p.injury?.days>(p.injury?.limitedDays||0))return show('Still recovering',p.injury.days+' days to full availability.');
+  if(p.injury?.days>(p.injury?.limitedDays||0))return show('Still recovering',Availability.recoveryLeft(p.injury.days)+'.');
   return show('Eligible to practice','Opens a 21-day window and uses one return designation.','designate',
    now?'':'No practice date available.');
  }
@@ -17930,29 +18042,26 @@ function activate(f,id,g){
 }
 function advance(f){
  if(f.dates?.[f.week]?.[f.club]===null)return;
+ const health=window.Budget?.health?.(f);
  for(const e of managed(f)){
   if(e.missed.includes(f.week))continue;
   e.missed.push(f.week);
   window.Availability?.missedKickoff(e.p,e);
   const gap=window.Calendar?.nextRest(f,e.team)??7;
   if(f.week===18&&gap>10)e.byeRest=true;
-  window.Energy?.week(e.p,{},f.week,f.year,{days:gap,scienceBudget:window.Budget?.level(f,'science')});
-  if(!e.p.injury)continue;
-  e.p.injury.days-=gap;
-  if(e.p.injury.days<=0)delete e.p.injury;
+  window.Energy?.week(e.p,{},f.week,f.year,{days:gap,conditioning:health?.conditioning});
+  window.Availability.heal(e.p,gap,health?.rehab);
  }
 }
 function bye(f){
  if(!f.bracket?.seeds?.some(seeds=>seeds[0]===f.club))return;
+ const rehab=window.Budget?.health?.(f)?.rehab;
  for(const e of managed(f)){
   if(e.bye||e.placedWeek>18)continue;
   e.bye=true;
   window.Energy?.bye(e.p);
   // Week 18 recovery normally runs before the first-round draw.
-  if(e.p.injury&&!e.byeRest){
-   e.p.injury.days-=7;
-   if(e.p.injury.days<=0)delete e.p.injury;
-  }
+  if(!e.byeRest)window.Availability.heal(e.p,7,rehab);
  }
 }
 function restore(f){
@@ -18730,7 +18839,16 @@ function lock(f,g,teams=[g.club||f.club,g.opp||f.opp]){
  delete g.dressPlan;
  return g.gameRoster=list;
 }
+// Set this before the first kick, including games delegated to the staff.
+// The budget can still change before the first scrimmage snap.
+function applyConditioning(f,g){
+ if(!g||g.done)return;
+ const effect=!g.background&&!g.scenario&&!g.exhibition&&window.Budget?.health?.(f,g.club)?.conditioning;
+ if(effect)g.conditioning=effect;
+ else delete g.conditioning;
+}
 function prepare(f,g){
+ applyConditioning(f,g);
  if(g.gameRoster)return g.gameRoster;
  const teams=[g.club||f.club,g.opp||f.opp];
  if(!f.exhibition&&!g.scenario)for(const t of teams)window.PracticeSquad?.prepare(f,g,t);
@@ -18763,7 +18881,7 @@ function active(f,p,g){
  const t=index.emergency.get(p.id);
  return !!t&&canReplaceQB(f,g,t);
 }
-return {preview,toggle,auto,lock,prepare,active,players,canReplaceQB};
+return {preview,toggle,auto,lock,prepare,applyConditioning,active,players,canReplaceQB};
 })();
 
 // Generated by seed_special.py from nflverse PFR snaps, 2026 W1-14. [ST snaps, approx. % when appearing]
@@ -19204,12 +19322,12 @@ function label(key,target){
 function options(f,p,ask=Franchise.ask(f,p)){
  const years=[ask.years-1,ask.years,ask.years+1].filter(y=>y>=1&&y<=4);
  const incentives=[];
- const terms={years,incentives,minimum:money(Math.max(.90,ask.salary*.6)),maximum:money(ask.salary*1.5)};
+ const start=firstYear(f,p),prior=start-1;
+ const terms={years,incentives,minimum:money(Math.max(Franchise.tradeTools.depthCost(start),ask.salary*.6)),maximum:money(ask.salary*1.5)};
  if(rookie(f,p))return {...terms,years:[ask.years],minimum:ask.salary};
  const group=Franchise.marketGroup(p);
  // Long-snapper participation is not recorded by the play engine.
  if(group==='LS')return terms;
- const start=firstYear(f,p),prior=start-1;
  const games=start>f.year?17:clamp(f.schedule?.filter(g=>!g.score&&!g.round).length??17,1,17);
  function add(key,annual,rate){
   const target=Math.max(1,Math.round(annual*games/17));
@@ -19624,7 +19742,7 @@ function available(f,c,g,years){
  if(c.sizes[0]+1+needs>58)return 0;
  let room=Infinity;
  for(let i=0;i<years;i++){
-  const reserve=Math.max(0,52-c.sizes[i],i===0?needs:0);
+  const reserve=T.depthCost(f.year+i+1)*Math.max(0,52-c.sizes[i],i===0?needs:0);
   room=Math.min(room,T.limit(f.year+i+1)-c.due[i]-reserve);
  }
  return money(room);
@@ -19925,8 +20043,8 @@ window.Draft=(()=>{
  function contract(f,pick=current(f)){
   const n=number(f,pick);
   if(!n)return null;
-  // Simulated slot scale in $M, four equal cap charges. No fifth-year option.
-  const salary=money((.97+8.6*Math.exp(-n/15)+.85*Math.exp(-n/80))*1.045**(pick.year-2027));
+  // Four equal charges in $M. First-round option pricing follows year three.
+  const salary=money((.97+8.6*Math.exp(-n/15)+.85*Math.exp(-n/80))*T.scale(pick.year,2027));
   return {salary,years:4,share:money(salary*.3)};
  }
  const premium={QB:4,T:2,EDGE:2,WR:1,CB:1,RB:-2,K:-8,P:-9,LS:-16};
@@ -20140,6 +20258,145 @@ window.Draft=(()=>{
  return {campLimit,ensure,picks,number,transfer,pending,current,start,contract,signingError,sign,need,recommend,pick,advance,finish,peakRange,outlook};
 })();
 
+// NFL–NFLPA CBA, Article 7 §§3,7 and Article 10 §7.
+// Freeze the price at the start of the offseason. Decisions do not draw
+// from the RNG, and a trade carries the same option to the new owner.
+window.RookieOptions=(()=>{
+ 'use strict';
+ const F=Franchise,T=F.tradeTools;
+ const money=n=>Math.round((n+1e-9)*100)/100;
+ // Original ballot only. The 2025 season has an initial/replacement split.
+ // https://media.nfl.com/news-and-releases/pbg/rosters-announced-for-2025-pro-bowl-games-
+ const firstBallot2024=new Set(['00-0039338','00-0039910','00-0039852']);
+ const proBowl=(f,id,y)=>y===2024?firstBallot2024.has(id):
+  y===2025?!!window.OpeningProBowl?.initial.includes(id):!!f.awards?.[y]?.proBowl?.some(h=>h.id===id);
+ const position=p=>({T:'OL',G:'OL',C:'OL',DE:'DE',OLB:'LB',P:'K'})[p.pos]||T.group(p);
+ // Opening careers predate draft records. Use an explicit draft slot,
+ // known entry year and the original four-year term together.
+ function classYear(p){
+  if(p.rookieDealEnded)return;
+  if(p.drafted)return p.drafted.round===1?p.drafted.year:undefined;
+  const pick=Number(p.bio?.match(/\bPick (\d+)\b/)?.[1]);
+  const years=ProData.experience?.[p.id];
+  if(!p.generated&&pick>=1&&pick<=32&&years>=0&&years<=2)return 2026-years;
+ }
+ function endDeal(p){
+  if(classYear(p))p.rookieDealEnded=true;
+  delete p.fifthYear;
+ }
+ function tier(seasons){
+  const bowls=seasons.filter(s=>s.bowl).length;
+  if(bowls>=2)return 'Franchise';
+  if(bowls)return 'Transition';
+  const met=(s,n)=>s.plays>0&&s.snaps*100>=s.plays*n;
+  const total=seasons.reduce((a,s)=>({snaps:a.snaps+s.snaps,plays:a.plays+s.plays}),{snaps:0,plays:0});
+  return seasons.filter(s=>met(s,75)).length>=2||met(total,75)||seasons.every(s=>met(s,50))?'Playing time':'Basic';
+ }
+ // Use the full club unit workload, including weeks missed. For a trade
+ // season combine player stints and average the clubs' unit totals.
+ function workload(f,year){
+  const totals=new Map((window.Stats?.teams(f,year)||[]).map(t=>[t.team,t.plays]));
+  const defense=new Map();
+  if(year>2026)for(const [team,line] of Object.entries(f.statYears?.[year]?.regular||{})){
+   const snaps=Object.values(line.players||{}).reduce((n,r)=>n+(r.track?.[2]||0),0);
+   if(snaps)defense.set(team,Math.round(snaps/11));
+  }
+  return (p,team)=>{
+   const bowl=proBowl(f,p.id,year);
+   if(year<2026){
+    const history=window.HallHistory?.seasons(p.id)||[];
+    const snaps=history.filter(s=>s.year===year).reduce((n,r)=>n+(r.s.snaps||0),0);
+    return {year,snaps,plays:Math.max(1050,snaps),bowl,estimated:true};
+   }
+   const row=window.Stats?.byId(f,p.id,year);
+   const defender=['DE','DT','LB','CB','SAF'].includes(position(p));
+   const teams=row?.teams?.length?row.teams:[team];
+   const snaps=year===2026?row?.snaps||0:(defender?row?.defSnaps:row?.offSnaps)||0;
+   const counts=teams.map(t=>(defender?defense:totals).get(t));
+   const estimated=year===2026||teams.length>1||counts.some(n=>!n);
+   const plays=Math.round(counts.reduce((n,c,i)=>n+(c||totals.get(teams[i])||1050),0)/teams.length);
+   return {year,snaps,plays:Math.max(plays,snaps),bowl,estimated};
+  };
+ }
+ // Simulate tender amounts from one league snapshot. The career has no
+ // five-year history of NFL tag values. Use cap hits by position and
+ // project one cap step to the fourth league year.
+ function prices(f){
+  const groups=new Map();
+  for(const p of Object.values(f.teams).flat()){
+   const pos=position(p);
+   if(!groups.has(pos))groups.set(pos,[]);
+   if(p.salary>0)groups.get(pos).push(p.salary);
+  }
+  for(const group of groups.values())group.sort((a,b)=>b-a);
+  return (p,level)=>{
+   const [start,end]={'Basic':[2,25],'Playing time':[2,20],Transition:[0,10],Franchise:[0,5]}[level];
+   const salaries=groups.get(position(p)).slice(start,end);
+   const average=salaries.reduce((n,s)=>n+s,0)/(salaries.length||1);
+   return money(Math.max(1.2,average*T.limit(f.year+1)/T.limit(f.year)));
+  };
+ }
+ function pending(f,p){
+  return !f.exhibition&&f.phase==='offseason'&&p.fifthYear?.status==='open'&&
+   p.fifthYear.year===f.year+2&&p.years===2&&p.caps[1]>0&&!f.retiring?.includes(p.id);
+ }
+ const due=f=>f.teams[f.club].filter(p=>pending(f,p));
+ function preview(f,p,team=f.club){
+  if(!p||!pending(f,p)||!f.teams[team]?.includes(p))return null;
+  const view=team===f.club?f:{...f,club:team,optionDead:0};
+  const offer=p.fifthYear;
+  const room=money(T.forecast(view,2,p).room-offer.salary);
+  return {...offer,room,error:room<0?'Make room under the '+offer.year+' cap first.':''};
+ }
+ function exercise(p){
+  const bonus=F.bonuses(p);
+  p.caps.push(p.fifthYear.salary);
+  p.bonuses=[...bonus,0];
+  p.years=p.caps.length;
+  p.fifthYear.status='exercised';
+ }
+ function decide(f,id,answer){
+  const p=f.teams[f.club].find(p=>p.id===id),offer=preview(f,p);
+  if(!offer||!['exercise','decline'].includes(answer))return 'No open fifth-year option.';
+  if(answer==='exercise'){
+   if(offer.error)return offer.error;
+   exercise(p);
+   T.msg(f,'Exercised '+p.name+'’s '+offer.year+' option for $'+offer.salary.toFixed(2)+'M. Years four and five are guaranteed.');
+  }else{
+   p.fifthYear.status='declined';
+   T.msg(f,'Declined '+p.name+'’s fifth-year option. Signed through '+(offer.year-1)+'.');
+  }
+  return '';
+ }
+ function rivalDecision(f,team,p){
+  const value=T.opinion(f,team,p);
+  const worth=F.ask(f,{...p,league:value}).salary;
+  if(value>=73&&worth*1.2>=p.fifthYear.salary&&!preview(f,p,team).error)exercise(p);
+  else p.fifthYear.status='declined';
+ }
+ function open(f){
+  if(f.exhibition||f.phase!=='offseason'||f.optionYear===f.year)return;
+  f.optionYear=f.year;
+  const price=prices(f),history=[f.year-2,f.year-1,f.year].map(y=>workload(f,y));
+  for(const [team,roster] of Object.entries(f.teams))for(const p of roster){
+   if(p.fifthYear||classYear(p)!==f.year-2||p.years!==2||!p.caps[1]||f.retiring?.includes(p.id))continue;
+   const seasons=history.map(report=>report(p,team)),level=tier(seasons);
+   p.fifthYear={year:f.year+2,level,seasons,salary:price(p,level),status:'open'};
+   if(team!==f.club)rivalDecision(f,team,p);
+  }
+ }
+ function close(f){
+  for(const p of due(f))decide(f,p.id,'decline');
+  // A traded, undecided option now belongs to the acquiring club.
+  for(const [team,roster] of Object.entries(f.teams))if(team!==f.club)
+   for(const p of roster)if(pending(f,p))rivalDecision(f,team,p);
+ }
+ function guaranteed(p,year){
+  return p.fifthYear?.status==='exercised'&&[year,year+1].includes(p.fifthYear.year);
+ }
+ return {classYear,tier,open,close,due,preview,decide,guaranteed,endDeal};
+})();
+
 // Player and draft-pick trades. The negotiating club scouts both players
 // and its own replacements. A quote never advances the RNG or writes a roster.
 window.Trades=(()=>{
@@ -20185,7 +20442,7 @@ function club(f,team){
    if(x.year===f.year){dead+=x.rivalNow||0;deadNext+=x.rivalNext||0}
    else if(x.year===f.year-1)dead+=x.rivalNext||0;
   }
-  view={...f,club:team,tradePaid:0,dead:round(dead),deadNext:round(deadNext)};
+  view={...f,club:team,tradePaid:0,dead:round(dead),deadNext:round(deadNext),optionDead:0};
  }
  // A quote uses the other GM's board for both sides of the deal. Build
  // only the position groups needed for the offer. Budget and pick-only
@@ -20217,6 +20474,15 @@ function project(c,out,give,take){
   dead:round(c.before.dead+give.now),deadNext:round(c.before.deadNext+give.next),tradePaid:round((c.view.tradePaid||0)+give.paid)};
  return {view,after:F.budget(view)};
 }
+// Check every additional year of the incoming deal, including exercised
+// options. A club already over a projected cap can still reduce its deficit.
+function futureCapError(c,view,take){
+ for(let i=2;i<take.caps.length;i++){
+  const room=T.forecast(view,i).room;
+  if(room<0&&room<T.forecast(c.view,i).room)return c.team+' would exceed the projected '+(view.year+i)+' cap.';
+ }
+ return '';
+}
 // Values are on the same grade scale for player swaps and mixed packages.
 // Premium positions command more capital. Account for the player's age when
 // the trade takes effect and the expected prime at his particular position.
@@ -20225,7 +20491,7 @@ const prime={QB:32,T:30,G:30,C:30,DT:29,RB:25,CB:27,K:33,P:33,LS:33};
 function value(p,t,f,{scout:grade,potential=grade}){
  const role=group(p),age=p.age+Number(f.phase==='offseason');
  const years=t.caps.length-Number(f.phase==='offseason');
- const average=t.caps.reduce((n,c)=>n+c,0)/years/1.045**(effective(f)-2026);
+ const average=t.caps.reduce((n,c)=>n+c,0)/years/T.scale(effective(f));
  // A backloaded cap hit can make a trade unaffordable. It should not
  // by itself turn a star into a bargain-bin acquisition. Check hard caps
  // separately against every remaining year of the incoming contract.
@@ -20293,7 +20559,7 @@ function quote(c,theirs,team,p,filter=false,inId){
   else if(after.room<0||after.next<0)problem=me+' needs more cap space after reserving depth salaries.';
   else if(p&&!out&&f.phase!=='offseason'&&f.teams[me].filter(q=>!q.psElevated).length>=56)problem='Open a roster spot before acquiring a player.';
   else if(T.forecast(projected.view,1).slots>56)problem='Reserve roster slots for '+me+'’s essential positions.';
-  else for(let i=2;i<take.caps.length;i++)if(T.forecast(projected.view,i).room<0){problem=me+' would exceed the projected '+(f.year+i)+' cap.';break}
+  else problem=futureCapError(ours,projected.view,take);
   if(!problem){
    // Rival automatic renewals can already exceed projected space. Never
    // allow a trade to create or worsen a shortfall for either budget year.
@@ -20301,6 +20567,7 @@ function quote(c,theirs,team,p,filter=false,inId){
    if(p&&(swap||p.pos==='OLB'&&out?.pos!=='OLB')&&(!theirs.healthy||theirs.active[b]<=jobs[b]||g?.injuries&&Object.keys(g.injuries).length)&&!F.canSit(f,p,g,team))decline=team+' needs a healthy replacement first.';
    else if(out&&!p&&f.teams[team].filter(q=>!q.psElevated).length>=53)decline=team+' needs a roster spot first.';
    else if(other.after.room<Math.min(0,theirs.before.room)||other.after.next<Math.min(0,theirs.before.next))decline=team+' cannot absorb the contract and remaining bonus charges.';
+   else decline=futureCapError(theirs,other.view,give);
   }
  }
  const accepted=!problem&&!decline,warning=accepted&&overpay?me+' may be giving up too much. Consider a higher-value return.':'';
@@ -20512,7 +20779,7 @@ function choose(f,t,week,pool,locked){
   // Only expiring reserves. No starter, first-year player, recent arrival,
   // regular contributor or player receiving treatment can be waived.
   if(keep.has(p)||p.injury||p.suspension||p.years!==1||!p.salary||p.league>=70||
-     p.rookie===f.year||!F.experience(f,p)||locked.has(p.id))continue;
+     p.rookie===f.year||!F.experience(f,p)||locked.has(p.id)||window.RookieOptions?.guaranteed(p,f.year))continue;
   const played=f.year===2026?window.Stats?.byId(f,p.id)?.snaps:p.season?.snaps;
   if(played>week*20)continue;
   cuts.push({p,k,value:T.opinion(f,t,p),unused:k==='WR'&&!(played>week*9)});
@@ -20521,7 +20788,7 @@ function choose(f,t,week,pool,locked){
  // A depth decision becomes more likely as staff see game film on
  // their reserves. A depleted package never waits for a routine review.
  const study=T.roleDraw(f.year+'|depth|'+t+'|'+week)<Math.min(.95,.06+.065*week);
- const room=window.Trades.budget(f,t).room;
+ const room=window.Trades.budget(f,t).room,prices=T.scale(f.year);
  let best;
  for(const deal of pool){
   const {p,k,salary}=deal;
@@ -20541,7 +20808,7 @@ function choose(f,t,week,pool,locked){
    const paid=money(bonus+(cut.p.salary-bonus)*week/18);
    if(money(room+cut.p.salary-paid-salary)<0)continue;
    const unused=cut.unused&&active.WR>4;
-   const score=upgrade-salary+(different?12+4*(T.targets[k]-active[k]):0)+(urgent&&different?25:0)+(unused?7:0);
+   const score=upgrade-salary/prices+(different?12+4*(T.targets[k]-active[k]):0)+(urgent&&different?25:0)+(unused?7:0);
    if(score>0&&(!best||score>best.score))best={cut:cut.p,deal,paid,score,cover:different};
   }
  }
@@ -20575,6 +20842,7 @@ function review(f,week){
   pool.splice(pool.indexOf(deal),1);
   f.market.splice(f.market.indexOf(p),1,cut);
   roster.splice(roster.indexOf(cut),1);
+  window.RookieOptions?.endDeal(cut);
   Object.assign(cut,{from:t,salary:0,caps:[],bonuses:[],years:0});
   T.assignNumber(roster,p);
   delete p.poolStatus;
@@ -21725,11 +21993,11 @@ window.Grounding=(()=>{
  }
  function resolve(g,e,qb,draw){
   // Generate a desperate throw into empty turf only on a pressured miss.
-  // Rollouts, escapes, contact deflections, screens and plays needing a
-  // late-half runoff decision stay in the ordinary play model.
-  if(!g.rest||g.scenario||g.q>4||!qb?.id||!e.pressure||!e.rusher||e.complete!==false||
+  // Rollouts, escapes, contact deflections and screens stay in the
+  // ordinary play model. The engine handles the 4-7-1 clock decision.
+  if(!g.rest||g.scenario||!qb?.id||!e.pressure||!e.rusher||e.complete!==false||
    e.pick||e.sack||e.scramble||e.escapeSide||e.pbu||e.conflict||e.noSnap||e.penalty||e.declined||
-   e.gain||excluded.has(e.call)||!e.target||((g.q===2||g.q===4)&&e.time-e.seconds<=120))return;
+   e.gain||excluded.has(e.call)||!e.target)return;
   // The 2025 regular season had 56 calls for 641 yards. The squared
   // draw gives a majority of ordinary drops and a tail of deeper retreats.
   if(draw()>=.052)return;
@@ -22923,7 +23191,7 @@ window.LiveFouls = function(engine){
   // fit the actual route, contact and game clock below. Calibrated against
   // 2025 regular-season nflverse penalty types, comparing accepted fouls.
   function liveFlag(g){
-    if(!g.rest||g.scenario||g.done||g.pendingKickoff||g.q>4)return;
+    if(!g.rest||g.scenario||g.done||g.pendingKickoff)return;
     const roll=draw(g,'liveFlag',g.log.length);
     // Return holds are charged separately. A hold at the line can also
     // occur in the red zone, subject to half-distance enforcement.
@@ -23335,8 +23603,17 @@ window.Engine = (function () {
     first(g);
     g.drive++;
   }
-  function recover(g,n) {
-    for (const id in g.fatigue) g.fatigue[id] = Math.max(0,g.fatigue[id]-n);
+  // A game carries only its managed club's conditioning effect. Rival
+  // fixtures and games from before the snapshot was added use baseline.
+  const conditioning=g=>!g.background&&!g.scenario&&!g.exhibition&&Number.isFinite(g.conditioning)?
+    clamp(g.conditioning,-.08,.09):0;
+  function recover(g,n,active) {
+    const effect=conditioning(g);
+    for(const id in g.fatigue){
+      if(active?.has(id))continue;
+      const amount=effect&&g.players[id]?.team===g.club?n*(1+effect):n;
+      g.fatigue[id]=Math.max(0,g.fatigue[id]-amount);
+    }
   }
   function useTimeout(g,team) {
     if (g.done || !g.running || g.timeouts[team]===0) return false;
@@ -23378,18 +23655,31 @@ window.Engine = (function () {
     } else if (g.q===4 && !g.preseason && g.score[g.club]===g.score[g.opp]) {
       g.time=g.playoff?900:600;
       g.q=5;
-      g.timeouts={[g.club]:2,[g.opp]:2};
-      possession(g,hash(g.seed+':OT')%2?g.club:g.opp,30);
+      const stops=g.playoff?3:2;
+      g.timeouts={[g.club]:stops,[g.opp]:stops};
+      g.otReceiver=hash(g.seed+':OT')%2?g.club:g.opp;
+      possession(g,g.otReceiver,30);
       recover(g,12);
       e.detail+=' Overtime. '+g.pos+' gets the ball first.';
     } else if (g.q>=5 && g.playoff && (g.otDrives<2 || g.score[g.club]===g.score[g.opp])) {
       g.time=900;
       g.q++;
-      g.timeouts={[g.club]:2,[g.opp]:2};
-      e.detail+=' Another overtime period.';
+      // Rule 16-1-4. OT1 to OT2 is a change of ends, not a new half.
+      // Assume the toss winner takes the ball and the other club takes
+      // the next half. A fresh toss starts each new set of four periods.
+      if(g.q%2===1){
+        g.timeouts={[g.club]:3,[g.opp]:3};
+        if(g.q%4===1)g.otReceiver=hash(g.seed+':OT:'+g.q)%2?g.club:g.opp;
+        const receiver=g.otReceiver||(hash(g.seed+':OT')%2?g.club:g.opp);
+        possession(g,g.q%4===1?receiver:other(g,receiver),30);
+        e.detail+=' New overtime half. '+g.pos+' receives.';
+      }else e.detail+=' Another overtime period.';
     } else finish(g,e);
   }
-  const late = g => g.q===2 || g.q>=4;
+  // Apply first-half timing in the second playoff OT, fourth-quarter
+  // timing in the fourth OT and the single regular-season extra period.
+  const timingPeriod=g=>g.q<=4?g.q:g.playoff?(g.q-1)%4+1:4;
+  const late=g=>timingPeriod(g)%2===0;
   const delta = g => g.score[g.pos]-g.score[other(g)];
   // Calls, estimates and resolution share the weather at the huddle.
   // Move to the next huddle only after the entire play (including a
@@ -23449,8 +23739,14 @@ window.Engine = (function () {
     return g.fatigue[p.id] ?? 0;
   }
   function applyFatigue(g,p,team,load) {
-    // Scale exertion only. Travel and short rest shouldn't increase recovery.
-    const delta=load<=0?load:load*(window.Energy?.rate(p)??1)*(window.HomeField?.rate(g,team)??1);
+    // Passive breathers on handoffs and kneels retain their fixed value.
+    // Conditioning has half as much influence on effort as on recovery.
+    let delta=load;
+    if(load>0){
+      delta*=(window.Energy?.rate(p)??1);
+      delta*=(window.HomeField?.rate(g,team)??1);
+      if(team===g.club&&g.conditioning)delta*=1-conditioning(g)*.5;
+    }
     g.fatigue[p.id]=clamp(fatigue(g,p)+delta,0,100);
   }
   function grade(g,p,skill,role,e) {
@@ -23496,7 +23792,7 @@ window.Engine = (function () {
   }
   function urgency(g) {
     return ((g.q===2&&g.time<=120)||(g.q===4&&g.time<145&&delta(g)<=0)||
-      (g.q===4&&g.time<300&&delta(g)<-8)||(g.q>=5&&g.time<125&&!g.playoff));
+      (g.q===4&&g.time<300&&delta(g)<-8)||(g.q>=5&&g.time<125&&late(g)));
   }
   const twoMinuteDrive=g=>g.time<=120&&urgency(g);
   const needSideline=g=>twoMinuteDrive(g)&&g.time<=45&&!g.timeouts[g.pos]&&g.spot<92;
@@ -23943,7 +24239,7 @@ window.Engine = (function () {
     // other team the ball at the spot of the kick.
     const lastChance=g.time<=5&&late(g);
     const inRange=g.spot>=(lastChance?51:56)+round(loss*.65)&&threeOk;
-    const urgentEnd=late(g)&&!(ot&&g.playoff);
+    const urgentEnd=late(g);
     const rushSnap=g.running&&g.timeouts[g.pos]===0;
     const knees=4-g.down;
     const delays=Math.max(0,knees+Number(g.running)-g.timeouts[other(g)]);
@@ -24097,6 +24393,7 @@ window.Engine = (function () {
   }
   function tip(g) {
     if(g.done)return '';
+    if(g.untimed)return 'Untimed down after a defensive foul. The clock stays at 0:00 for this play.';
     if(g.running && late(g) && g.time<=38 && (delta(g)<=0)===(g.pos===g.club)) {
       if(g.timeouts[g.club]) return 'Clock running. A timeout saves the time it takes to line up again.';
       if(g.pos===g.club) {
@@ -24253,7 +24550,7 @@ window.Engine = (function () {
         use(b,role,other(g,e.pos),load+hurry+extra);
       }
     }
-    for(const id in g.fatigue) if(!active.has(id)) g.fatigue[id]=Math.max(0,g.fatigue[id]-3);
+    recover(g,3,active);
   }
   const targetMap={
     stick:['TE','TE','TE','S','RB'],mesh:['S','TE','X','RB'],
@@ -25430,7 +25727,7 @@ window.Engine = (function () {
     if(e.points)e.scoringTime=g.time;
     expire(g,e);
     while(!g.done){
-      const kind=q===2&&g.q===3?'halftime':q===4&&g.q===5?'overtime':
+      const kind=q===2&&g.q===3?'halftime':q!==g.q&&g.q>=5&&g.q%2===1?'overtime':
         prior.points>0&&prior.onside===undefined?(prior.safety?'safety':'score'):null;
       if(!kind)break;
       const start=g.time,k=receiveKick(g,special,kind,choices,lineups);
@@ -25704,7 +26001,9 @@ window.Engine = (function () {
       e.onside=recovered;
       const detail=recovered?'Onside kick recovered by '+team+'!':d+' covers the onside kick.';
       e.detail+=' '+detail;
-      const elapsed=Math.min(g.time,2);
+      // The model has a clean recovery beyond ten yards. No previous
+      // receiving-team touch means the game clock never starts (4-3-1).
+      const elapsed=recovered?0:Math.min(g.time,2);
       if(!g.background){
         const info=kickInfo(g,team,units,units?null:special?.[team]?.K);
         e.onsidePlay={...info,call:'onside',onside:recovered,i:g.log.length,pos:team,spot:35,gain:11,
@@ -25719,7 +26018,42 @@ window.Engine = (function () {
   // NFL rules 5-1, 7-4, 7-5, 8-3 through 8-5, 12-1, 12-2 and 14-2 through 14-4.
   // https://operations.nfl.com/rules-officiating/2026-nfl-rulebook/
   // Full fixtures only. Keep each flag stream separate from play outcomes.
-  const flagTime=(g,time)=>time>(g.q===4?300:g.q===2?120:0);
+  const flagTime=(g,time)=>time>(timingPeriod(g)===4?300:timingPeriod(g)===2?120:0);
+  // Rule 4-7-1. Staff manage both elections. A defense that needs the
+  // clock declines the runoff. Grounding happens while the ball is live,
+  // even when the snap itself started a stopped clock.
+  function clockFoul(g,e){
+    g.running=false;
+    if(!g.time||!late(g)||e.time>120)return;
+    if(timingPeriod(g)===4&&delta(g)>0){
+      e.detail+=' The defense declines the runoff.';
+      return;
+    }
+    if(g.timeouts[e.pos]){
+      g.timeouts[e.pos]--;
+      recover(g,4);
+      e.penalty.saved=true;
+      e.detail+=' '+e.pos+' takes a timeout to avoid the runoff.';
+    }else{
+      const cost=Math.min(g.time,10);
+      g.time-=cost;e.runoff+=cost;
+      g.stats[e.pos].top+=cost;e.penalty.runoff=cost;
+      e.detail+=' Ten-second runoff.';
+      g.running=g.time>0;
+    }
+  }
+  // Rule 4-8-2(a). Take an extra snap at the half or when still chasing
+  // a score. Carry the spot forward at a change of ends. An untimed down
+  // can itself produce a new extension.
+  function extendPeriod(g,e){
+    if(g.time||!late(g)||!e.penalty?.live||e.penalty.team===e.pos||e.change||
+       timingPeriod(g)===4&&delta(g)>0)return false;
+    g.running=false;
+    g.untimed=true;
+    e.penalty.extended=true;
+    e.detail+=' Period extended for one untimed down.';
+    return true;
+  }
   function charge(g,flag){
     const stats=g.stats[flag.team];
     stats.penalties=(stats.penalties||0)+1;
@@ -25825,10 +26159,9 @@ window.Engine = (function () {
     return true;
   }
   const {liveFlag,offensiveFoul,violation,recommend}=window.LiveFouls({hash,random,isRun,isDesignedRun});
-  // These fouls award a first down even when the original fourth-down
-  // play failed. No turnover decision or offensive runoff is necessary.
-  const automaticContact=new Set(['Defensive holding','Defensive pass interference','Illegal contact',
-    'Roughing the passer','Face mask','Unnecessary roughness']);
+  // These infractions take place before an interception or lost fumble.
+  const beforeTurnover=new Set(['Defensive holding','Defensive pass interference','Illegal contact',
+    'Roughing the passer','Defensive offside','Illegal use of hands']);
   // Prior to a turnover, the defense declines an ordinary offensive foul
   // to keep possession (14-4-3). Personal fouls require separate enforcement.
   const keepPossession=new Set(['Offensive holding','Offensive offside','Illegal motion','Illegal shift',
@@ -25837,14 +26170,17 @@ window.Engine = (function () {
     if(!type||e.noSnap||!canFlip(e.call))return;
     const turnover=e.pick||e.fumble;
     const keep=keepPossession.has(type)&&(turnover||e.down===4&&e.gain<e.toGo);
-    const remaining=e.time-e.seconds;
-    // No last-play extensions or runoff choices on this path.
-    if(!keep&&(turnover||e.spot+e.gain>=100||e.spot+e.gain<=0||remaining<=0||
-       !automaticContact.has(type)&&(e.down===4||!flagTime(g,remaining))))return;
+    const remaining=e.time-e.seconds,end=e.spot+e.gain;
+    if(!keep&&(turnover&&!beforeTurnover.has(type)||!turnover&&end<=0))return;
     const foul=violation(g,e,type);
     if(!foul)return;
     const hold=foul.offense??offensiveFoul(type),team=hold?e.pos:other(g,e.pos);
-    const {role,kept,automatic,spot,size}=foul,p=lineups[team]?.[role];
+    const {role,automatic,spot,size}=foul,p=lineups[team]?.[role];
+    const kept=foul.kept&&!turnover;
+    if(!hold&&!turnover&&end>=100)return;
+    // A failed fourth down already gives the ball to the opponent.
+    // Personal-foul enforcement after that change is not modeled here.
+    if(hold&&!keep&&e.down===4&&e.gain<e.toGo)return;
     if(!p)return;
     const from=e.spot+(kept?e.gain:0);
     // DPI is enforced at the catch point, including the special one-yard
@@ -25865,6 +26201,9 @@ window.Engine = (function () {
     const decline={spot:e.spot+e.gain,down:e.down+1,toGo:e.toGo-e.gain};
     if(award){first(accept);flag.first=true}
     if(converted)first(decline);
+    if(turnover||!hold&&(remaining<=0&&late(g)||e.down===4&&!converted)){
+      return {flag,accept,decline,marginal:false,recommended:'accept'};
+    }
     if(award||converted){
       const keepGain=!hold&&converted&&decline.spot>=accept.spot;
       return {flag,accept,decline,marginal:false,recommended:keepGain?'decline':'accept'};
@@ -26100,7 +26439,7 @@ window.Engine = (function () {
       advanceWeather(g);
       return e;
     }
-    if(!g.time) {
+    if(!g.time&&!g.untimed) {
       e.noSnap=true;
       e.tag='Clock expired';
       e.detail='Time runs out before the snap.';
@@ -26108,9 +26447,10 @@ window.Engine = (function () {
       return log();
     }
     if(window.HomeField?.preSnap(g,e,a,random(hash(g.seed+':cadence:'+e.i)),special)||lineupFoul(g,e,b,special)){
-      if(!g.time)finishSnap(g,e,special,choices,lineups);
+      if(!g.time&&!g.untimed)finishSnap(g,e,special,choices,lineups);
       return log();
     }
+    if(g.untimed){e.untimed=true;delete g.untimed}
     if(e.pressureCall){
       e.rushers=firePressure(e.pressureCall)?['LE','DT','NT','RE','LB']:['LE','DT','NT','LB'];
       if(e.pressureCall==='simPressure')e.dropper='RE';
@@ -26140,6 +26480,7 @@ window.Engine = (function () {
     e.playerId=a[e.sack?'QB':e.target]?.id||null;
     e.playerName=a[e.sack?'QB':e.target]?.name||'';
     e.defenderId=b[e.defender]?.id||null;
+    e.seconds=Math.min(e.seconds,g.time);
     const offer=decision!==unflagged&&ruling(g,e,lineups,liveFlag(g));
     if(offer){
       const {flag,accept,marginal,recommended}=offer;
@@ -26165,9 +26506,11 @@ window.Engine = (function () {
         if(flag.first){g.stats[t].first++;e.first=true}
         delete e.film;delete e.pbu;delete e.escapeSide;
         Object.assign(e,{penalty:flag,noSnap:true,gain:0,air:0,sack:false,complete:false,scramble:false,
-          pressure:false,edge:false,leftEdge:false,protect:false,blitz:false,oob:false,
-          tag:flag.type,detail:flag.play+' '+label+' Accepted, '+yardsText(flag.yards)+'. '+(flag.first?'First down by penalty.':'Replay the down.')});
+          pressure:false,edge:false,leftEdge:false,protect:false,blitz:false,oob:false,pick:false,fumble:false,
+          tag:flag.type,detail:flag.play+' '+label+' Accepted, '+yardsText(flag.yards)+'.'+
+            (flag.first?' First down by penalty.':!g.time&&late(g)&&flag.team===t?'':' Replay the down.')});
         if(late(g)&&e.time>120&&g.time<=120)e.detail+=' Two-minute warning.';
+        if(!g.time&&!extendPeriod(g,e))finishSnap(g,e,special,choices,lineups);
         return log();
       }else{
         e.declined=flag;
@@ -26212,7 +26555,7 @@ window.Engine = (function () {
       possession(g,d,35);
     } else {
       g.spot=end+(e.penalty?.kept&&!loss?e.penalty.yards:0);
-      const staysStopped=e.oob&&((g.q===2&&g.time<=120)||(g.q>=4&&g.time<=300));
+      const staysStopped=e.oob&&!flagTime(g,g.time);
       // Both an enforced foul and a declined foul stop the late-game clock.
       const lateFlag=(e.penalty?.live||e.declined?.live)&&!flagTime(g,g.time);
       g.running=(isRun(e)||e.sack||e.complete)&&!staysStopped&&!lateFlag;
@@ -26228,6 +26571,7 @@ window.Engine = (function () {
         g.down++;g.toGo+=loss-e.gain;
       }
       if(e.oob&&!e.change)e.detail+=' Out of bounds.';
+      if(loss&&!e.change&&late(g)&&e.time<=120)clockFoul(g,e);
     }
     if(decision!==unflagged)postPlayFlag(g,e,a,b);
     account(g,e,a,b);
@@ -26242,10 +26586,10 @@ window.Engine = (function () {
       g.running=false;
       e.detail+=' Two-minute warning.';
     }
-    finishSnap(g,e,special,choices,lineups);
+    if(!extendPeriod(g,e))finishSnap(g,e,special,choices,lineups);
     return log();
   }
-  return {create,snap,penaltyChoice,conversionChoice,kickoff,suggest,timeout,film,tip,weatherEffects,fgChance,runoff,fatigue,autoTempo,profile,strategy,look,
+  return {create,snap,penaltyChoice,conversionChoice,kickoff,suggest,timeout,film,tip,weatherEffects,fgChance,runoff,fatigue,autoTempo,profile,strategy,look,timingPeriod,clockFoul,
     isRun,isDesignedRun,runPacks,callPacks,middle,backProtection,twoMinuteDrive,noTimeForScore,stuntAllowed,weekIntent,setWeekIntent,passDepth,
     canFlip,cpuFormation,cpuFlip,flipRole,flipText,flipEvent,pickupLoss,
     canSwapWide,cpuSwapWide,swapWideRole,swapWideEvent};
@@ -27125,7 +27469,9 @@ window.PlaySequence=(()=>{
       q=play.q??q;
       time=play.time??time;
       timeouts=play.timeouts||timeouts;
-      const endTime=Math.max(0,time-(play.seconds||0));
+      // The starting timestamp already accounts for the huddle. A
+      // penalty runoff is applied after that timestamp.
+      const endTime=Math.max(0,time-(play.seconds||0)-(play.penalty?.runoff||0));
       const row={i:root.i??-1,...play,sequenceKind,sequenceIndex:rows.length,
         beforeScore,score,q,time,timeouts,endTime};
       if(play.points)row.scoringTeam=team;
@@ -27148,7 +27494,7 @@ window.PlaySequence=(()=>{
       if(typeof e.onside==='boolean'){
         const won=e.onside,endPos=won?pos:other(g,pos);
         append('onside',{...e.onsidePlay,call:'onside',pos,spot:35,onside:won,points:0,
-          gain:11,endSpot:won?46:54,endPos,seconds:Math.min(2,time),change:!won,
+          gain:11,endSpot:won?46:54,endPos,seconds:e.onsidePlay?.seconds??Math.min(2,time),change:!won,
           tag:endPos+' recovers',detail:onsideDetail(g,e)});
       }
     }
@@ -27156,9 +27502,10 @@ window.PlaySequence=(()=>{
     function kickoff(e,following){
       const k=isolated(g,e,following);
       if(k.kind==='halftime'||k.kind==='overtime'){
-        q=k.kind==='halftime'?3:5;
+        q=k.kind==='halftime'?3:Math.max(5,q+1);
         time=q===3||g.playoff?900:600;
-        timeouts={[g.club]:q===3?3:2,[g.opp]:q===3?3:2};
+        const stops=q===3||g.playoff?3:2;
+        timeouts={[g.club]:stops,[g.opp]:stops};
       }else if(!time){
         q++;
         time=900;
@@ -31102,7 +31449,12 @@ function closePanel(){
  delete ui.coachReturn;delete ui.coachFit;delete ui.coachView;delete ui.coachAwards;
  delete ui.movementReturn;delete ui.movementTab;delete ui.movementFilter;delete ui.movementDate;
  returnFocus();
- if(notice){delete g.flagNotice;save();if(g.kickNotice!=null)showKickNotice()}
+ if(notice){
+  const play=g.log[g.flagNotice],seen=g.flagResume;
+  delete g.flagNotice;delete g.flagResume;save();
+  if(seen)return animate(play,false,null,seen);
+  if(g.kickNotice!=null)showKickNotice();
+ }
  if(kick){
   delete g.kickNotice;save();
   if(watchMode)watchTimer=setTimeout(watchNext,500);
@@ -32324,7 +32676,7 @@ function scoreboard(review=null){
  return `<section class="game-strip" aria-label="Score and game situation">
  ${boardTeam(club(),state,review,live)}${boardTeam(g.opp,state,review,live)}
  <div class="score-state">
- <div class="score-clock ${state.running&&!state.done?'running':''}"><small>${review?'Replay':state.done?'Game over':'Clock '+clockState.toLowerCase()}</small><strong>${period(state.q)} <b>${state.done?'Final':clock(state.time)}</b></strong></div>
+ <div class="score-clock ${state.running&&!state.done?'running':''}"><small>${review?'Replay':state.done?'Game over':state.untimed?'Untimed down':'Clock '+clockState.toLowerCase()}</small><strong>${period(state.q)} <b>${state.done?'Final':clock(state.time)}</b></strong></div>
  <div class="score-down"><small>${state.done?'Result':possession}</small><strong>${state.done?(state.score[club()]===state.score[g.opp]?'Tie':(state.score[club()]>state.score[g.opp]?club():g.opp)+' wins'):fieldState}</strong></div></div>
  ${live?`<div class="score-links">${conditionsBadge()}${liveStatsBadge()}${jump}</div>`:calling?`<div class="drill-links">${conditionsBadge(conditions)}${jump}</div>`:conditionsBadge(conditions)}</section>`;
 }
@@ -33293,7 +33645,12 @@ function finishManualCall(key,decision,lineup,choices={},seen=0,mirror=g.flip,tr
  recordTry(e);
  queueKickNotice(e);
  if(ui.tab==='plan'&&e.penalty&&!e.penalty.live&&!g.done)g.flip=!!mirror;
- if(decision==='auto'&&(e.penalty||e.declined))g.flagNotice=e.i;
+ if(decision==='auto'&&(e.penalty||e.declined)){
+  g.flagNotice=e.i;
+  // Only the erased play is in the flag preview. Resume the committed
+  // sequence after the ruling if the whistle also started a new half or OT.
+  if(e.penalty?.preview&&e.kickoff)g.flagResume=seen||1;
+ }
  save();
  animate(e.penalty?.preview||e,false,null,seen);
 }
@@ -33659,9 +34016,10 @@ const operationsLocked=()=>!!f.exhibition||f.phase!=='offseason'&&(g.done||g.log
 function operationsPage(){
  const b=Budget.get(f),locked=operationsLocked();
  const millions=n=>(n<0?'−':'')+'$'+Math.abs(n)+'M';
- const scouting=b.alloc.self+b.alloc.pro+b.alloc.draft,prep=b.programs-scouting;
+ const scouting=b.alloc.self+b.alloc.pro+b.alloc.draft,prep=b.alloc.film+b.alloc.training;
+ const health=b.alloc.science+b.alloc.conditioning+b.alloc.rehab;
  const buckets=[['pay','Coaches',b.staff],['eval','Scouting',scouting],['prep','Game prep',prep],
-  ['free',b.available>=0?'Available':'Over budget',b.available]];
+  ['health','Health',health],['free',b.available>=0?'Available':'Over budget',b.available]];
  const delta=(key,step,suffix='%')=>{
   const n=(b.alloc[key]-2)*step;
   return `<b>${n<0?'−':n>0?'+':''}${Math.abs(n)}${suffix}</b>`;
@@ -33690,6 +34048,33 @@ function operationsPage(){
   return control(key,label,`Expertise <b>${now}</b>${now===after?' / 5':
    ` <span class="${after>now?'good':'of-warn'}">→ ${after}</span> after one game`}`);
  }
+ function healthPrograms(){
+  const {prevention,conditioning,rehab}=Budget.health(f);
+  const percent=n=>(n<0?'−':n>0?'+':'')+Math.round(Math.abs(n)*1000)/10+'%';
+  // Color by benefit. Lower exertion is good, higher recovery is good.
+  const effect=(n,factor=1)=>n?`<b class="${n>0?'good':'of-warn'}">${percent(n*factor)}</b>`:'<b>Standard</b>';
+  const curve=Array.from({length:6},(_,n)=>`<span>${millions(n)} <b>${percent(Budget.healthEffect(n))}</b></span>`).join('');
+  return `<section class="card op-group op-health">
+   <div class="spread"><h3>Player health</h3><b>${millions(health)}</b></div>
+   <div class="op-benefits">
+    <div class="op-effect">Benefit per program · $2M is standard. Gains taper above $3M.</div>
+    <div class="op-curve" role="group" aria-label="Program benefit against the $2M standard">${curve}</div>
+   </div>
+   <div class="op-medicine">
+    ${control('science','Medical staff','Injury risk '+effect(prevention,-1))}
+    ${control('conditioning','Sports science',conditioning?
+     `Fatigue ${effect(conditioning,-.5)} · Recovery ${effect(conditioning)}`:'Fatigue and recovery · '+effect(0))}
+    ${control('rehab','Rehabilitation',rehab?
+     `Healing ${effect(rehab)} · ${rehab>0?'Lower':'Higher'} setback risk`:'Healing and setbacks · '+effect(0))}
+   </div>
+   <details class="op-explain">
+    <summary>How fatigue, rest and injuries interact</summary>
+    <div><strong>Medical staff</strong> help prevent injuries. Contact, fatigue and heavy workloads still raise risk. The percentage applies to the underlying risk before any cap.</div>
+    <div><strong>Sports science</strong> helps players regain energy on the sideline and between drives. It also makes rest between games more effective at clearing season wear. The effect on fatigue per snap is half as large.</div>
+    <div><strong>Rehabilitation</strong> speeds healing and reduces the extra setback risk of playing limited. Fractions of a recovery day carry over. For two extra days of healing, choose Rest and sit out every snap, including special teams.</div>
+   </details>
+  </section>`;
+ }
  const coaches=['HC','OC','DC'].map(role=>CoachContracts.get(f,club(),role)).filter(Boolean);
  const combined=b.staff-coaches.reduce((n,c)=>n+c.salary,0);
  const fans=window.FanEngagement?.report(f);
@@ -33716,14 +34101,16 @@ function operationsPage(){
    <div>Fan contribution${change(fans.impact)}</div>
    <div>${fans.year+1} fund · ${fans.reviewed?'Approved':'Projected'}<b>${millions(fans.projected)}</b></div>
   </div>`:''}
-  <div class="op-rule">${locked?'<span class="of-warn">Spending is locked for this game. Adjust it after advancing.</span>':
+  <div class="op-rule">${f.exhibition?'Exhibitions use standard health effects. Manage spending in a career.':
+   locked?'<span class="of-warn">Spending is locked for this game. Adjust it after advancing.</span>':
    b.available>0?'Invest the balance in programs or save room for an offseason hire.':
    'Reduce a program budget to free up funds.'}
    <details><summary>How funding works</summary><div>${esc(b.reason)} The owner reviews your record, playoff results and trust each year. Funding and staff pay are simulated.</div>
     ${fans?`<div>${esc(fans.detail)}${!fans.reviewed&&f.phase==='regular'?' The projection uses your current pace over 17 games.':''}</div>`:''}
-    <div>Every block is $1M. Each additional block in film study raises read frequency by 4 percentage points and accuracy by 1.5 points before limits. One more block in development adds 4% training credit. Sports science adds 4% recovery and cuts injury risk by 4% of the base rate per block.</div></details>
+    <div>Every block is $1M. Each additional block in film study raises read frequency by 4 percentage points and accuracy by 1.5 points before limits. One more block in development adds 4% training credit. Health programs have smaller gains above $3M.</div></details>
   </div>
  </section>
+ ${healthPrograms()}
  <div class="of-split">
   <section class="card op-group op-eval">
    <div class="spread"><h3>Scouting</h3><b>${millions(scouting)}</b></div>
@@ -33736,8 +34123,6 @@ function operationsPage(){
    ${control('film','Film study',b.alloc.film===2?'Standard read frequency and accuracy':
     `Read frequency ${delta('film',4,' pts')} · Accuracy ${delta('film',1.5,' pts')}`)}
    ${control('training','Development & facilities',b.alloc.training===2?'Standard training credit':`Training credit ${delta('training',4)}`)}
-   ${control('science','Sports science & medical',b.alloc.science===2?'Standard recovery and injury risk':
-    `Recovery ${delta('science',4)} · Injury risk ${delta('science',-4)}`)}
   </section>
  </div>
  <section class="card op-payroll">
@@ -33760,7 +34145,7 @@ function readinessPanel(){
  const worn=f.teams[club()].filter(p=>Energy.load(p)>0)
   .sort((a,b)=>Energy.load(b)-Energy.load(a));
  const affected=worn.filter(p=>Energy.penalty(p)>0).length;
- const science=(Budget.level(f,'science')*4+92)+'% of standard recovery';
+ const {conditioning,rehab}=Budget.health(f);
  const toggle=btn('lightWeek',light?ico('check')+' Lighter week':'Use lighter week',light?'small primary':'small','',
   (locked?'disabled ':'')+'aria-pressed="'+light+'"');
  return `<section class="card stack op-rest">
@@ -33771,9 +34156,9 @@ function readinessPanel(){
  ${gap?`<div class="of-focus-row"><span>${next?'Next turnaround · '+esc(next.opp):'If you advance'}</span><b class="${gap<7?'of-warn':''}">${gap} days</b></div>`:''}
  </div>
  <div class="op-plan"><b>${light?'Lighter week':'Normal week'}${locked?' · Locked':''}</b>
-  <span>${light?'Two extra days of recovery after this game. Players earn 18% less training credit this week.':
-   'A lighter week adds two days of recovery after this game at a cost of 18% of this week’s training credit.'}</span>
-  <div class="of-note">Sports science · ${science}</div>
+  <span>${light?'Two extra days to clear season wear after this game. Players earn 18% less training credit this week.':
+   'A lighter week gives players two extra days to clear season wear at a cost of 18% of this week’s training credit.'}</span>
+  <div class="of-note">Wear recovery · ${Math.round(100+conditioning*100)}% of standard<br>Injury healing · ${Math.round(100+rehab*100)}% of standard</div>
  </div>`}
  ${worn.length?`<div class="op-load">
   <div class="spread of-wrap"><small>Most wear · out of 35</small><span>${affected?affected+' above 5':'All at or below 5'}</span></div>
@@ -34297,6 +34682,15 @@ function availabilityPlan(p,charts,preview){
  const {q,role}=swap;
  return `<div class="of-note">${preview?'If rested':'Replacement'} at ${esc(role)} · ${officeP(q)} · ${availabilityReadout(q,injuryReport(q))}</div>`;
 }
+// Calendar time is fixed. Rehab can change how much healing fits into it.
+function recoveryForecast(p,s,gap){
+ if(!gap)return {};
+ const play=Availability.project(p,g,gap,false,f);
+ const rest=Availability.project(p,g,gap,true,f);
+ const days=Availability.recoveryDays(p,g,gap,f);
+ const pace=days===gap||s.days<=Math.min(days,gap)?'':'Rehab · '+days+' days of progress';
+ return {play,rest,pace};
+}
 function availabilityRow(p,s,charts,profile=false){
  const resting=s.limited&&isResting(p);
  const inactive=s.limited&&!g.done&&(g.gameRoster?!GameRoster.active(f,p,g):!resting&&previewInactive(p,charts));
@@ -34311,31 +34705,30 @@ function availabilityRow(p,s,charts,profile=false){
   ${profile?'Simulated suspension':esc(p.pos)+' · '+officeP(p)} · <b class="of-down">Suspended · ${s.games} left</b>
   <div class="of-note">${s.remaining===1?'Eligible again after this game. ':'Only rostered games count. '}Bye weeks don’t count.</div>${plan}</div>`;
  // Sideline clearance applies only to today's game.
- const missNext=s.limited&&!g.pendingKickoff&&g.assessments?.[p.id]&&charts.gap&&
-  Availability.project(p,g,charts.gap)?.unavailable;
+ const forecast=s.assessing?{}:recoveryForecast(p,s,charts.gap);
+ const missNext=s.limited&&!g.pendingKickoff&&g.assessments?.[p.id]&&forecast.play?.unavailable;
  const state=s.assessing?assessmentLabel(s,club()):inactive?'Limited · Inactive':resting?'Limited · Resting':
   missNext?'Limited today':s.label;
  const next=charts.gap?` · ${missNext?'Projected out for the next game':'Next game'} in ${charts.gap} days${charts.postseason?' if you advance':''}`:'';
  // A check has no public recovery timeline until the player is cleared.
  const timing=s.assessing?(s.remainingSeconds?'The countdown pauses when the game clock stops.':
-  'Punts, field goals and erased plays don’t count.'):`${s.days} ${s.days===1?'day':'days'} to full availability${next}`;
+  'Punts, field goals and erased plays don’t count.'):`${Availability.recoveryLeft(s.days)}${next}${forecast.pace?' · '+forecast.pace:''}`;
  return `<div class="${profile?'':'of-coach'}"><div class="of-focus-row">
  <div>${profile?(s.kind==='winded'?'Availability':'Simulated injury'):esc(p.pos)+' · '+officeP(p)} · <b class="${s.unavailable?'of-down':'of-warn'}">${esc(state)}</b></div>
  ${choice}</div><div class="of-note">${inactive&&g.gameRoster?'Inactive for this game.':availabilityReadout(p,s)}</div>${plan}
  ${inactive&&!g.gameRoster?'<div class="of-note">Choose Dress in Game-day roster to play.</div>':''}
  <div class="of-note">${esc(timing)}</div>${profile?'':returnWorkload(p,charts)?.note||''}
- ${canDecide&&!error?availabilityHelp(p,s,charts.gap):''}
+ ${canDecide&&!error?availabilityHelp(p,forecast):''}
  ${error?`<div class="of-note"><span class="of-warn">${esc(error)}</span></div>`:''}</div>`;
 }
 function restGuidance(){
  return 'The penalty ranges from 1 to 6 points and eases as players heal. Rest prevents an on-field setback.'+
   (f.week<22?' Choose Rest and sit out every snap, including special teams, to earn two recovery days.':'');
 }
-function availabilityHelp(p,s,gap){
+function availabilityHelp(p,{play,rest}){
  const bonus=Availability.restBonus(p,g);
- const clears=gap&&s.days>gap&&s.days<=gap+bonus;
  const recovery=!bonus?'No recovery bonus after playing.':restGuidance()+
-  (clears?' <span class="good">Rest for full availability next game.</span>':'');
+  (play&&!rest?' <span class="good">Rest for full availability next game.</span>':'');
  return '<div class="of-note">'+recovery+'</div>';
 }
 // A game-week choice is the same one-game assignment as the injury report.
@@ -34378,14 +34771,15 @@ function weekHealthRow(p,charts,next){
  const days=n=>n+' day'+(n===1?'':'s');
  function forecast(){
   if(s.suspended)return s.remaining===1?'Eligible':'Suspended · '+(s.remaining-1)+' left';
-  const play=Availability.project(p,g,gap),rest=Availability.project(p,g,gap,true);
-  if(!play)return s.limited?'Full if no setback':'Full';
+  const {play,rest,pace}=recoveryForecast(p,s,gap);
+  const rehab=pace?`<span>${pace}</span>`:'';
+  if(!play)return (s.limited?'Full if no setback':'Full')+rehab;
   const outlook=q=>days(q.days)+' left'+(q.limited?' · −'+q.penalty:'');
-  if(s.unavailable||error)return play.label+' · '+outlook(play);
-  return `<span>${inactive?'Inactive':'Play'} · ${outlook(play)}</span><span class="${rest?'':'good'}">Rest · ${rest?outlook(rest):'Full'}</span>`;
+  if(s.unavailable||error)return play.label+' · '+outlook(play)+rehab;
+  return `<span>${inactive?'Inactive':'Play'} · ${outlook(play)}</span><span class="${rest?'':'good'}">Rest · ${rest?outlook(rest):'Full'}</span>${rehab}`;
  }
  return `<div class="hw-row">
-  <div class="hw-player">${name(p,p.pos)}<div>${s.suspended?'Suspended · '+s.games:(s.limited?penalty(p)+' · ':'')+days(s.days)+' to full'}</div>${returnWorkload(p,charts)?.note||''}</div>
+  <div class="hw-player">${name(p,p.pos)}<div>${s.suspended?'Suspended · '+s.games:(s.limited?penalty(p)+' · ':'')+Availability.recoveryLeft(s.days)}</div>${returnWorkload(p,charts)?.note||''}</div>
   <div class="hw-cover">${inactive?'':'<small>Base replacement</small>'}${cover}</div>
   ${gap?`<div class="hw-next"><small>${next}</small>${forecast()}</div>`:''}
   <div class="hw-choice">${controls}</div></div>`;
@@ -34913,6 +35307,7 @@ function draftProfile(id){
  <div class="of-note">Age ${p.age} · ${esc(p.trait)} · ${p.confidence} confidence. ${depth.length} under contract at ${group} for ${d.year}.</div>
  ${characterReport(p)}
  ${ours?`<div class="of-box stack"><b>Pick #${Draft.number(f,slot)} · ${money(salary)} per year for four years</b>
+ ${slot.round===1?'<div class="of-note">First round · Decide on a fifth-year option after season three.</div>':''}
  ${error?'<div class="of-warn">'+esc(error)+' You can hold his rights until the season starts.</div>':'<div class="of-note">'+money(space)+' projected space after signing in '+d.year+'. Submitting this pick is final.</div>'}
  ${btn('draft-submit',error?'Draft and hold rights':'Draft '+esc(p.name),'primary',slot.id+'|'+p.id)}</div>`:!available?'<div class="of-note">'+esc(p.bio)+' · '+money(salary)+'/yr</div>':''}
  <section class="of-box attr-card"><div class="attr-heading"><h3>Likely range by skill</h3></div>
@@ -35848,24 +36243,30 @@ function reserveBreakdown(){
 function capOutlook(b){
  // 'spent' includes dead charges and salary retained in trades. Subtract
  // each non-contract component exactly once, including the vacancy reserve.
- const offered=f.phase==='offseason'?Market.status(f).reserved:0;
- function yearRow(year,cap,room,dead,reserve,pending=0){
+ const {limit,forecast}=F.tradeTools,later=forecast(f,2);
+ const offers=f.phase==='offseason'?Market.status(f).pending:[];
+ function yearRow(offset,room,dead,reserve){
+  const year=f.year+offset,cap=limit(year);
+  const pending=offset?offers.reduce((sum,bid)=>sum+(bid.years>=offset?(bid.maxCap??bid.salary):0),0):0;
+  const growth=offset?'+'+((cap/limit(year-1)-1)*100).toFixed(2)+'%':'Current';
   const contracts=Math.max(0,cap-room-dead-reserve-pending),space=Math.max(0,room);
   const items=[['booked','Committed',contracts],['dead','Dead cap',dead],['reserve','Roster reserve',reserve],['open','Space',space]];
   if(pending)items.splice(1,0,['pending','Pending offers',pending]);
   const title=items.map(([,name,val])=>name+' '+money(val)).join(' · ');
   const parts=items.filter(([, ,amount])=>amount>0).map(([kind,,amount])=>`<i class="pay-${kind}" style="flex:${amount.toFixed(2)}"></i>`);
-  return `<div class="pay-year" title="${title}"><b>${year}</b><span class="pay-limit">${money(cap)} cap</span>
+  return `<div class="pay-year" title="${title}"><b>${year}</b>
+    <span class="pay-limit">${money(cap)} <span class="${offset?'pay-growth':'muted'}">${growth}</span></span>
     <div class="pay-track" role="img" aria-label="${year} · ${title}">${parts.join('')}</div>
     <strong class="${room<0?'of-down':'good'}">${money(Math.abs(room))} ${room<0?'over':'free'}</strong></div>`;
  }
  return `<section class="card pay-chart" aria-label="Salary cap outlook">
-  <div class="pay-title"><h3>Salary cap</h3><div class="mix-key">
+  <div class="pay-title"><div class="pay-heading"><h3>Salary cap</h3><span>Projected annual growth</span></div><div class="mix-key">
    <span><i class="pay-booked"></i>Committed</span>
-   ${offered?'<span><i class="pay-pending"></i>Pending offers</span>':''}<span><i class="pay-dead"></i>Dead cap</span>
+   ${offers.length?'<span><i class="pay-pending"></i>Pending offers</span>':''}<span><i class="pay-dead"></i>Dead cap</span>
    <span><i class="pay-reserve"></i>Roster reserve</span><span><i class="pay-open"></i>Space</span>
   </div></div>
-  <div class="pay-years">${yearRow(f.year,b.cap,b.room,b.dead,0)}${yearRow(f.year+1,F.tradeTools.limit(f.year+1),b.next,b.deadNext,b.reserve,offered)}</div>
+  <div class="pay-years">${yearRow(0,b.room,b.dead,0)}${yearRow(1,b.next,b.deadNext,b.reserve)}
+   ${yearRow(2,later.room,f.optionDead||0,later.reserve)}</div>
   ${reserveBreakdown()}
  </section>`;
 }
@@ -36955,6 +37356,30 @@ function ratingEvidence(p){
   <div>${window.Traits?.card(p,g)||''}${physicalProfile(p)}</div></details>`;
 }
 
+function rookieOptionPanel(p,ours){
+ if(!window.RookieOptions||f.exhibition||f.retiring?.includes(p.id))return '';
+ const offer=p.fifthYear;
+ if(!offer){
+  const year=RookieOptions.classYear(p);
+  return year&&f.year<=year+2&&p.years===year+4-f.year?
+   `<div class="of-note">First-round contract · Decide on the ${year+4} option after the ${year+2} season.</div>`:'';
+ }
+ if(offer.year<f.year)return '';
+ const {year,salary,level,seasons,status}=offer;
+ const plan=ours&&RookieOptions.preview(f,p);
+ if(!plan)return `<div class="of-note">${year} fifth-year option · ${status==='exercised'?
+  money(salary)+' exercised. Both '+(year-1)+' and '+year+' are guaranteed.':status==='declined'?'Declined.':'Pending.'}</div>`;
+ const counts=seasons.map(s=>`<div><dt>${s.year}${s.bowl?' · Pro Bowl':''}</dt><dd>${s.estimated?'≈ ':''}${(100*s.snaps/s.plays).toFixed(1)}% of snaps</dd></div>`).join('');
+ return `<section class="of-box stack cp-request">
+  <div class="cp-head"><h3>${year} fifth-year option</h3><b>${level} tier</b></div>
+  <div class="cp-price"><strong>${money(salary)}</strong> for one year</div>
+  <dl>${counts}<div><dt>${year} space after exercise</dt><dd class="${plan.error?'of-warn':'good'}">${money(plan.room)}</dd></div></dl>
+  <div class="of-note">Exercising guarantees his ${year-1} pay and adds a fully guaranteed ${year} season. Declining keeps his deal through ${year-1}. Both decisions are final.</div>
+  <div class="of-note">Price estimated from league contracts at his position. ≈ marks estimated snap shares.</div>
+  ${plan.error?'<div class="of-warn">'+esc(plan.error)+'</div>':''}
+  <div class="row wrap">${btn('of-exercise','Exercise option · '+money(salary),'primary',p.id,plan.error?'disabled':'')}${btn('of-decline','Decline option','',p.id)}</div>
+ </section>`;
+}
 // The schedule reflects signed charges. A request is a separate, unsigned
 // flat-rate deal. Pending offseason bids still belong to the market editor.
 function contractSchedule(p,{ours,retiring,upcoming,back,priorities=false}){
@@ -37015,6 +37440,7 @@ function playerContract(p,t,ask,room,{ours,canMove,future}){
  const lock=!f.exhibition&&(!t||ours)&&!rosterMovesOpen();
  const priorities=!request&&!retiring&&!f.exhibition&&!!window.Motivation;
  return `<div class="cp-panel">
+  ${t?rookieOptionPanel(p,ours):''}
   ${lock?`<div class="of-warn">Roster moves reopen between games.${ours&&request?' You can still extend this contract.':''}</div>`:''}
   <div class="cp-body${t&&request?' cp-extending':''}">
    ${t?contractSchedule(p,{ours,retiring,upcoming,back,priorities:priorities&&release}):''}
@@ -37327,6 +37753,16 @@ function nextContractCell({retiring,nextCap,renewal}){
  const badge=honors?awardArt(honors.awards[0].code,18)+' ':'';
  return `<td class="of-warn" title="${esc(detail+(honors?' '+AwardMarket.note(honors):''))}">${badge}Est. ${money(nextCap)}</td>`;
 }
+function rookieOptionBoard(){
+ const due=window.RookieOptions?.due(f)||[];
+ if(!due.length)return '';
+ return `<section class="card stack">
+  <h3>Fifth-year options · ${f.year+2}</h3>
+  <div class="of-note">Review the guaranteed pay before starting the next season. Unanswered options will be declined.</div>
+  ${due.map(p=>`<div class="spread of-wrap">${officeP(p)}<span>${p.pos} · ${money(p.fifthYear.salary)}</span>
+   ${btn('player','Review option','small',p.id,'aria-label="Review option for '+esc(p.name)+'"')}</div>`).join('')}
+ </section>`;
+}
 function rebuildCard(){
  const year=f.year+1,team=club(),renewals=f.teams[team].filter(eligibleRenewal);
  const cost=renewals.reduce((sum,p)=>sum+F.ask(f,p).salary,0);
@@ -37338,7 +37774,9 @@ function rebuildCard(){
  const row=(tab,icon,title,status,alert=false,done=false)=>btn('of-tab',
   `${ico(done?'check':icon,19)}<span><b>${title}</b><span>${status}</span></span>${ico('next',16)}`,
   'fo-rebuild-action'+(alert?' urgent':done?' complete':''),tab);
- const contracts=renewals.length?`${renewals.length} expiring · Est. ${money(cost)} to keep all`:'No expiring contracts';
+ const options=window.RookieOptions?.due(f).length||0;
+ const contracts=options?options+' fifth-year option'+(options===1?'':'s')+' due · '+renewals.length+' expiring':
+  renewals.length?`${renewals.length} expiring · Est. ${money(cost)} to keep all`:'No expiring contracts';
  const agents=market.closed?'Bidding closed':`Round ${market.round} of ${market.last} · ${bids} pending bid${bids===1?'':'s'}${waiting?' · Finish the draft to settle':''}`;
  const draft=slot?(picks.length?
   `${picks.length} pick${picks.length===1?'':'s'} left · ${onClock?'On the clock':'Next'} #${Draft.number(f,picks[0])}`:
@@ -37346,6 +37784,7 @@ function rebuildCard(){
  const rookies=rights?`${rights} rookie${rights===1?'':'s'} to sign`:signed?`${signed} signed`:'';
  const advance=[
   renewals.length?'Players on expiring deals leave.':'',
+  options?'Unanswered fifth-year options are declined.':'',
   market.active?(bids?'Pending bids settle without new offers.':'Free agency closes without new offers.'):'',
   slot&&picks.length?'Staff make your remaining picks and fill gaps.':'Staff fill open spots.',
   rights?'Rookies still unsigned enter free agency.':''
@@ -37353,7 +37792,7 @@ function rebuildCard(){
  return `<section class="card stack fo-upcoming">
   <h2>Build the ${year} roster</h2>
   <div class="fo-rebuild">
-   ${row('cap','list','Contract renewals',contracts,false,!renewals.length)}
+   ${row('cap','list','Contract renewals',contracts,options>0,!renewals.length&&!options)}
    ${row('market','users','Free agents',agents,false,market.closed)}
    ${window.Draft?row('draft','star','Draft',draft+(rookies?' · '+rookies:''),onClock||waiting||rights,!slot&&!rights):''}
   </div>
@@ -37829,7 +38268,7 @@ function officePage(){
   const list=position.filter(p=>!market||summer||!ui.reservePool||ui.reservePool==='all'||(p.poolStatus==='PS')===(ui.reservePool==='squad'));
   const menu=market?sel('of-unit',Object.entries(weekPositions).map(([key,label])=>opt(key||'all',label,unit)).join(''),'Free agent position'):officeFilter('of-unit',unit);
   const closed=summer&&market&&Market.status(f).closed;
-  content=`${market?marketBoard()+recentRivalMoves():''}${capOutlook(b)}${market&&typeof compensatoryBoard==='function'?compensatoryBoard():''}${market&&!summer&&typeof reserveMarket==='function'?reserveMarket(position):''}`+(closed?'':`<section class="card stack fo-contracts"><div class="spread of-wrap"><h3>${market?'Free agents':clubCity()+' contracts'} <span class="fo-count">${list.length}</span></h3>${gradeLegend()}${menu}</div>
+  content=`${market?marketBoard()+recentRivalMoves():rookieOptionBoard()}${capOutlook(b)}${market&&typeof compensatoryBoard==='function'?compensatoryBoard():''}${market&&!summer&&typeof reserveMarket==='function'?reserveMarket(position):''}`+(closed?'':`<section class="card stack fo-contracts"><div class="spread of-wrap"><h3>${market?'Free agents':clubCity()+' contracts'} <span class="fo-count">${list.length}</span></h3>${gradeLegend()}${menu}</div>
   <div class="muted">${open||(market?(summer?'Select a player to scout him or make an offer. Your scouts estimate rival interest.':'Select a player for terms and practice squad eligibility. Players on another practice squad can only sign to your active roster.'):'Select a player to review an extension or release.')}</div>
   ${market&&!list.length?'<div class="of-note">No free agents in this group. '+(!summer&&position.length?btn('reserve-pool','Show all at this position','small','all'):'Try another position or check the depth chart.')+'</div>':officeTable(list,tab)}
   ${market&&g.pendingKickoff?btn('nav','Back to game week','small','game'):''}
@@ -37855,13 +38294,14 @@ function officeFind(id){
  return {p:released,t,released:!!released};
 }
 function officeRelease(p,detail=false){
- const {before,after,now,next,error}=F.cutPlan(f,p,g);
+ const {before,after,now,next,later,priorRoom,remaining,error}=F.cutPlan(f,p,g);
  const row=(year,dead,room,remaining)=>`<tr><td>${year}</td><td>${money(dead)}</td><td>${money(room)}</td><td class="${remaining<0?'of-down':'good'}">${money(remaining)}</td></tr>`;
  return `<div class="of-cut-plan"><b>If released now</b>
  <div class="of-table"><table><thead><tr><th>Year</th><th>Dead cap</th><th>Space now</th><th>After cut</th></tr></thead><tbody>
  ${row(f.year,now,before.room,after.room)}${row(f.year+1,next,before.next,after.next)}
+ ${later?row(f.year+2,later,priorRoom,remaining):''}
  </tbody></table></div>
- ${detail?`<div class="of-note">This year’s bonus share stays on the books. Remaining bonus shares come due next year. Projected space includes a reserve for unfilled roster spots.</div>`:''}
+ ${detail?`<div class="of-note">This year’s bonus share stays on the books. Remaining bonus shares come due next year. Guaranteed option pay stays in its scheduled year. Projected space includes a reserve for unfilled roster spots.</div>`:''}
  ${error?`<div class="of-warn">${esc(error)}</div>`:''}</div>`
 }
 // This report reads pairs only. Looking at another QB never changes the lineup.
@@ -38079,7 +38519,10 @@ function officeAction(a,v){
  if(a==='lightWeek'||a==='resetOps'){
   if(operationsLocked()||a==='lightWeek'&&f.phase==='offseason')return true;
   if(a==='lightWeek')f.recovery=!f.recovery;
-  else Budget.reset(f);
+  else{
+   Budget.reset(f);
+   window.GameRoster?.applyConditioning?.(f,g);
+  }
   save();render();
   toast(a==='resetOps'?'Programs reset within available funds.':f.recovery?'Lighter week selected.':'Normal week restored.');
   return true;
@@ -38133,6 +38576,11 @@ function officeAction(a,v){
   const err=F.focus(f,f.focus===v?'':v);
   if(err){toast(err);return true}
   save();render();playerPanel(v);return true;
+ }else if(a==='of-exercise'||a==='of-decline'){
+  if(!panel.open||ui.modal!=='player'||ui.modalId!==v||ui.profileView!=='contract')return true;
+  const err=RookieOptions.decide(f,v,a==='of-exercise'?'exercise':'decline');
+  if(!err){save();render()}
+  playerPanel(v,'contract');toast(err||f.news[0]);return true;
  }else if(a==='of-cut'){
   const {p,t,ir}=officeFind(v);
   if(!rosterMovesOpen()){toast('Roster moves reopen between games.');return true}
@@ -38167,7 +38615,10 @@ function officeChange(a,v){
  if(a.startsWith('spend-')){
   if(operationsLocked())return true;
   const err=Budget.set(f,a.slice(6),v);
-  if(!err)save();
+  if(!err){
+   window.GameRoster?.applyConditioning?.(f,g);
+   save();
+  }
   render();if(err)toast(err);return true;
  }
  if(a==='depthOff'||a==='depthDef'){
@@ -38237,7 +38688,7 @@ function officeChange(a,v){
 
 // The same destinations power the visible section bar and global search.
 const clubSections=[
- ['season','Overview','owner goals ownergoals team management frontoffice franchise'],['ops','Operations','budget sports science spending hire scouting staff'],
+ ['season','Overview','owner goals ownergoals team management frontoffice franchise'],['ops','Operations','budget sports science spending hire scouting staff medical injury prevention health conditioning fatigue recovery rehab rehabilitation'],
  ['history','History','transactions moves news retirements']
 ];
 const personnelSections=[
@@ -39210,7 +39661,7 @@ function weekPractice(roster){
   <div class="wk-training">
   <div><div class="tabs">${Object.entries(Staff.modes).map(([k,l])=>btn('prep',l,prep===k?'active':'',k,'aria-pressed="'+(prep===k)+'"')).join('')}</div>
   <p>${notes[prep]}</p></div>
-  <div class="wk-recovery"><div><b>Lighter week</b><p>+2 recovery days after this game · −18% training</p></div>
+  <div class="wk-recovery"><div><b>Lighter week</b><p>+2 days to clear season wear · −18% training</p></div>
    ${btn('lightWeek',f.recovery?ico('check',15)+' On':'Off','small','','aria-label="Lighter week" aria-pressed="'+!!f.recovery+'"')}</div>
   <div class="wk-focus"><b>Practice focus</b>${focus?officeP(focus):btn('of-roster','Choose a player '+ico('next',14),'quiet small',club())}</div>
   </div>
@@ -40515,6 +40966,7 @@ function flagResult(e,p){
  else if(!declined&&g.down===e.down&&g.pos===e.pos&&!g.done)notes.push('Same down');
  if(p.saved)notes.push(p.team+' timeout to avoid runoff');
  if(p.runoff)notes.push(p.runoff+'-second runoff');
+ if(p.extended)notes.push('Untimed down at 0:00');
  const next=g.done?'<strong>Final</strong>':flagSpot(g);
  return `${p.play?'<p>'+esc(p.play)+'</p>':''}<p class="flag-ruling">${esc(notes.join(' · '))}</p>
   <div class="flag-before">
@@ -41687,8 +42139,9 @@ function showModal(){
  <p>The game simplifies the ${ext('https://operations.nfl.com/calendar-events/nfl-draft/nfl-draft-rules','NFL draft rules')}. Selected transfers come from the ${[2027,2028,2029].map(y=>ext('https://www.prosportstransactions.com/football/DraftTrades/Years/'+y+'.htm',String(y))).join(', ')} pick ledgers. Qualifying signings and losses from the prior free agency period determine compensatory picks. A player's next contract, playing time and honors can change the projected round. Unresolved trade conditions, special hiring picks and fifth-year options are omitted.</p>
  <h3>Trading</h3><p>Week 15 is past the ${ext('https://media.nfl.com/content/dam/communications/football-communications/2026/news/07%2007%2026%20-%20Important%20Dates.pdf','2026 trade deadline')}. Open Franchise → Trades during the offseason or before kickoff in Weeks 1–9. Use Player swaps or Players &amp; picks. Each side can send one player and up to three picks. You can trade a pick while on the clock. Interest and point values are simulated. Check your incoming salary and retained cap charges before confirming.</p>
  <h3>Salary cap</h3><p>The game simplifies ${ext('https://operations.nfl.com/calendar-events/nfl-free-agency/contract-language','NFL contract terms')}. On release, your current bonus share stays on the books. Future shares become dead money next year. Rival teams enforce the cap when the season rolls over, reconsidering veteran renewals, making cuts and reserving room for depth. Rival release accounting is simplified.</p>
- <p>To avoid projected shortfalls, BUF, DAL, HOU, KC, PIT and TB move some future pay to later years of existing deals. This simulated adjustment preserves opening cap hits and total pay.</p>
+ <p>Contracts shows three years of cap room. The 2026 cap is $301.2M. The game projects $320M in 2027 and roughly 6.85% annual growth after that. New offers rise with the market. Signed contracts keep their scheduled pay. At the start of a new career, some clubs shift future charges to cover roster needs while preserving opening cap hits and total pay.</p>
  <h3>Fatigue and availability</h3><p>Long routes, pursuit and hard hits cost extra energy. A clean handoff outside hurry-up lets your QB recover a little. Hover over a dot or tap one of your players to check the last snap. Subs flags tired players with a replacement available.</p><p>Contact, fatigue and workload raise injury risk for both teams. Availability shows which players are out and when the staff will check them again. Playing limited costs 1–6 rating points and risks a setback. The penalty shrinks as the player recovers. Choose Rest and sit him for the whole game, including special teams, to earn two extra recovery days. After two or more missed games, stamina is lower in the first game back. The opening drill and exhibitions skip injuries.</p>
+ <p>In Franchise → Operations, medical staff reduce injury risk. Sports science helps players stay fresh during games and clear season wear between games. Rehab helps injured players heal and reduces the extra risk of a setback when they play limited. A lighter practice week clears extra wear.</p>
  <p>Research on ${ext('https://pubmed.ncbi.nlm.nih.gov/34846327/','game injury rates')} and ${ext('https://journals.sagepub.com/doi/10.1177/23259671241298622','time away from practice')} informed the design. In-game outcomes and recovery times are simulation choices.</p>
  <h3>House rules</h3><p>After a touchdown on your call, choose the extra point or Go for 2. Call a play from the 2, switch personnel or flip it. Change decision takes you back before the snap. If you’re trailing in the final three minutes or the staff recommends an onside kick, choose the kickoff too. The staff handles routine kicks, the opening kickoff and simulated plays. False starts and delay of game stop the snap. On selected live plays, a flag can mean offensive holding or defensive offside. Close decisions on an opponent’s foul are yours when you call the play. Compare the next down, distance and yard line. Staff handle clear rulings and all delegated calls. See the <a href="https://media.nfl.com/content/dam/communications/Official%20Playing%20Rules/2026%20Official%20Playing%20Rules.pdf#page=61" target="_blank" rel="noopener">NFL enforcement rules</a> for the full rules. The engine resolves individual matchups, then animates their outcomes. Other clubs play the same snap simulation with delegated play calls. Future schedules, roster limits and tiebreaks are simplified.</p></div>`,'Independent simulation · Unaffiliated')
  }
@@ -42078,9 +42531,11 @@ function act(a,v=''){
   }
   ui.modal='yearReview';ui.modalId=String(f.year);
   const year=f.year+1,expiring=marketExpiring(),market=marketHandoff(expiring),draft=draftHandoff();
+  const options=window.RookieOptions?.due(f)||[];
   const confirm=market||draft?'Delegate &amp; start '+year:'Start '+year+' season';
   return dialog('Start the '+year+' season?',`<div class="stack">
    ${expiring.length?`<p><strong class="of-warn">${expiring.length} expiring contract${expiring.length===1?'':'s'} will end.</strong><br>${marketExpiringNames(expiring)}</p>`:''}
+   ${options.length?`<p class="of-warn">Starting the season declines the following fifth-year options.<br>${marketExpiringNames(options)}</p>`:''}
    ${btn('of-tab','Review contracts','','cap')}${market}${draft}
    <p>Returning players keep their assignments. Staff fill open spots. Both choices finish the offseason moves above.</p>
    <p><b>Training camp</b> gives you three training assignments and three exhibitions before roster cuts. You can also open camp from Week 1 or let the staff handle it at kickoff.</p>
