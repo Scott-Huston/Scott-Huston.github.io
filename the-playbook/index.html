@@ -189,6 +189,7 @@ button.book-swap{white-space:nowrap;gap:5px;min-height:32px;padding:6px 9px}
 }
 .playlabel{display:grid;gap:4px;min-width:0}
 .playlabel small{font-size:10px;line-height:1.25;letter-spacing:.1em;color:var(--lime);padding-right:18px}
+.playlabel .camp-boost{color:var(--lime);letter-spacing:0;white-space:nowrap;margin-right:.25em;text-transform:none}
 .playlabel strong{font-size:18px;letter-spacing:-.026em;line-height:1.07}
 .playlabel>span{color:#bdcede;font-size:12.5px;font-weight:450;line-height:1.3}
 kbd{position:absolute;right:8px;top:8px;min-width:19px;text-align:center;font:600 11px/17px ui-monospace,monospace;color:#b4c7d8;background:var(--well);border:1px solid var(--stroke);border-radius:4px}
@@ -2191,6 +2192,10 @@ button.wp-lead{min-width:0;width:100%;text-align:left;display:flex;justify-conte
 .wp-page button.primary{min-height:38px;padding-inline:17px}
 .wp-switch{gap:12px 18px;background:var(--panel);border:1px solid var(--line);padding:12px 15px;border-radius:12px}
 .wp-switch .wp-tabs{margin-right:auto;display:grid;gap:5px}
+.wp-emphasis{font-size:13px;color:var(--sky);line-height:1.5}
+.wp-emphasis summary{cursor:pointer}
+.wp-emphasis b{color:var(--lime)}
+.wp-emphasis p{margin-top:4px}
 .wp-switch .tabs button{padding:8px 14px;gap:9px}
 .wp-switch .tabs span{display:inline-grid;place-items:center;min-width:21px;height:21px;padding-inline:4px;border-radius:6px;background:var(--raised);color:#c6dcec;font-size:12px}
 .wp-switch .tabs .active span{background:var(--lime);color:var(--accent-ink)}
@@ -5759,14 +5764,40 @@ dialog.cv-panel{width:min(94vw,448px);border:1px solid var(--stroke);border-radi
 }
 dialog.camp-dialog{width:min(94vw,820px);--camp-pad:24px}
 dialog.camp-dialog[open],.camp-dialog .modalbody{display:flex;flex-direction:column;min-height:0;overflow:hidden}
-.camp-dialog .modalhead,.camp-footer,.camp-steps{flex:none}
+.camp-dialog .modalhead,.camp-footer,.camp-nav,.camp-error{flex:none}
 .camp-dialog .modalbody{padding:0}
-.camp-steps{list-style:none;display:flex;margin:0;padding:0 var(--camp-pad);gap:5px;background:var(--header)}
-.camp-steps li{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;color:var(--muted);font-size:13px;font-weight:650;padding:11px 0 9px;border-bottom:2px solid transparent}
+.camp-nav{display:flex;align-items:center;gap:24px;padding:0 var(--camp-pad);background:var(--header);border-bottom:1px solid var(--line)}
+.camp-nav .tabs{flex:none}
+.camp-nav .tabs button{min-height:36px}
+.camp-nav .tabs b{font-variant-numeric:tabular-nums;font-size:12px}
+.camp-steps{list-style:none;display:flex;gap:5px;flex:1;margin:0;padding:0}
+.camp-steps li{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;color:var(--muted);font-size:13px;font-weight:650;padding:19px 0 17px;border-bottom:2px solid transparent}
 .camp-steps li[aria-current]{color:var(--lime);border-color:currentColor}
 .camp-steps .complete{color:var(--sky)}
 .camp-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px var(--camp-pad);display:grid;gap:14px;align-content:start;grid-template-columns:minmax(0,1fr)}
 .camp-scroll h3+p{margin-top:5px}
+.camp-emphasis>div:first-child,.camp-locked{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px}
+.camp-emphasis>div:first-child{justify-content:space-between}
+.camp-emphasis>div:first-child span,.camp-locked,.camp-medical p,.camp-injury{font-size:13px;color:#b8cde0}
+.camp-sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:9px}
+.camp-side{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 12px;padding:10px 12px;background:var(--well);border:1px solid var(--line);border-radius:11px}
+.camp-side>b,.camp-locked strong{color:var(--sky);font-size:13px}
+.camp-side select{width:100%;font-size:13px;text-overflow:ellipsis}
+.camp-side details{grid-column:1/-1;align-self:start;color:#b8cde0;font-size:13px}
+.camp-side summary,.camp-locked summary{cursor:pointer;padding:3px 0}
+.camp-side summary span{display:inline-block;color:var(--sky);margin-left:4px}
+.camp-side p,.camp-locked p{font-size:13px;line-height:1.5;margin-top:4px}
+.camp-sides{align-items:start}
+.camp-locked details{min-width:0;flex:1 1 180px}
+.camp-locked b,.camp-injury b{color:var(--ink)}
+.camp-medical,.camp-cut-alert{background:var(--well);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.camp-cut-alert{color:#ffd16d;font-weight:600}
+.camp-medical summary{cursor:pointer;font-size:14px;font-weight:650}
+.camp-medical summary span{color:var(--sky);margin-left:8px;display:inline-block}
+.camp-medical p{margin:8px 0 3px}
+.camp-injury{display:grid;align-items:baseline;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:5px 12px;border-top:1px solid var(--line);padding:8px 0}
+.camp-injury:last-child{padding-bottom:0}
+.camp-injury b{overflow-wrap:anywhere}
 .camp-slots,.camp-rotation{display:grid;gap:10px}
 .camp-slot{display:grid;align-items:center;grid-template-columns:26px minmax(0,1.25fr) minmax(145px,.7fr) minmax(0,1.1fr);gap:8px;padding:12px;background:var(--well);border-radius:11px;border:1px solid var(--line)}
 .camp-no{font-size:13px;color:var(--sky);text-align:center}
@@ -5791,6 +5822,7 @@ dialog.camp-dialog[open],.camp-dialog .modalbody{display:flex;flex-direction:col
 .camp-result+.camp-result{border-top:1px solid var(--line)}
 .camp-result>span{color:#bfd4e5}
 .camp-result>strong{color:var(--sky);font-size:13px;margin-left:auto}
+.camp-result>strong.of-warn{color:#ffd16d}
 .camp-result .camp-focus{width:100%}
 @media(max-width:710px){
  dialog.camp-dialog{--camp-pad:14px}
@@ -5800,11 +5832,22 @@ dialog.camp-dialog[open],.camp-dialog .modalbody{display:flex;flex-direction:col
  .camp-slot>select:nth-of-type(2){grid-column:2}
  .camp-reps{margin-left:0}
  .camp-strategy button{padding:12px}
- .camp-steps li{font-size:12px;gap:2px}
+ .camp-nav{display:grid;gap:0;padding-top:8px}
+ .camp-nav .tabs button{flex:1;min-height:40px}
+ .camp-steps li{font-size:12px;gap:2px;padding:8px 0}
+ .camp-sides{grid-template-columns:minmax(0,1fr);gap:6px}
+ .camp-side{padding:8px 10px;gap:4px 10px}
+ .camp-injury{grid-template-columns:minmax(0,1fr) auto}
+ .camp-injury span{grid-row:2;grid-column:1/-1}
 }
 @media(max-width:520px){
- .camp-steps{gap:1px;padding-inline:8px}
+ .camp-nav .tabs button{font-size:13px;padding-inline:6px;white-space:nowrap}
+ .camp-steps{gap:1px}
  .camp-steps svg{display:none}
+ .camp-steps li{font-size:11px}
+ .camp-side select{min-height:40px}
+ .camp-medical summary span{display:block;margin:4px 0 0}
+ .camp-injury strong{max-width:116px;text-align:right}
  .camp-slot{grid-template-columns:minmax(122px,.9fr) minmax(0,1.25fr)}
  .camp-slot>select:first-of-type,.camp-slot>select:nth-of-type(2),.camp-staff,.camp-focus{grid-column:auto}
  .camp-slot>select:first-of-type,.camp-staff,.camp-focus{grid-column:1/-1}
@@ -5821,6 +5864,61 @@ dialog.camp-dialog[open],.camp-dialog .modalbody{display:flex;flex-direction:col
 @media(max-height:450px){
  dialog.camp-dialog[open],.camp-dialog .modalbody{display:block;overflow:auto}
  .camp-dialog .modalhead{position:static;padding-block:10px}
+}
+/* The board and release previews live inside the camp dialog's single scroll area. */
+.camp-board,.cb-review{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;font-size:14px;font-variant-numeric:tabular-nums}
+.cb-heading,.cb-toolbar,.cb-pager,.cb-controls,.cb-toolbar>div{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.cb-heading,.cb-toolbar,.cb-pager{justify-content:space-between}
+.cb-heading{position:sticky;top:-18px;background:var(--panel);padding-block:6px;z-index:1;box-shadow:0 5px 6px -6px var(--well)}
+.cb-heading p,.cb-review p,.cb-help{font-size:13px;color:var(--muted);line-height:1.45;margin:0}
+.cb-heading h3+p,.cb-review h3+p{margin-top:3px}
+.cb-toolbar select{padding-block:7px;font-size:13px}
+.cb-toolbar [aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.cb-table,.cb-cut-list{border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}
+.cb-table>p{padding-inline:10px}
+.cb-row{display:grid;align-items:center;grid-template-columns:minmax(140px,1.2fr) 78px minmax(140px,1.25fr) 80px 66px;gap:4px 10px;padding:7px 10px;overflow-wrap:anywhere;font-size:13px;line-height:1.3}
+.cb-row+.cb-row,.cb-cut-list>div+div{border-top:1px solid var(--line)}
+.cb-header{background:var(--well);font-size:11px;letter-spacing:.03em;font-weight:650;text-transform:uppercase;color:var(--muted)}
+.cb-row .of-grade{font-size:12px;padding:2px 5px;min-width:26px}
+.cb-name>span,.cb-grade>span,.cb-performance>span,.cb-cut-list span{display:block;margin-top:2px;color:var(--muted);font-size:12px}
+.cb-grade b{margin-left:3px}
+.cb-name .cb-inspect{display:block;font:inherit;font-weight:650;padding:3px 0;min-height:0;text-align:left;color:var(--sky);white-space:normal;overflow-wrap:anywhere}
+.cb-inspect:hover,.cb-inspect[aria-expanded=true]{text-decoration:underline;text-underline-offset:3px}
+.cb-evidence{grid-column:1/-1;border-radius:8px;background:var(--well);color:var(--muted);padding:10px 12px;line-height:1.6}
+.cb-evidence b{color:var(--ink)}
+.cb-picked{background:var(--accent-soft)}
+.cb-picked button{border-color:var(--accent);color:var(--accent)}
+.cb-blocked{grid-column:1/-1;color:var(--muted);font-size:12px}
+.cb-pager{font-size:13px;color:var(--muted)}
+.cb-review .cb-controls{justify-content:flex-end}
+.cb-cut-list>div{display:grid;grid-template-columns:1fr 1.35fr auto;align-items:center;gap:10px;padding:12px;line-height:1.4;font-size:13px;overflow-wrap:anywhere}
+.cb-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));background:var(--well);border-radius:10px;gap:12px;padding:14px}
+.cb-metrics span{font-size:12px;color:var(--muted)}
+.cb-metrics b{display:block;font-size:16px;margin-top:3px;color:var(--ink)}
+@media(max-width:710px){
+ .cb-heading{top:-14px}
+ .cb-row{grid-template-columns:minmax(0,1fr) 72px 65px;gap:6px 8px}
+ .cb-header{display:none}
+ .cb-name{grid-area:1/1}
+ .cb-grade{grid-area:1/2}
+ .cb-row button{grid-area:1/3}
+ .cb-performance{grid-area:2/1/3/3}
+ .cb-cap{grid-area:2/3;text-align:right;color:var(--muted)}
+ .cb-row .cb-performance>span{display:inline}
+ .cb-row .cb-performance>span:before{content:' · '}
+ .cb-cut-list>div{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}
+ .cb-cut-list button{grid-column:2;grid-row:1/3}
+ .cb-toolbar>div{gap:4px}
+}
+@media(max-width:470px){
+ .cb-heading{position:static}
+ .cb-row{grid-template-columns:minmax(0,1fr) 61px auto;font-size:12px;padding:9px}
+ .cb-toolbar>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+ .cb-toolbar>div>:last-child:nth-child(4){grid-column:1/-1}
+ .cb-toolbar select{width:100%}
+ .camp-board button.small,.cb-review button.small{padding:7px 9px;font-size:12px}
+ .cb-metrics{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px}
+ .cb-cap{max-width:66px}
 }
 .camp-report{
   --cr-pad:14px;
@@ -7041,6 +7139,23 @@ window.PracticeEvidence=(()=>{
   const snaps=saved?saved[3]:reps(p,first[1],first[2]);
   return {weeks:round(weeks*weight),snaps:round(snaps*weight)};
  }
+ // The final field is reserved for official games. Camp work goes into
+ // discounted practice weeks, even when the observation came in an exhibition.
+ function credit(f,p,team,week,weeks,snaps){
+  const year=f.year,row=p.practiceEvidence?.[team];
+  if(p.rookie>year||row&&(row[0]>year||row[0]===year&&row[1]>=week))return false;
+  const prior=sample(f,p,team);
+  (p.practiceEvidence??={})[team]=[year,week,round(prior.weeks+weeks),round(prior.snaps+snaps)];
+  window.PlayerEvidence?.assess?.(f,p,team);
+  return true;
+ }
+ function camp(f,p,team,stage,stats){
+  // Stages 0–3 precede Week 1, so a restored camp cannot post twice.
+  // Model OTAs plus installation as four weeks of firsthand work.
+  // A preseason outing contributes at most two more, weighted by usage.
+  const weeks=stage?Math.min(2,reps(p,stats?.snaps||0,stats?.stSnaps||0)/22):4;
+  return weeks>0&&credit(f,p,team,stage-3,weeks,0);
+ }
  function commit(f,game){
   if(f.exhibition||f.phase==='offseason'||game.exhibition||game.preseason)return;
   const week=game.week??f.week,year=f.year;
@@ -7048,17 +7163,12 @@ window.PracticeEvidence=(()=>{
   if(game.seasonYear!=null&&game.seasonYear!==year)return;
   f.practiceTracked=true;
   function observe(p,team){
-   if(p.rookie>year)return;
-   const row=p.practiceEvidence?.[team];
-   if(row&&(row[0]>year||row[0]===year&&row[1]>=week))return;
    const stats=game.players?.[p.id];
    const snaps=reps(p,stats?.snaps||0,stats?.stSnaps||0);
    // Healthy reserves practice even if they did not dress. An injury
    // sustained during the game does not erase that week's observations.
    if(!snaps&&(p.suspension||window.Availability?.unavailable(p)))return;
-   const prior=sample(f,p,team);
-   (p.practiceEvidence??={})[team]=[year,week,round(prior.weeks+1),round(prior.snaps+snaps)];
-   window.PlayerEvidence?.assess?.(f,p,team);
+   credit(f,p,team,week,1,snaps);
   }
   const teams=[game.club||f.club,game.opp||f.opp];
   for(const t of teams)for(const p of f.teams[t]||[])observe(p,t);
@@ -7099,7 +7209,7 @@ window.PracticeEvidence=(()=>{
     window.PlayerEvidence?.assess?.(f,p,team);
   f.practiceTracked=true;
  }
- return {sample,commit,migrate,weeks:(f,p,team)=>sample(f,p,team).weeks};
+ return {sample,commit,camp,migrate,weeks:(f,p,team)=>sample(f,p,team).weeks};
 })();
 
 // Film belongs to a player across trades. Reuse completed ledgers instead
@@ -15085,10 +15195,15 @@ function signingRoom(f,p,years=ask(f,p).years){
  for(let i=1;i<years+Number(future);i++)room=Math.min(room,forecast(f,i,p).room);
  return room;
 }
+// Model UDFA tryouts as non-guaranteed contracts. A veteran-sized bonus
+// would turn each camp cut into several years of dead money.
+function signingShare(p,salary,year){
+ return p.rookie===year&&!p.drafted||p.qbCampYear===year&&!p.years?0:round(salary*.3);
+}
 // Extensions and spring signings start next season. In-season free agents
 // join immediately. Only new terms move with the cap, never booked charges.
 function ask(f,p,year=f.year+Number(f.phase==='offseason'||p.years===1)) {
- const age=p.age,g=group(p),rookie=p.rookie===f.year+1;
+ const age=p.age,g=group(p),rookie=p.rookie===f.year+1||window.CampRoster?.eligible(f,p);
  const premium={QB:2.45,RB:.43,WR:1.25,TE:.75,T:1.15,EDGE:1.2,CB:1.08,G:.92,C:.7,LB:.73,SAF:.8,K:.23,P:.17,LS:.07}[g]||1;
  const baseline=Math.max(0,p.league-59);
  let salary=rookie?round((1+Math.max(0,p.league-63)*.13)*scale(year,2027)):
@@ -15100,7 +15215,7 @@ function ask(f,p,year=f.year+Number(f.phase==='offseason'||p.years===1)) {
  const honors=!rookie&&(f.awards||f.championshipRings)&&window.AwardMarket?.premium(f,p,salary);
  if(honors)salary=round(salary+honors.extra);
  const years=rookie?(p.drafted?4:3):reserve||age>30||p.league<68||p.poolStatus==='CAMP'&&!p.years?1:p.league<81||age>27?2:3;
- const share=reserve?0:round(salary*.3);
+ const share=signingShare(p,salary,year);
  return {salary,years,share,bonus:round(share*years),...(honors&&{honors})};
 }
 // Public opening charges already include bonuses. Preserve the totals, infer
@@ -15145,7 +15260,7 @@ function takingOffers(f,p){
   if(p.rookie===f.year+1)return f.draft?.year===f.year+1&&!window.Draft?.pending(f);
   return true;
  }
- return f.year===2026||p.poolStatus==='PS'||p.poolStatus==='CAMP'||
+ return f.year===2026||p.poolStatus==='PS'||p.poolStatus==='CAMP'||window.CampRoster?.eligible(f,p)||
    p.league<70||p.age>=30&&p.league<75;
 }
 function marketPool(f){
@@ -15156,9 +15271,10 @@ function signingPlan(f,p,offer){
  if(!p||!m&&!A.includes(p))return {error:'Player no longer available.'};
  const quote=offer&&window.Negotiation?.quote(f,p,offer);
  if(quote?.status==='invalid')return quote;
- const share=quote&&round(quote.salary*.3);
+ const share=quote&&signingShare(p,quote.salary,f.year+Number(f.phase==='offseason'||!m));
  const terms=quote?{...quote,share,bonus:round(share*quote.years)}:ask(f,p);
  const room=signingRoom(f,p,terms.years),future=f.phase==='offseason'||!m;
+ const limit=!f.camp?.done&&window.CampRoster?.eligible(f,p)?Draft.campLimit:56;
  const unavailable=m&&!takingOffers(f,p);
  const psError=m&&p.poolStatus==='PS'?window.PracticeSquad?.signingError(f,p):'';
  const error=f.retiring?.includes(p.id)?'This player has decided to retire.':
@@ -15169,7 +15285,7 @@ function signingPlan(f,p,offer){
   quote?.error?quote.error:
   (terms.maxCap??terms.salary)>room?'Insufficient cap space after reserving depth salaries.':
   future&&forecast(f,1,p).slots>56?'Make room for essential positions before signing.':
-  m&&A.filter(q=>!q.psElevated&&(!future||q.years>1)).length>=56?'Roster full. Release a player first.':'';
+  m&&A.filter(q=>!q.psElevated&&(!future||q.years>1)).length>=limit?'Roster full. Release a player first.':'';
  return {...terms,room,error};
 }
 function replacements(f,player,game,limit=3){
@@ -15765,6 +15881,14 @@ function newYear(f){
  for(const p of carry)if(p.pos==='QB'&&!p.years&&p.age>=27&&experience(f,p)>=3&&
    (p.league<70||p.age>=30&&p.league<75)&&!p.injury&&!p.suspension)
   p.qbCampYear=f.year;
+ // Keep names from the scouting board. The alias stream in prospect()
+ // resolves duplicate depth signings without advancing the career RNG.
+ const names=new Set(Object.values(f.teams).flat().concat(carry,f.practiceFutures||[],f.draft?.campPool||[]).map(p=>p.name));
+ function depthPlayer(group,level){
+  const p=prospect(f,group,level,false,names);
+  names.add(p.name);
+  return p;
+ }
  for(const t of codes){
   const A=f.teams[t],slots=Object.fromEntries(buckets.map(g=>[g,count(A,g)]));
   for(const task of [quota,targets])for(const g of buckets){
@@ -15774,7 +15898,7 @@ function newYear(f){
     const qb=t!==f.club&&g==='QB',rating=level+rand(f,8);
     // A minimum-cost camp arm should be competing for reserve snaps.
     // Draw him first so using a veteran never rerolls later camp players.
-    let p=prospect(f,g,qb?Math.min(65,rating):rating);
+    let p=depthPlayer(g,qb?Math.min(65,rating):rating);
     p.bio='Generated depth signing · '+f.year;
     p.salary=depth;p.caps=[p.salary];
     if(qb){
@@ -15788,10 +15912,11 @@ function newYear(f){
  // The same two draws per group supply camp depth, not a second rookie
  // class. They have no active contract until a team signs them.
  const camp=buckets.filter(g=>!['P','LS'].includes(g)).flatMap(g=>
-  [prospect(f,g,64+rand(f,5)),prospect(f,g,57+rand(f,4))]);
+  [depthPlayer(g,64+rand(f,5)),depthPlayer(g,57+rand(f,4))]);
  for(const p of camp)Object.assign(p,{poolStatus:'CAMP',bio:'Simulated camp free agent · '+f.year,
   salary:0,years:0,caps:[],bonuses:[]});
  f.market=carry.concat(camp).sort(independent);
+ window.CampRoster?.open(f);
  reports(f);
  window.Connections?.age(f);
  window.Morale?.age(f);
@@ -15984,7 +16109,7 @@ function create(seed=31291,club='SEA'){
  window.ScoutHistory?.capture(f,'opening');
  return f;
 }
-const tradeTools={player,vacateDepth,prospect,reports,estimate,scoutingLevel,buckets,limit,scale,depthCost,quota,targets,group,assignNumber,chemistry,forecast,vacate,archiveClubYear,rateClub,msg,unstudy,opinion,chart,roleDraw};
+const tradeTools={player,vacateDepth,prospect,reports,estimate,scoutingLevel,buckets,limit,scale,depthCost,quota,targets,group,assignNumber,chemistry,forecast,vacate,archiveClubYear,rateClub,msg,unstudy,opinion,chart,roleDraw,signingShare};
 return {rosterExcess,chart,nextWinGoal,tradeTools,names,roles,offense,defense,roleGroup,migrate,experience,canSupport,gameWork,matchWeather,divisions,styles,staffFit,staffReport,fitRates,setStyle,ownerGoals,signingRoom,bonuses,cutPlan,create,lineups,options,eligible,canSit,sub,subPlan,fullback,setPonyBack,setSlotWR,gameDepth,depth,editDepth,resetDepth,setRotation,budget,ask,sign,release,focus,advance,marketGroup,marketPosition,marketUnit,marketPool,signingPlan,replacements};
 })();
 
@@ -18848,6 +18973,7 @@ function applyConditioning(f,g){
  else delete g.conditioning;
 }
 function prepare(f,g){
+ window.CampFocus?.attach(f,g);
  applyConditioning(f,g);
  if(g.gameRoster)return g.gameRoster;
  const teams=[g.club||f.club,g.opp||f.opp];
@@ -19300,7 +19426,7 @@ window.Negotiation=(()=>{
 const money=n=>Math.round((n+1e-9)*100)/100;
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(n,hi));
 const firstYear=(f,p)=>f.year+Number(f.phase==='offseason'||!f.market?.includes(p));
-const rookie=(f,p)=>p.rookie===f.year+1;
+const rookie=(f,p)=>p.rookie===f.year+1||window.CampRoster?.eligible(f,p);
 // Regular-season incentives, drawn from CBA Art. 13, Exhibits B–C.
 // https://sports-entertainment.brooklaw.edu/wp-content/uploads/2021/01/NFL.CBA_.2020-2030.pdf#page=133
 const units={snaps:'snaps',pass:'passing yards',receiving:'receiving yards',rush:'rushing yards',
@@ -19834,7 +19960,7 @@ function award(f,p,winning,years){
  club.groups[g].push(T.opinion(f,team,p));
  T.assignNumber(f.teams[team],p);f.teams[team].push(p);
  p.caps=[0,...Array(years).fill(salary)];
- p.bonuses=[0,...Array(years).fill(money(.3*salary))];
+ p.bonuses=[0,...Array(years).fill(T.signingShare(p,salary,f.year+1))];
  p.salary=0;p.years=years+1;
  if(winning.terms?.incentive)Negotiation.attach(f,p,winning.terms,f.year+1);
 }
@@ -20220,6 +20346,8 @@ window.Draft=(()=>{
   if(!pending(f)){
    // Add the best unselected players to the rookie free-agent pool.
    (f.market??=[]).push(...d.board.slice(0,18));
+   // Shorter drafts can leave more rookies available for camp.
+   if(d.board.length>18)d.campPool=d.board.slice(18);
    d.board=[];d.watch=[];
    T.msg(f,'The '+d.year+' draft is complete. Undrafted rookies have joined the market.');
   }
@@ -23758,9 +23886,10 @@ window.Engine = (function () {
   // A mirrored play reverses the drawing, not the jobs of the linemen
   // or boundary corners. Personnel swaps and shadow coverage, in contrast,
   // have already moved the players into their actual assignments.
-  function assignmentGrades(e,a,b){
+  function assignmentGrades(g,e,a,b){
     const fit=window.RoleFit;
-    if(!fit?.adjust&&!window.SkillTransfer)return grade;
+    const camp=g.campFocus&&window.CampFocus?.boost(g,e);
+    if(!fit?.adjust&&!window.SkillTransfer&&!camp)return grade;
     let roles;
     return (game,p,skill,role)=>{
       if(!p||!skill||skill==='speed'||skill==='strength'||skill==='quickness')return grade(game,p,skill);
@@ -23776,7 +23905,8 @@ window.Engine = (function () {
       }
       const actual=e.flip?flipRole(role):role;
       const raw=grade(game,p,skill,actual,e);
-      return actual&&fit?.adjust?raw+fit.adjust(p,actual,skill,e):raw;
+      const adjusted=actual&&fit?.adjust?raw+fit.adjust(p,actual,skill,e):raw;
+      return camp?adjusted+camp(actual,skill):adjusted;
     };
   }
   function fgChance(g,lineups={},est=null) {
@@ -24704,7 +24834,7 @@ window.Engine = (function () {
       const exchange=CenterExchange.attempt(g,e,a.C,a.QB,draw);
       if(exchange)e.exchangeSnap=exchange;
     }
-    resolvePlay(g,e,r,a,b,assignmentGrades(e,a,b));
+    resolvePlay(g,e,r,a,b,assignmentGrades(g,e,a,b));
     if(e.exchangeSnap)e.detail=e.exchangeSnap.note+e.detail;
   }
   function resolvePlay(g,e,r,a,b,assigned) {
@@ -30376,7 +30506,9 @@ window.CampWork=(()=>{
 const skills=p=>Drills.options(p).map(([k])=>k);
 // Camp has no weekly inactives. Temporary elevations do not join the
 // permanent roster for these projects, and Week 1 rest decisions wait.
-const eligible=p=>p&&!p.psElevated&&!window.Availability?.unavailable(p);
+// Even a medically limited starter sits out voluntary camp work. Use
+// the same pool in practice, exhibition lineups and staff suggestions.
+const eligible=p=>!!p&&!p.psElevated&&!p.suspension&&!window.Availability?.status(p);
 const receiver=p=>p&&['WR','TE','RB'].includes(p.pos);
 const roleKey=r=>r==='CB2'?'CB1':r;
 function progress(p,role){
@@ -30401,8 +30533,8 @@ function learn(p,r,n){
 function suggest(f,plan=f.camp,t=f.club){
  const slots=Array.from({length:3},(_,i)=>plan?.slots?.[i]||null);
  if(slots.every(Boolean))return slots;
- const unit=Franchise.chart({...f,restingIds:[]},t),starters=new Set(Object.values(unit));
  const roster=f.teams[t].filter(eligible),used=new Set(),jobs=new Set();
+ const unit=Franchise.chart({...f,teams:{[t]:roster},restingIds:[]},t),starters=new Set(Object.values(unit));
  const mark=slot=>{
   used.add(slot.id);
   if(slot.kind==='pair')used.add(slot.target);
@@ -30496,7 +30628,7 @@ function practice(f,plan){
     after=Drills.offset(p,target);
     if(managed&&f.focus===id&&f.focusSkill&&!skills(p).includes(f.focusSkill))f.focusSkill='';
    }else continue;
-   if(managed)report.push({id,kind,target,before,after,reps,...(kind==='pair'?{}:{startGrade})});
+   if(managed)report.push({id,name:p.name,kind,target,before,after,reps,...(kind==='pair'?{}:{startGrade})});
   }
  }
  return report;
@@ -30525,6 +30657,8 @@ window.Preseason=(()=>{
  const side=p=>p.pos==='FB'||Franchise.offense.some(role=>Franchise.roleGroup(role)===group(p));
  const scout=p=>p.study?.[0]??p.scout??p.league??60;
  const reps=(g,p)=>g.players[p.id]?.snaps||0;
+ const specialist=p=>['K','P','LS'].includes(p.pos);
+ const audition=(f,p)=>p.rookie===f.year&&!p.drafted;
  function projects(slots,players){
   const list=[];
   function add(id,role){
@@ -30532,6 +30666,7 @@ window.Preseason=(()=>{
    if(p&&!list.some(x=>x.p===p))list.push({p,role,attack:side(p)});
   }
   for(const slot of slots)if(slot){
+   if(slot.kind==='pair'&&![slot.id,slot.target].every(id=>players.some(p=>p.id===id)))continue;
    add(slot.id,slot.kind==='role'?slot.target:'');
    if(slot.kind==='pair')add(slot.target,'');
   }
@@ -30558,23 +30693,14 @@ window.Preseason=(()=>{
  }
  function staff(f,g,t,quarters,slots){
   const {offense,defense}=Franchise;
-  const chart=Franchise.chart(f,t,g);
+  const roster=f.teams[t].filter(CampWork.eligible);
+  const chart=Franchise.chart({...f,teams:{[t]:roster}},t,g);
   const first=new Set([...offense,...defense].map(key=>chart[key]));
-  const roster=f.teams[t].filter(p=>Franchise.eligible(f,p,g));
-  // Camp players can take exhibition reps without a transaction or a
-  // weekly elevation. Keep the regular starters off the coverage units.
-  for(const p of PracticeSquad.players(f,t))if(!p.psElevated&&Franchise.eligible(f,p,g)&&
-    (!['K','P','LS'].includes(p.pos)||!roster.some(q=>q.pos===p.pos)))roster.push(p);
-  const all=projects(slots,roster),specialists={};
-  for(const pos of ['K','P','LS']){
-   const player=all.find(x=>x.p.pos===pos)?.p||chart[pos]||roster.find(p=>p.pos===pos);
-   if(player){
-    specialists[pos]=player;
-    if(pos!=='LS')chart[pos]=player;
-   }
-  }
-  const reserves=roster.filter(p=>!first.has(p)&&(!specialists[p.pos]||specialists[p.pos]===p));
-  const focus=all.filter(x=>!specialists[x.p.pos]);
+  const all=projects(slots,roster),focus=all.filter(x=>!specialist(x.p));
+  // Healthy squad players can take exhibition reps without an elevation.
+  const squad=PracticeSquad.players(f,t);
+  for(const p of squad)if(CampWork.eligible(p)&&!roster.some(q=>q.id===p.id))roster.push(p);
+  const priority=(a,b)=>Number(audition(f,b))-Number(audition(f,a))||scout(b)-scout(a);
   const pools={};
   function choices(position){
    if(!pools[position]){
@@ -30582,7 +30708,7 @@ window.Preseason=(()=>{
     // listed outside linebacker may additionally play inside.
     const unit=Franchise.marketUnit(position);
     pools[position]=roster.filter(p=>Franchise.marketUnit(p)===unit||
-     position==='LB'&&p.pos==='OLB').sort((a,b)=>scout(b)-scout(a));
+     position==='LB'&&p.pos==='OLB').sort(priority);
    }
    return pools[position];
   }
@@ -30592,25 +30718,22 @@ window.Preseason=(()=>{
     if(used.has(p))continue;
     // Rotate by blocks of work instead of switching on every down.
     const cost=Number(first.has(p))*100+Number(group(p)!==position)*20+
-     Math.floor(reps(g,p)/(position==='QB'?15:8));
+     Math.floor(reps(g,p)/(position==='QB'?12:6));
     if(cost<low){best=p;low=cost}
    }
    return best;
   }
-  function lineup(attack,pack,fallback=false){
-   const roles=attack?offense:defense,used=new Set(),rows={};
-   const count=({p,role})=>role?g.players[p.id]?.roleSnaps?.[role]||0:reps(g,p);
-   const wanted=focus.filter(x=>x.attack===attack&&count(x)<28&&reps(g,x.p)<42)
-    .sort((a,b)=>Math.floor(count(a)/5)-Math.floor(count(b)/5)||Number(!!b.role)-Number(!!a.role));
-   if(!fallback)pack=packageFor(wanted,pack);
+  function fill(roles,pack,wanted,starters,forced){
+   const rows={...forced},used=new Set(Object.values(rows));
    // Reserve all named jobs before picking a receiver or other flexible
    // assignment for a skill project or passing pair.
    for(const {p,role} of [...wanted].sort((a,b)=>Number(!!b.role)-Number(!!a.role))){
+    if(used.has(p))continue;
     const fits=k=>!rows[k]&&matches(p,role,k,pack);
     const key=roles.find(k=>chart[k]===p&&fits(k))||roles.find(fits);
     if(key){rows[key]=p;used.add(p)}
    }
-   if(g.q<=quarters)for(const key of roles){
+   if(starters)for(const key of roles){
     const starter=chart[key];
     if(starter&&!rows[key]&&!used.has(starter)&&!Rotation.special[pack]?.[key]){
      rows[key]=starter;used.add(starter);
@@ -30618,15 +30741,108 @@ window.Preseason=(()=>{
    }
    for(const key of roles)if(!rows[key]){
     const p=pick(Rotation.position(key,pack),used);
-    if(!p){
-     const ordinary=attack?'11':'nickel';
-     if(pack!==ordinary)return lineup(attack,ordinary,true);
-     throw new Error('No available '+t+' player for '+key+' in camp.');
-    }
+    if(!p)return null;
     rows[key]=p;used.add(p);
+   }
+   return rows;
+  }
+  // Validate both sides before kickoff. A medically cleared player can
+  // cover an emergency only if no healthy package works. A depleted CPU
+  // team can also bring in an unsigned player for this exhibition alone.
+  const limited=[...f.teams[t],...squad].filter(p=>!p.psElevated&&!p.suspension&&Availability.status(p)?.limited);
+  let unsigned;
+  const trialists=()=>unsigned??=t===f.club?[]:Franchise.marketPool(f)
+   .filter(p=>p.poolStatus!=='PS'&&CampWork.eligible(p));
+  // A legacy rival may have no free specialist left on the market.
+  // Emergency jobs keep the reserve's identity and never change his
+  // permanent position. A reserve kicker does not also run coverage.
+  const emergency=new Set();
+  function cover(pos,used){
+   if(t===f.club)return;
+   const jobs={K:['QB','WR'],P:['QB','WR'],LS:['C','G','T'],
+    QB:['WR','RB','TE'],RB:['WR','TE'],WR:['TE','RB'],TE:['FB','T','WR'],
+    T:['TE','DT'],G:['TE','DT'],C:['TE','DT'],EDGE:['ILB','TE'],DT:['ILB','G'],
+    LB:['OLB','SS','DE'],CB:['WR','RB'],SAF:['ILB','WR']};
+   const options=roster.filter(p=>!specialist(p)&&!used.has(p.id));
+   const order=jobs[pos]||[];
+   const player=order.map(job=>options.find(p=>p.pos===job&&!first.has(p))).find(Boolean)||
+    options.find(p=>!first.has(p))||options[0];
+   if(!player||!['K','P','LS'].includes(pos))return player;
+   emergency.add(player.id);
+   return {...player,pos,ovr:50,scout:50,study:undefined};
+  }
+  function standby(attack){
+   const roles=attack?offense:defense;
+   const packs=attack?['11','12','10','13','21','22']:['nickel','base','dime'];
+   for(const pack of packs){
+    const rows=fill(roles,pack,[],false);
+    if(rows)return {rows,pack};
+   }
+   // Cover only indispensable jobs. The remaining positions still get
+   // normal rotations, even if one player has to play every down.
+   let missing,best;
+   for(const pack of packs){
+    const rows={},forced={},used=new Set();
+    for(const key of roles){
+     const pos=Rotation.position(key,pack),free=p=>!used.has(p.id);
+     const natural=p=>free(p)&&group(p)===pos;
+     let p=choices(pos).find(natural)||choices(pos).find(free);
+     if(!p){
+      p=limited.find(natural)||trialists().find(natural)||cover(pos,used);
+      if(!p){missing??=pos;break}
+      forced[key]=p;
+     }
+     rows[key]=p;used.add(p.id);
+    }
+    if(used.size===11&&(!best||Object.keys(forced).length<Object.keys(best.forced).length))
+     best={rows,pack,forced};
+   }
+   return best||{error:'Add a healthy '+missing+' for '+t+' before the next preseason game.'};
+  }
+  const off=standby(true),def=standby(false);
+  if(off.error||def.error)return {error:off.error||def.error};
+  if(off.forced?.QB)emergency.add(off.forced.QB.id);
+  function lineup(attack,pack){
+   const roles=attack?offense:defense,backup=attack?off:def;
+   const count=({p,role})=>role?g.players[p.id]?.roleSnaps?.[role]||0:reps(g,p);
+   const wanted=focus.filter(x=>x.attack===attack&&count(x)<28&&reps(g,x.p)<42)
+    .sort((a,b)=>Math.floor(count(a)/5)-Math.floor(count(b)/5)||Number(!!b.role)-Number(!!a.role));
+   pack=packageFor(wanted,pack);
+   let rows=fill(roles,pack,wanted,g.q<=quarters);
+   if(!rows){
+    pack=backup.pack;
+    rows=fill(roles,pack,wanted,g.q<=quarters,backup.forced)||backup.rows;
    }
    g[attack?'offPack':'defPack']=pack;
    return {...chart,...rows};
+  }
+  const competitors={};
+  for(const pos of ['K','P','LS']){
+   const matches=p=>p.pos===pos;
+   const pinned=all.find(x=>matches(x.p))?.p;
+   const pool=roster.filter(matches);
+   const lead=pinned||chart[pos]||pool[0]||limited.find(matches)||trialists().find(matches)||cover(pos,emergency);
+   if(!lead)return {error:'Add a healthy '+pos+' for '+t+' before the next preseason game.'};
+   competitors[pos]=[lead,pinned||pool.filter(p=>p!==lead).sort(priority)[0]||lead];
+  }
+  function reserves(half){
+   const specialists=Object.values(competitors).map(pair=>pair[half]);
+   for(const p of specialists)chart[p.pos]=p;
+   const depth=roster.filter(p=>!first.has(p)&&!specialist(p)&&p.pos!=='QB'&&!emergency.has(p.id));
+   // Give the second coverage group a run after halftime. The regular
+   // kick-unit selector still assigns every job by positional fit.
+   if(half){
+    const snaps=p=>g.players[p.id]?.stSnaps||0;
+    depth.sort((a,b)=>snaps(a)-snaps(b)||priority(a,b));
+    const room={RB:3,WR:4,TE:3,OL:6,DL:4,LB:4,DB:6};
+    const fresh=depth.filter(p=>--room[Franchise.marketUnit(p)]>=0);
+    if(fresh.length>=11&&fresh.filter(Returns.eligible).length>=2)return [...specialists,...fresh];
+   }
+   for(const p of first){
+    if(depth.length>=11&&depth.filter(Returns.eligible).length>=2)break;
+    if(p&&p.pos!=='QB'&&!emergency.has(p.id))depth.push(p);
+   }
+   return [...specialists,...depth];
   }
   return {reserves,lineup};
  }
@@ -30642,8 +30858,12 @@ window.Preseason=(()=>{
   const quarters={rest:0,balanced:1,starters:3}[plan.strategy]??1;
   const staffByTeam={[club]:staff(view,g,club,quarters,plan.slots||[]),
    [opp]:staff(view,g,opp,[1,2,0][index]??1,[])};
-  const teams={[club]:staffByTeam[club].reserves,[opp]:staffByTeam[opp].reserves};
-  const special=Returns.lineups({...view,teams,starters:{}},g);
+  for(const staff of Object.values(staffByTeam))if(staff.error)return staff;
+  function kicking(half){
+   const teams={[club]:staffByTeam[club].reserves(half),[opp]:staffByTeam[opp].reserves(half)};
+   return Returns.lineups({...view,teams,starters:{}},g);
+  }
+  let special=kicking(0);
   Engine.kickoff(g,special);
   while(!g.done){
    const packs=Rotation.suggest(g),attack=g.pos,defense=attack===club?opp:club;
@@ -30653,6 +30873,7 @@ window.Preseason=(()=>{
    if(e.shadow)Rotation.recordShadow(line,e);
    Connections.record(g,e,line);
    Traits.record(g,e,line);
+   if(e.q<=2&&g.q===3)special=kicking(1);
   }
   return g;
  }
@@ -30777,7 +30998,7 @@ window.CampReport=(()=>{
     (r.injuries.length?'<p>Injuries · '+r.injuries.map(i=>esc(players[i.id].name)+' ('+esc(tally(i.days,'day'))+')').join(', ')+'</p>':'')+
     '</div></details>';
  }
- return {game,render};
+ return {game,render,line,fields};
 })();
 
 // Camp belongs to the upcoming season, before the first kickoff. Nothing
@@ -30814,9 +31035,9 @@ window.Camp=(()=>{
    opponents:opponents(f),started:false,games:[],done:false};
   const plan=f.camp;
   if(!plan.done){
-   // Remove stale assignments on reopening after a trade or release.
-   // Earned work stays on the player. Never repay practice to a substitute.
-   const active=id=>f.teams[f.club].some(p=>p.id===id&&eligible(p));
+   // Remove departed players. Once practice is locked, a temporary
+   // absence skips reps but preserves the project for a later game.
+   const active=id=>f.teams[f.club].some(p=>p.id===id&&(plan.started||eligible(p)));
    plan.slots.forEach((s,i)=>{
     if(s&&(!active(s.id)||s.kind==='pair'&&!active(s.target)))plan.slots[i]=null;
    });
@@ -30881,7 +31102,20 @@ window.Camp=(()=>{
   plan.slots.forEach(keep);
   if(kept.includes(null))CampWork.suggest(f,{...plan,slots:kept.slice()}).forEach(keep);
   plan.slots=kept;
+  // Use one practice decision for the spring and summer. Players still
+  // recovering from spring workouts sit out the on-field summer work.
+  window.CampFocus?.lock(f);
+  window.CampHealth?.ota(f,plan);
+  // Keep a record even if the player heals before the first game.
+  for(const slot of kept){
+   if(!slot)continue;
+   const group=f.teams[f.club].filter(p=>p.id===slot.id||slot.kind==='pair'&&p.id===slot.target);
+   if(group.some(p=>!eligible(p)))
+    (plan.skipped??=[]).push({...slot,name:group.map(p=>p.name).join(' + ')});
+  }
   plan.work=CampWork.practice(f,plan);
+  window.CampScouting?.practice(f,plan);
+  window.CampHealth?.practice(f,plan);
   plan.started=true;
   return '';
  }
@@ -30891,10 +31125,12 @@ window.Camp=(()=>{
   if(!plan.started)return 'Complete camp practice before playing the preseason.';
   const opp=plan.opponents[plan.games.length];
   const game=Preseason.simulate(f,opp,plan);
+  if(game?.error)return game.error;
   if(!game?.done||!game.preseason||game.opp!==opp)return 'Unable to finish this preseason game.';
-  const report=CampReport.game(f,game,plan);
   CampWork.credit(f,game,plan);
-  plan.games.push(report);
+  window.CampScouting?.game(f,game,plan);
+  window.CampHealth?.game(f,game,plan);
+  plan.games.push(CampReport.game(f,game,plan));
   plan.done=plan.games.length===3;
   return '';
  }
@@ -30912,6 +31148,356 @@ window.Camp=(()=>{
   return '';
  }
  return {init,available,options,choices,set,strategy,work,play,finish};
+})();
+
+// Camp invitees sign ordinary rookie contracts. Elevations remain separate
+// from the permanent roster both here and at the Week 1 cutoff.
+window.CampRoster=(()=>{
+ 'use strict';
+ const F=Franchise;
+ // Offer the rest of the draft class plus unranked undrafted players.
+ // This separate stream cannot reroll the draft, rivals' bids or games.
+ function open(f){
+  if(f.draft?.year===f.year&&f.draft.campPool){
+   f.market.push(...f.draft.campPool);
+   delete f.draft.campPool;
+  }
+  const source={year:f.year-1,serial:0,seed:(f.seed^Math.imul(f.year,2654435761))>>>0};
+  const players=Object.values(f.teams).flat().concat(f.market,f.practiceFutures||[]);
+  const names=new Set(players.map(p=>p.name)),ids=new Set(players.map(p=>p.id));
+  const roles=['QB','RB','WR','WR','TE','T','G','C','EDGE','DT','LB','CB','CB','SAF'];
+  for(const [i,role] of roles.entries()){
+   const id='udfa-'+f.year+'-'+(i+1);
+   if(ids.has(id))continue;
+   const level=56+Math.floor(9*F.tradeTools.roleDraw('camp:'+source.seed));
+   const p=F.tradeTools.prospect(source,role,level,true,names);
+   names.add(p.name);
+   Object.assign(p,{id,bio:'Undrafted rookie · Class of '+f.year,
+    salary:0,years:0,caps:[],bonuses:[]});
+   f.market.push(p);
+  }
+ }
+ const eligible=(f,p)=>!!f?.club&&!!p&&f.week===1&&f.phase==='regular'&&f.year>=2027&&!f.exhibition&&
+  p.rookie===f.year&&!p.drafted&&!p.years&&!p.poolStatus;
+ const available=(f,g)=>Camp.available(f,g)&&!g.gameRoster?.[f.club];
+ const closed='Camp roster changes are closed.';
+ function status(f,g){
+  const open=available(f,g)&&!f.camp?.done,limit=Draft.campLimit;
+  const count=f.teams[f.club].filter(p=>!p.psElevated).length;
+  const candidates=open?f.market.filter(p=>eligible(f,p)).map(p=>({p,...F.signingPlan(f,p)}))
+   .sort((a,b)=>Number(!!a.error)-Number(!!b.error)||b.p.scout-a.p.scout||b.p.pot-a.p.pot):[];
+  return {open,limit,count,excess:F.rosterExcess(f),room:F.budget(f).room,candidates};
+ }
+ function sign(f,g,id){
+  if(!available(f,g)||f.camp?.done)return closed;
+  const rookie=f.market.find(p=>p.id===id);
+  if(!rookie||!eligible(f,rookie))return 'Choose an available undrafted rookie.';
+  return F.sign(f,id);
+ }
+ function suggestions(f,g){
+  const club=f.club,chart=F.chart(f,club,g),returns=window.Returns?.unit(f,club,g);
+  const keep=new Set([...Object.values(chart).map(p=>p.id),...Object.values(f.starters),
+   ...Object.values(f.returners||{}),returns?.KR?.id,returns?.PR?.id,f.focus,f.fullback,f.slotWR,f.ponyBack]);
+  const snap=p=>window.SpecialTeams?.report(p).estimate??p.scout;
+  const ls=f.teams[club].filter(p=>p.pos==='LS'&&!p.psElevated&&F.eligible(f,p,g)).sort((a,b)=>snap(b)-snap(a))[0];
+  if(ls)keep.add(ls.id);
+  for(const slot of f.camp?.slots||[])if(slot){
+   keep.add(slot.id);
+   if(slot.kind==='pair')keep.add(slot.target);
+  }
+  // A standout game can break a close competition. Base the rest of
+  // the recommendation on today's scouting report and projected growth.
+  const score=p=>p.scout+(p.pot-p.scout)*.25+2*(f.camp?.games||[]).filter(r=>r.standout===p.id).length;
+  return f.teams[club].filter(p=>!p.psElevated&&!keep.has(p.id)&&!p.injury&&!p.suspension&&
+    !(p.drafted?.year===f.year&&p.drafted.round<=3)&&!window.RookieOptions?.guaranteed(p,f.year))
+   .sort((a,b)=>Number(['K','P','LS'].includes(b.pos))-Number(['K','P','LS'].includes(a.pos))||
+    score(a)-score(b)||b.age-a.age).map(p=>p.id);
+ }
+ // Project cuts in order. Two individually legal releases can together
+ // leave too few players at a position or push next year's cap over.
+ function plan(f,g,ids){
+  const cuts=[],error=message=>({cuts,error:message});
+  if(!available(f,g))return error(closed);
+  const need=F.rosterExcess(f),manual=ids!==undefined;
+  if(manual&&(!Array.isArray(ids)||ids.length>need))return error('Only trim the roster to 53.');
+  if(!need)return {cuts,error:''};
+  const club=f.club,view={...f,teams:{...f.teams}};
+  for(const id of ids??suggestions(f,g)){
+   const p=view.teams[club].find(q=>q.id===id);
+   if(!p)return error('Choose a different player on the roster.');
+   const cut=F.cutPlan(view,p,g);
+   if(cut.error){
+    if(manual)return error(cut.error);
+    continue;
+   }
+   const {now,next,later=0,after}=cut;
+   cuts.push({p,now,next,later,saved:Number((after.room-cut.before.room).toFixed(2))});
+   view.teams[club]=view.teams[club].filter(q=>q!==p);
+   view.dead=after.dead;view.deadNext=after.deadNext;
+   if(later)view.optionDead=(view.optionDead||0)+later;
+   if(cuts.length===need)break;
+  }
+  return !manual&&cuts.length<need?error('Staff could not reach 53 without cutting a protected player. Review the roster.'):
+   {cuts,error:''};
+ }
+ function trim(f,g,ids){
+  if(!Array.isArray(ids)||!ids.length||ids.length!==F.rosterExcess(f))return 'Review enough releases to reach 53 players.';
+  const preview=plan(f,g,ids);
+  if(preview.error)return preview.error;
+  for(const id of ids){
+   const error=F.release(f,id,g);
+   if(error)return error;
+  }
+  Camp.init(f);
+  return '';
+ }
+ return {open,eligible,status,sign,plan,trim};
+})();
+
+// OTAs exclude live contact. Gaps approximate June to camp, then the
+// August schedule. Chances, durations and workload weights are game tuning,
+// not individual diagnoses or measured rates.
+// https://media.nfl.com/football-information/2026/news/nfl-offseason-workout-program-dates-announced
+// https://media.nfl.com/content/dam/communications/football-communications/2026/news/07%2007%2026%20-%20Important%20Dates.pdf#page=2
+window.CampHealth=(()=>{
+ 'use strict';
+ const gaps=[42,10,7,7,14];
+ const draw=key=>Franchise.tradeTools.roleDraw('camp-health/'+key);
+ function injury(key){
+  const type=draw('duration/'+key),roll=draw('days/'+key);
+  const [low,high]=type<.56?[4,9]:type<.75?[10,19]:type<.91?[20,42]:[43,112];
+  const days=low+Math.floor(roll*(high-low+1));
+  return {days,limitedDays:days<20?3:7,simulated:true};
+ }
+ function exposure(row,hits){
+  if(!row?.snaps&&!row?.stSnaps)return 0;
+  return (row.snaps||0)+.65*(row.stSnaps||0)+(row.runs||0)+(row.rec||0)+
+   (row.tackles||0)+(row.stTackles||0)+3*(row.sacksTaken||0)+4*hits;
+ }
+ // For teams without a box score, distribute roughly 65 plays per side.
+ // Use the same starter schedule as the preseason opponent, then split
+ // the remaining work within each unit. No estimated snap earns credit.
+ function estimate(view,team,active,round){
+  const first=new Set(Object.values(Franchise.chart(view,team)));
+  const start=[16,32,0][round-1],counts={};
+  for(const p of active)if(!first.has(p)){
+   const key=Franchise.marketUnit(p);
+   counts[key]=(counts[key]||0)+1;
+  }
+  const roles={QB:1,RB:1,WR:3,TE:1,OL:5,DL:4,LB:2,DB:5};
+  return p=>{
+   const key=Franchise.marketUnit(p);
+   if(key==='ST')return 6;
+   if(first.has(p))return counts[key]?start:65;
+   const work=Math.min(65,(65-start)*(roles[key]||1)/counts[key]);
+   return work+(key==='QB'?0:5); // Reserve coverage and return reps.
+  };
+ }
+ function advance(f,plan,step,g){
+  if(f.exhibition||f.phase!=='regular'||f.week!==1||plan.done||g?.campAssessed||
+   plan.year!==f.year||step>gaps.length||plan.healthStep>=step)return;
+  const game=Math.max(0,step-2),stage=game?'game':step===1?'ota':'camp',gap=gaps[step-1];
+  const seen=new Set(),hits=new Map();
+  for(const e of g?.log||[])if(e.bigHit&&!e.noSnap){
+   for(const id of [e.bigHit.playerId,e.bigHit.defenderId])hits.set(id,(hits.get(id)||0)+1);
+  }
+  plan.health??=[];
+  for(const [team,players] of Object.entries(f.teams)){
+   const {prevention,rehab}=Budget.health(f,team);
+   const squad=f.market?PracticeSquad.players(f,team):[];
+   const pool=new Set([...players,...squad]);
+   // Limited players sit through camp. Require a legal permanent depth
+   // chart without them, pending elevations or Week 1 rest decisions.
+   const active=[...pool].filter(p=>!p.injury&&!p.suspension);
+   const roster=players.filter(p=>!p.psElevated&&!p.injury&&!p.suspension);
+   const view={...f,teams:{[team]:roster},restingIds:[]};
+   const actual=g&&(team===f.club||team===g.opp);
+   const reps=actual?p=>exposure(g.players?.[p.id],hits.get(p.id)||0):
+    game?estimate(view,team,active,game):null;
+   for(const p of active){
+    const key=[f.year,f.seed,step,team,p.id].join('/');
+    const base=reps ? .00076*reps(p) : stage==='ota' ? .004 : .012;
+    const risk=base*(p.pos==='QB' ? .55 : 1)*(1-prevention);
+    if(!risk||draw('event/'+key)>=risk)continue;
+    if(roster.includes(p)){
+     if(!Franchise.canSit(view,p,undefined,team))continue;
+     view.restingIds.push(p.id);
+    }
+    const report=injury(key);
+    p.injury=report;
+    if(actual)(g.injuries??={})[p.id]={...report};
+    if(team===f.club)plan.health.push({stage,game,id:p.id,name:p.name,pos:p.pos,
+      days:report.days,limitedDays:report.limitedDays});
+   }
+   // Reserve players recover on the club's schedule. Exhibitions don't
+   // count toward IR eligibility or expose them to new contact.
+   if(team===f.club)for(const p of InjuredReserve.payroll(f))pool.add(p);
+   for(const p of pool){
+    if(seen.has(p))continue;
+    seen.add(p);
+    Availability.heal(p,gap,rehab);
+   }
+  }
+  if(f.restingIds?.length)f.restingIds=f.restingIds.filter(id=>
+   f.teams[f.club].some(p=>p.id===id&&Availability.status(p)));
+  // Players released between dates continue recovering without a club.
+  for(const p of new Set([...(f.market||[]),...(f.released||[])]))
+   if(!seen.has(p))Availability.heal(p,gap);
+  if(g)g.campAssessed=true;
+  plan.healthStep=step;
+ }
+ const ota=(f,plan)=>advance(f,plan,1);
+ const practice=(f,plan)=>advance(f,plan,2);
+ function game(f,g,plan){
+  if(g?.preseason&&g.done&&g.club===f.club&&g.seasonYear===f.year)advance(f,plan,3+plan.games.length,g);
+ }
+ return {ota,practice,game};
+})();
+
+// A camp updates the observing club's file. The board keeps only public
+// reports and exhibition totals, even if a player later leaves the club.
+window.CampScouting=(()=>{
+ 'use strict';
+ const T=Franchise.tradeTools;
+ const rows=(f,plan=f.camp)=>Object.values(plan?.scouting||{});
+ function snapshot(f,p){
+  const {width,lo,hi,confidence}=PlayerEvidence.report(f,p).scout;
+  return {scout:p.scout,pot:p.pot,width,lo,hi,confidence};
+ }
+ function entry(f,p){
+  const rookie=p.rookie===f.year,before=snapshot(f,p);
+  return {id:p.id,name:p.name,pos:p.pos,num:p.num,rookie,udfa:rookie&&!p.drafted,
+   before,after:before,practice:false,games:0,stats:{pos:p.pos,snaps:0,stSnaps:0}};
+ }
+ function gameLine(row,stats,defense){
+  row.games++;
+  const line=row.stats;
+  line.snaps+=stats.snaps||0;
+  for(const k of CampReport.fields)if(stats[k])line[k]=(line[k]||0)+stats[k];
+  if(defense?.targets){
+   const d=line.cover??={targets:0,caught:0,yards:0,pbu:0};
+   d.targets+=defense.targets;d.caught+=defense.completions;
+   d.yards+=defense.yards;d.pbu+=defense.pbu;
+  }
+ }
+ function observe(f,plan,g){
+  if(!plan||plan.year!==f.year||f.exhibition||f.week!==1||f.phase!=='regular'||plan.done)return;
+  const stage=g?plan.games.length+1:0;
+  if(stage>3||!stage&&plan.scouting)return;
+  const board=plan.scouting??={},coverage=g&&window.boxDefense?.(g,f.club);
+  const teams=g?[f.club,g.opp]:Object.keys(f.teams);
+  function player(p,team,squad){
+   const ours=team===f.club,stats=g?.players?.[p.id];
+   const row=ours&&!squad&&(board[p.id]??=entry(f,p));
+   // Observe actual participants even if they got hurt during the game.
+   if(g?stats?.team&&stats.team!==team:!CampWork.eligible(p)||p.suspension)return;
+   if(!PracticeEvidence.camp(f,p,team,stage,stats))return;
+   // Rival staffs consult their own observation through PlayerEvidence.opinion.
+   // Updating our scout's report on a rival here would leak their practice.
+   if(!ours)return;
+   T.estimate(p,T.scoutingLevel(f,squad?'pro':'self'),f);
+   if(!row)return;
+   row.after=snapshot(f,p);
+   if(g)gameLine(row,stats,coverage?.get(p.id));
+   else row.practice=true;
+  }
+  for(const team of teams)for(const p of f.teams[team])if(!p.psElevated)player(p,team,false);
+  for(const p of f.market||[])if(p.poolStatus==='PS'&&teams.includes(p.from))player(p,p.from,true);
+ }
+ function game(f,g,plan=f.camp){
+  if(!g?.preseason||!g.done||g.club!==f.club||g.seasonYear!==f.year||g.campScouted)return;
+  observe(f,plan,g);
+  g.campScouted=true;
+ }
+ return {practice:(f,plan=f.camp)=>observe(f,plan),game,rows};
+})();
+
+// One install per unit for the coming season. Staff recommendations use
+// coaching style and a stable draw, never a future call or player talent.
+window.CampFocus=(()=>{
+ 'use strict';
+ const option=(key,label,detail,calls)=>({key,label,detail,calls:calls.split(' ')});
+ const offense=[
+  option('zone','Zone runs','+2 line blocking on zone runs','zone outside zoneRead glance'),
+  option('gap','Gap runs','+2 line blocking on downhill runs','power qbPower duo trap'),
+  option('quick','Quick game','+2 QB reads and accuracy','stick dragon slant choice spacing'),
+  option('playAction','Play action','+2 QB accuracy and deep passing','boot paYankee paLeak'),
+  option('dropback','Dropback timing','+2 route running and backfield catches','hank snag smash levels drive mesh texas hbChoice curlFlat sail yCross dagger')
+ ];
+ const defense=[
+  option('cover3','Cover 3','+2 zone coverage in Cover 3 Match','cover3'),
+  option('split','Split safeties','+2 zone coverage in split-field calls','quarters palms tampa invert six'),
+  option('man','Man coverage','+2 man coverage and underneath matching','one man bracket goalLock'),
+  option('pressure','Pressure','+2 pass rush for blitzing linebackers','blitz zero fireZone fireTwo simPressure'),
+  option('fits','Run fits','+2 run defense in the box','front goalPlug')
+ ];
+ const options=side=>side==='offense'?offense:side==='defense'?defense:[];
+ const find=(side,key)=>options(side).find(x=>x.key===key);
+ function suggest(f,side,team=f.club){
+  const staff=window.Staff?.team(f,team)||{};
+  // Favor the coordinator's scheme, with room for a different yearly emphasis.
+  const weights=side==='offense'?
+   [staff.zone?7:2,staff.zone?1:2,staff.quick?5:2,staff.zone?4:2,staff.third?5:3]:
+   [staff.match?2:3,staff.match||staff.twoHigh?6:2,2,staff.pressure?6:2,staff.front?6:1];
+  const roll=Franchise.tradeTools.roleDraw('install:'+team+':'+f.year+':'+side);
+  let draw=roll*weights.reduce((a,b)=>a+b);
+  return options(side).find((_,i)=>(draw-=weights[i])<0);
+ }
+ function choice(f,side,team=f.club){
+  const plan=team===f.club&&!f.background&&f.camp?.year===f.year&&f.camp;
+  return find(side,plan?.focus?.[side])||suggest(f,side,team);
+ }
+ function set(f,side,key){
+  const plan=Camp.init(f);
+  if(!plan||plan.done||plan.started)return 'Camp emphasis is locked for this season.';
+  if(!options(side).length||key!==''&&!find(side,key))return 'Choose a listed camp emphasis.';
+  if(key)(plan.focus??={})[side]=key;
+  else if(plan.focus)delete plan.focus[side];
+  return '';
+ }
+ function pair(f,team){
+  return {offense:choice(f,'offense',team).key,defense:choice(f,'defense',team).key};
+ }
+ function lock(f){
+  if(f.camp?.year===f.year&&!f.camp.started)f.camp.focus=pair(f,f.club);
+ }
+ function attach(f,g){
+  // Legacy games already in progress keep their original match engine.
+  if(!(f.year>=2027)||f.exhibition||g.scenario||g.preseason||g.exhibition||g.done||g.log?.length)return;
+  if(!g.club||!g.opp||g.seasonYear&&g.seasonYear!==f.year)return;
+  g.campFocus={[g.club]:pair(f,g.club),[g.opp]:pair(f,g.opp)};
+ }
+ function match(g,side,call,team=g.club){
+  const option=find(side,g.campFocus?.[team]?.[side]);
+  return option?.calls.includes(call)?option:null;
+ }
+ // Only technique checks used by a matching assignment receive practice
+ // credit. A Glance throw for example never gets the zone blocking boost.
+ const line=(role,skill)=>skill==='block'&&['LT','LG','C','RG','RT'].includes(role);
+ const secondary=['CB1','CB2','NB','SS','FS','LB','MLB'];
+ const zone=(role,skill)=>(skill==='zone'||skill==='cover')&&secondary.includes(role);
+ const jobs={
+  zone:line,gap:line,
+  quick:(role,skill)=>role==='QB'&&(skill==='reads'||skill==='accuracy'),
+  playAction:(role,skill)=>role==='QB'&&(skill==='deep'||skill==='accuracy'),
+  dropback:(role,skill)=>role==='RB'?skill==='hands':skill==='route'&&['X','Z','S','TE'].includes(role),
+  cover3:zone,split:zone,
+  man:(role,skill)=>(skill==='man'||skill==='cover')&&secondary.includes(role),
+  pressure:(role,skill)=>skill==='rushMove'&&(role==='LB'||role==='MLB'),
+  fits:(role,skill)=>skill==='runStop'&&['LE','DT','NT','RE','MLB','LB','SS'].includes(role)
+ };
+ function boost(g,e){
+  if(e.noSnap||!Engine.canFlip(e.call))return null;
+  const team=e.pos===g.club?g.opp:g.club;
+  // The engine resolves some calls through a base coverage. Credit the
+  // named assignment, not the underlying shell of a pressure or goal call.
+  const key=e.goalDefense||e.pressureCall||(e.bracket?'bracket':e.invert?'invert':e.palms?'palms':e.def);
+  const off=jobs[match(g,'offense',e.call,e.pos)?.key];
+  const def=jobs[match(g,'defense',key,team)?.key];
+  if(!off&&!def)return null;
+  return (role,skill)=>off?.(role,skill)||def?.(role,skill)?2:0;
+ }
+ return {options,choice,suggest,set,lock,attach,match,boost};
 })();
 
 (()=>{
@@ -31278,7 +31864,7 @@ function restore(){
     start(true,false,'SEA',false);
     ui.page='landing';
    }else start(true);
-  }
+  }else if(checkpoint.dataset?.open==='camp'&&window.Camp?.available(f,g))showCamp();
   return;
  }
  // The normal startup and every later snap call save(). Protect the
@@ -32471,7 +33057,10 @@ function finderIndex(){
  function add(name,group,icon,a,v='',aliases='',team=''){
   rows.push({name,group,icon,a,v,team,key:searchText(name),aliases:[...aliases.split(' ').map(searchText),searchText(aliases)],words:name.split(/[ .'-]+/).map(searchText)});
  }
- if(window.Camp?.available(f,g))add('Training camp','Preseason · '+f.year,'coach','camp-open','','preseason exhibition development position chemistry');
+ if(window.Camp?.available(f,g)){
+  add('Training camp','Preseason · '+f.year,'coach','camp-open','','preseason exhibition development position chemistry OTAs practice emphasis');
+  add('Camp roster','Preseason · '+f.year,'coach','camp-open','roster','UDFA undrafted rookies scouting bubble cuts trim to 53');
+ }
  if(canPlan())add('Game plan','Matchups & saved plays','coach','nav','gamePlan','weekly plan gameplan opponent scout');
  if(dressAllowed())add('Game-day roster','Choose who dresses','users','gameRoster','','active inactive dresses gameday');
  if(!f.exhibition){
@@ -33166,10 +33755,12 @@ function playButton(k,i=0,mini=false,focus=null){
  // Offer the same blocking read as the playbook without another card row.
  const runHelp=E.isDesignedRun({call:k})?` title="${esc(oriented(routeDescription(k,swap),flip))}"`:'';
  const shortcut=i<9?i+1:null;
- const label=`<span class="playlabel"><small>${tag}</small><strong>${title}</strong><span>${text}</span></span>`;
+ const focusCall=window.CampFocus?.match(g,ourBall()?'offense':'defense',k);
+ const boost=focusCall?`<b class="camp-boost" title="${esc(focusCall.detail)}">Camp +2</b> `:'';
+ const label=`<span class="playlabel"><small>${boost}${tag}</small><strong>${title}</strong><span>${text}</span></span>`;
  const art=`<canvas class="route" data-draw="${k}" aria-hidden="true"></canvas>`;
  const keycap=shortcut?'<kbd>'+shortcut+'</kbd>':'';
- const accessible=`aria-label="Call ${title}${aim||(flip&&ourBall()?' · Flipped':'')}" aria-description="${tag} · ${text}"`;
+ const accessible=`aria-label="Call ${title}${aim||(flip&&ourBall()?' · Flipped':'')}" aria-description="${tag} · ${text}${focusCall?' · Camp emphasis · '+esc(focusCall.detail):''}"`;
  const card=btn('snap',art+label+keycap,'playcall'+(mini?' compact':'')+(focus?' featured':'')+(wide?' wide-route':''),k,
   accessible+(shortcut?' aria-keyshortcuts="'+shortcut+'"':'')+runHelp);
  // Kick responses have no corresponding playbook or Favorites entry.
@@ -39500,13 +40091,14 @@ function weekCamp(){
  const plan=f.camp?.year===f.year?f.camp:null;
  const games=plan?.games||[],complete=plan?.done;
  const title=complete?'Camp report':plan?.started?'Continue preseason':'Training camp';
- const note=complete?'Review performances before setting your 53-man roster.':
-  plan?.started?'Choose playing time for the next exhibition. The staff finish any games left at kickoff.':
-  'Try a position change, work on a skill or build timing with a new receiver. Staff handle any remaining work at kickoff.';
- const steps=['Camp','Game 1','Game 2','Game 3'].map((label,i)=>{
+ const note=complete?'Compare updated scout grades, preseason stats and injuries before setting your 53.':
+  plan?.started?'Set playing time or sign an undrafted rookie before the next game. Staff finish remaining games at kickoff.':
+  'Bring in undrafted rookies and choose a season emphasis for each unit. Staff run any remaining practices and games at kickoff.';
+ const steps=['OTAs & camp','Game 1','Game 2','Game 3'].map((label,i)=>{
   const result=games[i-1],done=i===0?plan?.started:!!result;
   const score=result?.score;
-  const text=score?esc(result.opp)+' '+score[club()]+'–'+score[result.opp]:label;
+  const us=score?.[club()],them=score?.[result?.opp];
+  const text=score?(us===them?'T':us>them?'W':'L')+' '+us+'–'+them+' vs '+esc(result.opp):label;
   return `<span class="${done?'complete':''}">${text}</span>`;
  }).join('');
  return `<section class="wk-camp" aria-label="Training camp">
@@ -39525,6 +40117,7 @@ function weekPage(){
  const date=Calendar.date(f,us);
  const when=date?new Date(date+'T00:00:00Z').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'}):'';
  const blocked=career&&over>0;
+ const cutdown=blocked&&window.Camp?.available(f,g);
  const c=g.conditions,inside=c&&enclosed(c);
  const sky=Climate.effects(g).weather;
  const icon=inside?'field':sky==='clear'?'sun':sky;
@@ -39559,7 +40152,8 @@ function weekPage(){
    <div class="wk-teams">${team(us)}<small>${g.neutral||f.home?'vs':'at'}</small>${team(g.opp)}</div>
    ${btn('conditions',`<span>${weatherLabel}</span>${c?'<span>'+esc(c.stadium)+'</span>':''}`,'quiet wk-weather')}
    <div class="wk-start">
-    ${blocked?btn('of-roster','Review roster '+ico('next'),'primary',us):btn('kickoff','Kick off '+ico('next'),'primary')}
+    ${cutdown?btn('camp-open','Camp roster '+ico('next'),'primary','roster'):
+      blocked?btn('of-roster','Review roster '+ico('next'),'primary',us):btn('kickoff','Kick off '+ico('next'),'primary')}
     ${btn('sim',ico('sim',15)+' Simulate '+ico('down',13),'quiet','','aria-label="Simulation options"')}
    </div>
   </div>
@@ -40330,6 +40924,13 @@ function planDetail(pair){
   <div class="wp-suggestions"><small>Suggested calls</small>
    ${btn('planMatchups',ico('down',14)+' Matchups','quiet small wp-matchups','','aria-label="Back to matchups"')}${suggestions}</div>`;
 }
+function planEmphasis(attack){
+ if(g.scenario||f.exhibition||!f.camp?.started||f.camp.year!==f.year||!f.camp.focus)return '';
+ const emphasis=CampFocus.choice(f,attack?'offense':'defense');
+ const names=emphasis.calls.filter(k=>calls[k]).map(k=>esc(calls[k][0]));
+ return `<details class="wp-emphasis"><summary>Camp · <b>${esc(emphasis.label)}</b> · ${esc(emphasis.detail)}</summary>
+  <p>${names.join(' · ')}</p></details>`;
+}
 function planPage(){
  const side=ui.planSide==='defend'?'defend':'attack',attack=side==='attack',board=weeklyMatchups();
  const pairs=board[side],units=board[attack?'offense':'defense'];
@@ -40351,6 +40952,7 @@ function planPage(){
    <div class="tabs" role="group" aria-label="Game plan by unit">
    ${sideTab('attack','Offense')}${sideTab('defend','Defense')}</div></div>
    ${attack?weeklySlot()+featureMenu():btn('planTravel','Corner travel'+(g.travel?' · Assigned':'')+' '+ico('down',14),'small')}</div>
+  ${planEmphasis(attack)}
   <div class="wp-layout">
    <div class="wp-rail">
     <section class="card wp-choices">
@@ -41853,6 +42455,251 @@ function tryPlayPage(){
  </section></div>`;
 }
 
+// Selections are temporary. Only an accepted contract or a confirmed
+// list of releases changes the franchise, and both recheck the live roster.
+const campPageSize=8;
+const campBoardFilters={all:'All',bubble:'Bubble',rookie:'Rookies',unsigned:'Undrafted free agents'};
+function campBoardState(plan){
+ const state=ui.campBoard;
+ if(state?.year===plan.year)return state;
+ return ui.campBoard={year:plan.year,filter:'all',unit:'all',page:0,cuts:[]};
+}
+function campBoardButton(key,label,v='',cls='small',more=''){
+ return btn('camp-board-'+key,label,cls,v,more);
+}
+const campCost=n=>(n<0?'−':'')+money(Math.abs(n));
+function campScoutSkills(p){
+ const skill=Traits.keys(p).slice(0,4).map(k=>esc(Traits.label(p,k))+' <b>'+Traits.report(p,k,g).estimate+'</b>');
+ return skill.length?'<div>Scout estimates · '+skill.join(' · ')+'</div>':'';
+}
+function campScoutDetail(p,r){
+ const latest=r?.after||PlayerEvidence.report(f,p).scout;
+ const prior=r?.before;
+ const range=x=>x.lo+'–'+x.hi;
+ return `<div class="cb-evidence">
+   <div>Scout range <b>${prior?range(prior)+' → ':''}${range(latest)}</b> · ${esc(latest.confidence)} confidence</div>
+   ${prior?`<div>Overall <b>${prior.scout} → ${latest.scout}</b> · Potential <b>${prior.pot} → ${latest.pot}</b></div>`:''}
+   ${campScoutSkills(p)}
+  </div>`;
+}
+function campOffer(candidate,status){
+ const {p,salary,years,bonus,error}=candidate;
+ return `<section class="cb-review">
+  <div><h3>Sign ${esc(p.name)}?</h3>
+   <p>${esc(p.pos)} · Undrafted rookie · Scout ${p.scout} · Potential ${p.pot}</p></div>
+  <div class="cb-metrics">
+   <span>Contract<b>${years} years</b></span>
+   <span>Per year<b>${money(salary)}</b></span>
+   <span>Signing bonus<b>${money(bonus)}</b></span>
+   <span>Cap room after<b>${campCost(status.room-salary)}</b></span>
+  </div>
+  ${campScoutDetail(p)}
+  <p>${bonus?'The signing bonus is included in the cap hit.':`This contract has no guaranteed money. Cutting him in camp frees ${money(salary)} with no dead money.`} Signing brings the roster to ${status.count+1} players. Keep up to 53 for Week 1.</p>
+  ${error?'<p class="of-warn">'+esc(error)+'</p>':''}
+  <div class="cb-controls">${campBoardButton('cancel','Back')}
+   ${campBoardButton('sign','Sign player',p.id,'primary small',error?'disabled':'')}</div>
+ </section>`;
+}
+function campCutReview(selected,status,roles){
+ const {cuts,error}=CampRoster.plan(f,g,selected);
+ const sum=key=>cuts.reduce((n,item)=>n+(item[key]||0),0);
+ const later=sum('later');
+ const count=status.count-cuts.length;
+ const ready=!error&&count===53&&cuts.length>0;
+ const guidance=count>53?'Mark '+(count-53)+' more player'+(count===54?'':'s')+' to reach 53.':'Changes are permanent once confirmed.';
+ const depth=F.marketGroup;
+ const remaining=f.teams[club()].filter(p=>!p.psElevated&&!selected.includes(p.id));
+ const starters=cuts.filter(({p})=>roles.has(p.id));
+ return `<section class="cb-review">
+  <div><h3>Review releases</h3>
+   <p>${cuts.length} selected · ${count} players remaining · ${guidance}</p></div>
+  <div class="cb-metrics">
+   <span>Cap savings<b>${campCost(sum('saved'))}</b></span>
+   <span>Cap room after<b>${campCost(status.room+sum('saved'))}</b></span>
+   <span>${f.year} dead cap<b>${money(sum('now'))}</b></span>
+   <span>${f.year+1} dead cap<b>${money(sum('next'))}</b></span>
+   ${later?`<span>${f.year+2} dead cap<b>${money(later)}</b></span>`:''}
+  </div>
+  ${starters.length?`<div class="of-warn">Includes starters · ${starters.map(({p})=>esc(p.name)).join(', ')}</div>`:''}
+  <div class="cb-cut-list">${cuts.map(({p,saved,now,next,later})=>`<div>
+   <div><b>${esc(p.pos+' · '+p.name)}</b>
+    <span>${remaining.filter(q=>depth(q)===depth(p)).length} ${esc(depth(p))} left · Scout ${p.scout}</span></div>
+   <div><b>${campCost(saved)} saved</b>
+    <span>Dead · ${money(now)} now · ${money(next)} next${later?' · '+money(later)+' in '+(f.year+2):''}</span></div>
+   ${campBoardButton('keep','Keep',p.id,'small','aria-label="Keep '+esc(p.name)+'"')}
+  </div>`).join('')}</div>
+  ${error?'<p class="of-warn">'+esc(error)+'</p>':''}
+  <div class="cb-controls">${campBoardButton('cancel','Edit list')}
+   ${ready?campBoardButton('release','Release '+cuts.length+' and keep 53','','primary small'):''}</div>
+ </section>`;
+}
+function campBoard(plan){
+ const state=campBoardState(plan);
+ const status=CampRoster.status(f,g),{count,excess,limit,room,candidates}=status;
+ const roster=f.teams[club()].filter(p=>!p.psElevated);
+ const roles=new Map(Object.entries(F.chart(f,club(),g)).map(([role,p])=>[p?.id,role]));
+ const offer=state.offer&&candidates.find(({p})=>p.id===state.offer);
+ if(offer)return campOffer(offer,status);
+ if(state.review)return campCutReview(state.cuts,status,roles);
+ const staff=excess?CampRoster.plan(f,g):null;
+ const bubble=new Set(staff?.cuts.map(({p})=>p.id));
+ const scoutRows=new Map(CampScouting.rows(f,plan).map(r=>[r.id,r]));
+ const invites=state.filter==='unsigned'&&status.open;
+ const filter=state.filter==='unsigned'&&!invites?'all':state.filter;
+ const order=Object.values(officeGroups).flat();
+ const rosterIds=new Set(roster.map(p=>p.id));
+ const players=roster.map(p=>({p,r:scoutRows.get(p.id)}));
+ for(const r of scoutRows.values())if(!rosterIds.has(r.id))players.push({p:r,r,gone:true});
+ const rookie=({p,r})=>r?.rookie??p.rookie===f.year;
+ const fringe=({p,gone})=>!gone&&(bubble.has(p.id)||!roles.has(p.id));
+ const choices=invites?candidates:players.filter(row=>filter==='rookie'?rookie(row):filter==='bubble'?fringe(row):true)
+  .sort((a,b)=>Number(!!a.gone)-Number(!!b.gone)||
+   (filter==='bubble'?Number(bubble.has(b.p.id))-Number(bubble.has(a.p.id)):0)||
+   order.indexOf(a.p.pos)-order.indexOf(b.p.pos)||(b.r?.after.scout??b.p.scout)-(a.r?.after.scout??a.p.scout));
+ const filtered=choices.filter(({p})=>state.unit==='all'||officeGroups[state.unit]?.includes(p.pos));
+ const pages=Math.ceil(filtered.length/campPageSize);
+ const page=Math.max(0,Math.min(state.page,pages-1));
+ const from=page*campPageSize;
+ const visible=filtered.slice(from,from+campPageSize);
+ const filters=Object.entries(campBoardFilters).filter(([k])=>k!=='unsigned'||status.open).map(([k,label])=>
+  campBoardButton('filter',label,k,k===filter?'small active':'small quiet','aria-pressed="'+(k===filter)+'"')).join('');
+ const units=sel('camp-board-unit',opt('all','All positions',state.unit)+
+  Object.keys(officeGroups).map(k=>opt(k,k,state.unit)).join(''),'Filter by position');
+ const detail=invites?'Signing a rookie adds a contract and takes a camp spot. Review terms before signing.':
+  filter==='bubble'?'Nonstarters and staff cuts. Staff picks appear first.':
+  plan.games.length?'Scout grades compare camp entry with the latest report. ST counts special teams snaps.':
+  'Preseason results appear after each game. Grades are estimates from your scouts.';
+ function row(item){
+  const {p,r,gone}=item;
+  const {id}=p,role=roles.get(id),chosen=state.cuts.includes(id);
+  const grade=r?.after.scout??p.scout,pot=r?.after.pot??p.pot;
+  const change=r?grade-r.before.scout:0;
+  const history=r?`Scout ${r.before.scout} → ${grade} · Potential ${r.before.pot} → ${pot} · ${r.after.confidence} confidence`:'';
+  const trend=change?`<b class="${change>0?'good':'of-warn'}">${change>0?'+':''}${change}</b>`:'';
+  const roleNote=gone?'Left team':invites?'UDFA':role?'Starter · '+role:bubble.has(id)?'Staff cut':'Reserve';
+  const note=[roleNote,!gone&&!invites&&Availability.status(p)?.label,invites?'Age '+p.age:rookie(item)?((r?.udfa??!p.drafted)?'UDFA':'Rookie'):''].filter(Boolean).join(' · ');
+  const stats=r?.stats,summary=stats&&CampReport.line(stats);
+  const body=invites&&Physical.profile(p);
+  const size=body&&`${Math.floor(body.height/12)}′${body.height%12}″ · ${body.weight} lb`;
+  const reps=stats&&(stats.snaps||stats.stSnaps)?`${stats.snaps||0} snaps · ${stats.stSnaps||0} ST`:
+   plan.games.length?'No snaps':r?.practice?'Practiced':'—';
+  const terms=invites?`${item.years} years · ${money(item.salary)} / yr`:gone?'—':money(p.caps?.[0]||0);
+  const error=invites?item.error:!gone&&excess&&!chosen?F.cutPlan(f,p,g).error:'';
+  const blocked=error||(!invites&&!chosen&&state.cuts.length>=excess?'Review your cuts or unmark a player.':'');
+  const action=invites?'offer':'pick',label=invites?'Offer':chosen?'Undo':'Mark';
+  const aria=invites?'Review offer for ':chosen?'Keep ':'Mark for release · ';
+  const button=gone||!invites&&!excess?'':campBoardButton(action,label,id,'small',
+   `aria-label="${aria}${esc(p.name)}"${invites?'':' aria-pressed="'+chosen+'"'}${blocked?' disabled title="'+esc(blocked)+'"':''}`);
+  const expanded=!gone&&state.inspect===id;
+  const name=esc(p.pos+' · '+p.name);
+  return `<div class="cb-row${chosen?' cb-picked':''}">
+   <div class="cb-name">${gone?'<strong>'+name+'</strong>':campBoardButton('inspect',name,id,'quiet cb-inspect',
+     `aria-label="Scouting report for ${esc(p.name)}" aria-expanded="${expanded}"`)}<span>${esc(note)}</span></div>
+   <div class="cb-grade" title="${esc(history)}"><div>${officeGrade(grade)} ${trend}</div><span>Pot. ${pot}</span></div>
+   <div class="cb-performance">${invites?size:reps}${summary?'<span>'+esc(summary)+'</span>':''}</div>
+   <div class="cb-cap">${terms}</div>
+   ${button}
+   ${expanded?campScoutDetail(p,r):''}
+   ${error?'<span class="cb-blocked">'+esc(error)+'</span>':''}
+  </div>`;
+ }
+ return `<section class="camp-board">
+  <div class="cb-heading">
+   <div><h3>${excess?excess+' cut'+(excess===1?'':'s')+' needed for Week 1':'Camp roster · '+count+' players'}</h3>
+    <p>${campCost(room)} in cap room${status.open?' · '+(limit-count)+' camp spots open':''}</p></div>
+   ${excess?`<div class="cb-controls">${campBoardButton('staff','Staff picks','','small',staff.error?'disabled':'')}
+    ${campBoardButton('review','Review '+state.cuts.length+'/'+excess,'','small primary',state.cuts.length?'':'disabled')}</div>`:''}
+  </div>
+  ${staff?.error?'<div class="of-warn">'+esc(staff.error)+'</div>':''}
+  <div class="cb-toolbar"><div role="group" aria-label="Roster view">${filters}</div>${units}</div>
+  <div class="cb-help">${esc(detail)}${excess&&!invites?' Mark players for release, then review before confirming.':''}</div>
+  <div class="cb-table">
+   <div class="cb-row cb-header"><span>Player · role</span><span>Scout</span>
+    <span>${invites?'Size':'Preseason'}</span><span>${invites?'Contract':'Cap hit'}</span></div>
+   ${visible.map(row).join('')||'<p>No players in this group.</p>'}
+  </div>
+  ${pages>1?`<div class="cb-pager">
+   ${campBoardButton('page','Previous',page-1,'small',page?'':'disabled')}
+   <span>${from+1}–${from+visible.length} of ${filtered.length}</span>
+   ${campBoardButton('page','Next',page+1,'small',page+1<pages?'':'disabled')}
+  </div>`:''}
+ </section>`;
+}
+
+function campBoardAction(a,v){
+ if(!Camp.available(f,g)||!panel.open||ui.modal!=='camp'||ui.campTab!=='roster')return;
+ const state=campBoardState(f.camp),key=a.slice('camp-board-'.length);
+ const back=()=>{delete state.offer;delete state.review;showCamp()};
+ const update=message=>{
+  base=F.lineups(f,g);
+  ui.solo={};
+  campRefresh('');
+  toast(message);
+ };
+ if(key==='cancel')return back();
+ if(state.offer){
+  if(key!=='sign'||v!==state.offer)return;
+  const error=CampRoster.sign(f,g,v);
+  if(error)return showCamp(error);
+  delete state.offer;
+  state.filter='rookie';state.page=0;state.unit='all';
+  return update(campPlayer(v).name+' signed.');
+ }
+ if(state.review){
+  if(key==='keep'&&state.cuts.includes(v)){
+   state.cuts=state.cuts.filter(id=>id!==v);
+   return back();
+  }
+  if(key!=='release'||!state.cuts.length)return;
+  const error=CampRoster.trim(f,g,state.cuts);
+  if(error)return showCamp(error);
+  delete ui.campBoard;
+  return update('Roster trimmed to 53 players.');
+ }
+ if(key==='inspect'){
+  state.inspect=state.inspect===v?'':v;
+  return showCamp('',/^[\w-]+$/.test(v)?'[data-a="camp-board-inspect"][data-v="'+v+'"]':'');
+ }
+ if(key==='filter'&&Object.hasOwn(campBoardFilters,v)){
+  Object.assign(state,{filter:v,page:0,unit:'all'});
+  return showCamp('','[data-a="camp-board-filter"][aria-pressed="true"]');
+ }
+ if(key==='unit'&&(v==='all'||Object.hasOwn(officeGroups,v))){
+  state.unit=v;state.page=0;
+  return showCamp('','[data-change="camp-board-unit"]');
+ }
+ if(key==='page'&&/^\d+$/.test(v)){
+  state.page=Number(v);
+  return showCamp();
+ }
+ if(key==='offer'&&state.filter==='unsigned'){
+  const candidate=CampRoster.status(f,g).candidates.find(({p})=>p.id===v);
+  if(!candidate||candidate.error)return;
+  state.offer=v;
+  return showCamp();
+ }
+ if(!F.rosterExcess(f))return;
+ if(key==='pick'&&campPlayer(v)){
+  if(state.cuts.includes(v))state.cuts=state.cuts.filter(id=>id!==v);
+  else{
+   const cuts=state.cuts.concat(v);
+   const {error}=CampRoster.plan(f,g,cuts);
+   if(error)return showCamp(error);
+   state.cuts=cuts;
+  }
+  return showCamp('',/^[\w-]+$/.test(v)?'[data-a="camp-board-pick"][data-v="'+v+'"]':'');
+ }
+ if(key==='staff'){
+  const result=CampRoster.plan(f,g);
+  if(result.error)return showCamp(result.error);
+  state.cuts=result.cuts.map(({p})=>p.id);
+ }
+ if((key==='staff'||key==='review')&&state.cuts.length){
+  state.review=true;
+  showCamp();
+ }
+}
+
 // Build choices from public staff reports. A saved slot is always complete,
 // even when the manager closes the dialog after changing just the player.
 const campKinds={role:'New position',pair:'QB chemistry',skill:'Skill drill'};
@@ -41912,16 +42759,39 @@ function campEditor(i,slot,roster,suggestion){
  const aim=sel('camp-target-'+i,(choices[kind]||[]).map(k=>opt(k,campTarget(player,kind,k,true),target)).join(''),'Training target for slot '+(i+1));
  return `<div class="camp-slot">${n}${pick}${mode}${aim}<div class="camp-focus">${campFocus(player,slot)}</div></div>`;
 }
+function campEmphasis(plan){
+ const sides=[['offense','Offense'],['defense','Defense']];
+ const fields=sides.map(([side,title])=>{
+  const pick=CampFocus.choice(f,side);
+  const names=pick.calls.map(k=>calls[k][0]).join(', ');
+  if(plan.started)return `<details><summary>${title} · <b>${esc(pick.label)}</b></summary>
+    <p>${esc(pick.detail)}</p><p>${esc(names)}</p></details>`;
+  const selected=plan.focus?.[side]||'';
+  const choices=opt('','Staff · '+CampFocus.suggest(f,side).label,selected)+
+   CampFocus.options(side).map(x=>opt(x.key,x.label,selected)).join('');
+  return `<div class="camp-side">
+   <b>${title}</b>${sel('camp-focus-'+side,choices,title+' emphasis for '+f.year)}
+   <details><summary>${esc(pick.detail)} <span>${pick.calls.length} play${pick.calls.length===1?'':'s'}</span></summary>
+    <p>${esc(names)}</p></details></div>`;
+ }).join('');
+ if(plan.started)return `<div class="camp-locked"><strong>${f.year} emphasis</strong>${fields}</div>`;
+ return `<section class="camp-emphasis"><div><h3>Season emphasis</h3>
+  <span>Locks at practice for the ${f.year} season</span></div>
+  <div class="camp-sides">${fields}</div></section>`;
+}
 function campPlanner(plan){
  const order=Object.values(officeGroups).flat();
  const roster=f.teams[club()].slice().sort((a,b)=>order.indexOf(a.pos)-order.indexOf(b.pos)||b.scout-a.scout||a.name.localeCompare(b.name));
  const suggestions=plan.slots.includes(null)?CampWork.suggest(f):[];
  return `<div><h3>Individual work</h3>
-   <p>Pick three players or leave a slot to the staff. Choose a quarterback to work on chemistry with a receiver.</p></div>
+   <p>Pick three players or leave slots to the staff. Select a quarterback to build chemistry with a receiver.</p></div>
    <div class="camp-slots">${plan.slots.map((s,i)=>campEditor(i,s,roster,suggestions[i])).join('')}</div>
-   <p class="camp-hint">${plan.slots.some(s=>s?.kind==='role')?'Full proficiency assumes today’s skills and can take several camps. ':''}Practice locks your picks for the preseason. Your depth chart stays intact.</p>`;
+   <p class="camp-hint">${plan.slots.some(s=>s?.kind==='role')?'Full proficiency assumes today’s skills and can take several camps. ':''}Practice runs OTAs and camp drills. Injuries can carry into Week 1.</p>`;
 }
 function campProgress(plan){
+ const missed=(plan.skipped||[]).map(item=>
+  `<div class="camp-result"><b>${esc(item.name)}</b><span>${campKinds[item.kind]}</span>
+   <strong class="of-warn">Missed practice after OTAs</strong></div>`).join('');
  const rows=plan.work.map(item=>{
   const p=campPlayer(item.id);
   const label=p?campTarget(p,item.kind,item.target):'Left the team';
@@ -41930,7 +42800,7 @@ function campProgress(plan){
     <span>${esc(label)}</span>${change}
     ${p?`<div class="camp-focus">${campFocus(p,item,item)}</div>`:''}</div>`;
  }).join('');
- return `<section class="camp-progress"><h3>${plan.done?'Camp report':'Practice results'}</h3>${rows}
+ return `<section class="camp-progress"><h3>${plan.done?'Camp report':'Practice results'}</h3>${rows}${missed}
    ${plan.games.length?'<p class="camp-hint">Preseason reps count half toward position familiarity and chemistry.</p>':''}</section>`;
 }
 const campRotations=[
@@ -41952,27 +42822,85 @@ function campSteps(plan){
  return `<ol class="camp-steps" aria-label="Camp schedule">${labels.map((label,i)=>
   `<li ${i===step?'aria-current="step"':i<step?'class="complete"':''}>${i<step?ico('check',13):''}${esc(label)}</li>`).join('')}</ol>`;
 }
-function showCamp(error='',focus=''){
+function campMedical(plan){
+ if(!plan.health?.length)return '';
+ const squad=PracticeSquad.players(f),injured=InjuredReserve.entries(f);
+ const reports=new Map();
+ for(const entry of plan.health){
+  const stage=entry.stage==='ota'?'OTAs':entry.stage==='camp'?'Camp':'Preseason '+entry.game;
+  if(!reports.has(entry.id))reports.set(entry.id,{entry,history:[]});
+  reports.get(entry.id).history.push(stage+' · '+entry.days+' days');
+ }
+ // Each incident keeps its original estimate. Show today's status only once.
+ const rows=[...reports.values()].map(({entry,history})=>{
+  const reserve=injured.find(e=>e.p.id===entry.id);
+  const p=campPlayer(entry.id)||squad.find(p=>p.id===entry.id)||reserve?.p;
+  const s=Availability.status(p);
+  const out=reserve||s?.unavailable||s?.limited&&!plan.done;
+  const label=reserve?'On IR':s?.suspended?'Suspended':out?'Out':s?.limited?'Limited (−'+s.penalty+')':p?'Cleared':'Left the team';
+  const rank=out?0:s?.limited?1:2;
+  return {rank,html:`<div class="camp-injury">
+    <b>${esc(entry.pos)} · ${esc(entry.name)}</b><span>${esc(history.join(' / '))}</span>
+    <strong class="${rank===0?'of-down':rank===1?'of-warn':''}">${label}${s?.days?' · '+s.days+'d left':''}</strong></div>`};
+ }).sort((a,b)=>a.rank-b.rank);
+ const out=rows.filter(r=>!r.rank).length,limited=rows.filter(r=>r.rank===1).length;
+ const next=plan.done?'Week 1':'Preseason '+(plan.games.length+1);
+ const status=[out&&out+' out',limited&&limited+' limited'].filter(Boolean).join(' · ')||'No active injuries';
+ return `<details class="camp-medical"${out+limited&&rows.length<=3?' open':''}>
+  <summary>Injury report · ${next} <span>${status}</span></summary>
+  <p>Initial recovery estimates and current availability</p>
+  ${rows.map(r=>r.html).join('')}</details>`;
+}
+function campViews(plan,roster,count){
+ const tab=(key,label,on)=>btn('camp-tab',label,on?'small active':'small',key,'aria-pressed="'+on+'"');
+ return `<div class="camp-nav"><div class="tabs" role="group" aria-label="Training camp views">
+   ${tab('training',plan.done?'Camp report':plan.started?'Preseason':'Training',!roster)}
+   ${tab('roster','Roster <b>'+count+'/53</b>',roster)}
+  </div>${campSteps(plan)}</div>`;
+}
+function showCamp(error='',focus='',view){
  if(!Camp.available(f,g))return;
+ if(view||ui.modal!=='camp'||!panel.open){
+  ui.campTab=view==='roster'?'roster':'training';
+  delete ui.campBoard;
+ }
  Camp.init(f);
  const plan=f.camp;
+ const roster=ui.campTab==='roster',count=f.teams[club()].filter(p=>!p.psElevated).length;
+ const cuts=plan.done&&F.rosterExcess(f);
  const scroll=focus?panel.querySelector('.camp-scroll')?.scrollTop:0;
- const expanded=focus?[...panel.querySelectorAll?.('.camp-report')||[]].map(d=>d.open):[];
+ const disclosure='.camp-report,.camp-medical,.camp-side details,.camp-locked details';
+ const expanded=focus?[...panel.querySelectorAll?.(disclosure)||[]].map(d=>d.open):[];
  ui.modal='camp';
- const games=plan.games.slice().reverse().map(report=>CampReport.render(f,report)).join('');
- const content=!plan.started?campPlanner(plan):plan.done?campProgress(plan)+games:
-  campPlayingTime(plan)+games+campProgress(plan);
- const sim=plan.done||plan.games.length===2?'':btn('camp-finish',plan.started?'Sim rest':'Sim entire camp','quiet');
- const primary=plan.done?btn('close','Back to Week 1 '+ico('next',16),'primary'):plan.started?
-  btn('camp-play','Sim game '+(plan.games.length+1)+' '+ico('next',16),'primary'):
-  btn('camp-work','Run practice '+ico('next',16),'primary');
- const html=`${campSteps(plan)}<div class="camp-scroll">${content}</div>
+ let content,actions;
+ const week=btn('close','Back to Week 1 '+ico('next',16),'primary');
+ if(roster){
+  content=campBoard(plan);
+  const board=ui.campBoard;
+  if(board.review||board.offer)actions=campBoardButton('cancel',board.review?'Edit list':'Back to roster');
+  else if(board.cuts.length)actions=campBoardButton('review','Review '+board.cuts.length+'/'+F.rosterExcess(f),'','primary');
+  else actions=btn('camp-tab',plan.done?'Camp report':plan.started?'Back to preseason':'Back to training',
+   plan.done&&!cuts?'quiet':'primary','training')+(plan.done&&!cuts?week:'');
+ }else{
+  const games=plan.games.slice().reverse().map(report=>CampReport.render(f,report)).join('');
+  const hint=cuts?`<p class="camp-cut-alert">${count} players · Make ${cuts} cut${cuts===1?'':'s'} before Week 1.</p>`:
+   plan.started?'':'<p class="camp-hint">Open Roster to invite undrafted rookies or review players competing for a spot.</p>';
+  content=hint+campEmphasis(plan)+campMedical(plan)+(!plan.started?campPlanner(plan):
+   plan.done?campProgress(plan)+games:campPlayingTime(plan)+games+campProgress(plan));
+  const sim=plan.done||plan.games.length===2?'':btn('camp-finish',plan.started?'Sim rest':'Sim entire camp','quiet');
+  const primary=plan.done?(cuts?btn('camp-tab','Trim to 53 '+ico('next',16),'primary','roster'):week):
+   plan.started?btn('camp-play','Sim game '+(plan.games.length+1)+' '+ico('next',16),'primary'):
+   btn('camp-work','Run practice '+ico('next',16),'primary');
+  actions=sim+primary;
+ }
+ const html=`${campViews(plan,roster,count)}<div class="camp-scroll">${content}</div>
   ${error?`<p class="camp-error" role="alert">${esc(error)}</p>`:''}
-  <div class="camp-footer">${sim}${primary}</div>`;
+  <div class="camp-footer">${actions}</div>`;
  dialog('Training camp',html,esc(clubName())+' · '+f.year,'camp-dialog');
- if(expanded.length)panel.querySelectorAll('.camp-report').forEach((d,i)=>d.open=expanded[i]);
+ if(expanded.length)panel.querySelectorAll(disclosure).forEach((d,i)=>d.open=expanded[i]);
  if(scroll)panel.querySelector('.camp-scroll').scrollTop=scroll;
  if(focus)panel.querySelector(focus)?.focus?.({preventScroll:true});
+ else if(view)panel.querySelector('[data-a="camp-tab"][aria-pressed="true"]')?.focus?.({preventScroll:true});
 }
 function campRefresh(error,focus){
  if(!error){render();save()}
@@ -41980,9 +42908,15 @@ function campRefresh(error,focus){
 }
 function campAction(a,v){
  if(!Camp.available(f,g))return;
- if(a==='camp-open')return showCamp();
+ if(a==='camp-open')return showCamp('','',v==='roster'?'roster':'training');
  const plan=f.camp;
- if(!plan||plan.done||ui.modal!=='camp')return;
+ if(!plan||ui.modal!=='camp'||!panel.open)return;
+ if(a==='camp-tab'&&v!==ui.campTab&&['training','roster'].includes(v))return showCamp('','',v);
+ if(ui.campTab==='roster'){
+  if(a.startsWith('camp-board-'))return campBoardAction(a,v);
+  return;
+ }
+ if(plan.done)return;
  if(a==='camp-adopt'&&!plan.started&&/^[0-2]$/.test(v)&&!plan.slots[v]){
   const slot=CampWork.suggest(f)[v];
   if(slot)return campRefresh(Camp.set(f,+v,slot),'[data-change="camp-player-'+v+'"]');
@@ -41994,8 +42928,16 @@ function campAction(a,v){
  if(a==='camp-finish')return campRefresh(Camp.finish(f));
 }
 function campChange(a,v){
+ if(ui.modal!=='camp'||!panel.open||!Camp.available(f,g))return;
+ if(ui.campTab==='roster'){
+  if(a.startsWith('camp-board-'))return campBoardAction(a,v);
+  return;
+ }
+ if(f.camp.started)return;
+ if(a==='camp-focus-offense'||a==='camp-focus-defense')
+  return campRefresh(CampFocus.set(f,a.slice('camp-focus-'.length),v),'[data-change="'+a+'"]');
  const match=/^camp-(player|kind|target)-([0-2])$/.exec(a);
- if(!match||ui.modal!=='camp'||!Camp.available(f,g)||f.camp.started)return;
+ if(!match)return;
  const i=+match[2],key=match[1],old=f.camp.slots[i];
  const submit=slot=>campRefresh(Camp.set(f,i,slot),'[data-change="'+a+'"]');
  if(key==='player'&&!v)return submit(null);
@@ -42538,7 +43480,8 @@ function act(a,v=''){
    ${options.length?`<p class="of-warn">Starting the season declines the following fifth-year options.<br>${marketExpiringNames(options)}</p>`:''}
    ${btn('of-tab','Review contracts','','cap')}${market}${draft}
    <p>Returning players keep their assignments. Staff fill open spots. Both choices finish the offseason moves above.</p>
-   <p><b>Training camp</b> gives you three training assignments and three exhibitions before roster cuts. You can also open camp from Week 1 or let the staff handle it at kickoff.</p>
+   <p><b>Training camp</b> lets you sign undrafted rookies, set a season emphasis for each unit and evaluate players before cutting to 53. Injuries can happen at OTAs, in practice and in all three preseason games.</p>
+   <p>Reopen camp from Week 1 or let the staff finish training and exhibitions at kickoff. You approve the cuts.</p>
    <div class="row wrap">${btn('confirmCamp','Enter training camp','primary')}${btn('confirmYear',confirm)}</div></div>`,'Offseason');
  }
  case 'confirmCount':
