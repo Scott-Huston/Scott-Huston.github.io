@@ -7754,8 +7754,11 @@ window.Energy=(()=>{
   return clamp(Math.round((base[p.pos]??77)+(h/4294967296-.5)*17-
    .7*Math.max(0,23-age)-1.15*Math.max(0,age-29)),40,99);
  }
- const effort=p=>1+(77-stamina(p))*.007;
- const rate=p=>clamp(effort(p)+load(p)*.004,.75,1.25);
+ // First game back affects exertion on live snaps only. Recovery and
+ // next week's wear still use normal stamina and the actual workload.
+ const effectiveStamina=p=>Math.max(40,stamina(p)-(window.Availability?.returning?.(p)?10:0));
+ const effort=rating=>1+(77-rating)*.007;
+ const rate=p=>clamp(effort(effectiveStamina(p))+load(p)*.004,.75,1.25);
  const penalty=p=>Math.max(0,load(p)-5)/10;
  const cost={QB:.055,RB:.087,FB:.095,WR:.087,TE:.095,T:.10,C:.10,G:.10,
   DE:.109,OLB:.098,DT:.112,NT:.114,K:.05,P:.05,LS:.05};
@@ -7768,7 +7771,7 @@ window.Energy=(()=>{
   const specialCost=['K','P','LS'].includes(p.pos)?.035:.075;
   const taken=p.pos==='QB'?amount(s.sacksTaken??s.sacks):0;
   const carries=Math.max(0,amount(s.runs)-amount(s.kneels));
-  return effort(p)*(snaps*(cost[p.pos]??.085)+carries*.23+amount(s.rec)*.14+
+  return effort(stamina(p))*(snaps*(cost[p.pos]??.085)+carries*.23+amount(s.rec)*.14+
    returns*.72+otherST*specialCost+taken*.92+(amount(s.tackles)+amount(s.stTackles))*.16);
  }
  // Seven normal days dissipate 20% of carryover plus 6.3 workload units.
@@ -7829,7 +7832,7 @@ window.Energy=(()=>{
     delete p.wear;delete p.wearWeek;delete p.wearYear;delete p.wearUntil;
    }
  }
- return {stamina,load,rate,penalty,week,commit,bye,age};
+ return {stamina,effectiveStamina,load,rate,penalty,week,commit,bye,age};
 })();
 
 // Week 15 opening residual workloads, from 2026 weeks 1-14 via seed-wear.cjs.
@@ -7944,14 +7947,19 @@ window.Availability=(()=>{
  const defense='LE DT NT RE LB MLB CB1 CB2 NB FS SS'.split(' ');
  const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
  const active=(p,g)=>(!g?.injuriesCommitted&&g?.injuries?.[p.id])||p.injury;
+ const limitedPenalty=days=>Math.min(6,1+Math.floor(days/2));
+ // Shift the existing contact draw toward players further from recovery.
+ // This is a relative weight, not a probability or a second injury roll.
+ const setbackWeight=report=>1+(report?.penalty||0)*.1;
  function describe(plan,elapsed=0){
   if(!plan||!(plan.days>elapsed))return null;
   const days=plan.days-elapsed,limited=days<=(plan.limitedDays||0);
+  const penalty=limited?limitedPenalty(days):0;
   const time=days+' day'+(days===1?'':'s')+' to full availability.';
-  const state=limited?'Limited. Cleared to play at −4.':'Out for this game.';
+  const state=limited?'Limited. Cleared to play at −'+penalty+'.':'Out for this game.';
   const note=plan.reportedAfterGame?'Reported after the game. ':'';
   return {label:limited?'Limited':'Out',detail:'Simulated injury · '+note+state+' '+time,
-   unavailable:!limited,limited,days,simulated:true};
+   unavailable:!limited,limited,days,simulated:true,...(limited?{penalty}:{})};
  }
  function suspension(ban){
   const remaining=ban.remaining??1; // Older saves only tracked a single game.
@@ -7978,12 +7986,21 @@ window.Availability=(()=>{
   const timed=check.kind==='exam';
   const label=timed?'Locker room · '+Math.ceil(left/60)+' min':
    (winded?'Winded':'Under evaluation')+' · '+left+' play'+(left===1?'':'s');
-  return {...describe(plan),label,detail:winded?label:'Simulated injury · '+label,simulated:true,
+  return {...(plan?.days>0?{days:plan.days}:{}),label,detail:winded?label:'Simulated injury · '+label,simulated:true,
    unavailable:true,limited:false,assessing:true,kind:check.kind||'check',unit:check.unit,
    ...(timed?{remainingSeconds:left}:{remainingPlays:left})};
  }
  const unavailable=(p,g)=>!!status(p,g)?.unavailable;
- const ratePenalty=(p,g)=>status(p,g)?.limited?4:0;
+ // Count only confirmed medical absences at kickoff. An injury recorded
+ // during this game is still on g, separate from the entering plan on p.
+ const returning=p=>p?.injuryGames>=2&&!p.suspension&&!unavailable(p);
+ function missedKickoff(p,record=p){
+  if(p.injury&&p.injury.days>(p.injury.limitedDays||0)&&!p.suspension)
+   record.injuryGames=Math.min(2,(record.injuryGames||0)+1);
+  // A player who is medically clear but still on IR cannot dress yet.
+  else if(record===p)delete p.injuryGames;
+ }
+ const ratePenalty=(p,g)=>status(p,g)?.penalty??0;
  // A projection assumes no new injury. Use the same zero-snap rule as
  // calendar advancement, even for a returner with just one special-teams rep.
  function restBonus(p,g){
@@ -8012,22 +8029,24 @@ window.Availability=(()=>{
  // Conditional game-balance bands, not a diagnosis. See benchmark-health.py.
  const shortExit={CB:.71,SS:.71,FS:.71,MLB:.70,OLB:.70,ILB:.70,WR:.70,RB:.65,FB:.65,
   T:.50,C:.50,G:.50,TE:.56};
+ function freshPlan(days,limited){
+  // An 11–13 day absence permits limited duty after a full week of rest.
+  const limitedDays=limited?days:days>=11&&days<=13?days-7:days<20?3:7;
+  return {days,limitedDays,simulated:true};
+ }
  function schedule(roll,previous,pos){
   const kind=roll(),between=(a,b)=>a+Math.floor(roll()*(b-a+1));
   const short=shortExit[pos]??.62;
-  let days,limitedDays;
-  if(kind<.33)days=limitedDays=between(5,11);
-  else if(kind<short){
-   days=between(5,9);
-   limitedDays=3;
-  }else{
+  let days;
+  if(kind<.33)days=between(5,11);
+  else if(kind<short)days=between(5,9);
+  else{
    const duration=(kind-short)/(1-short);
    days=duration<.38?between(11,19):duration<.67?between(20,34):
     duration<.76?between(35,63):between(64,140);
-   limitedDays=days<20?3:7;
   }
   if(previous?.limited)return {days:Math.max(previous.days,days)+4,limitedDays:4,simulated:true};
-  return {days,limitedDays,simulated:true};
+  return freshPlan(days,kind<.33);
  }
  // QB contact is intermittent. A pressure is a proxy for a possible hit,
  // while a sack or an in-bounds carry establishes direct exposure. The
@@ -8042,7 +8061,7 @@ window.Availability=(()=>{
   const days=kind<.25?between(5,10):kind<.55?between(5,9):kind<.74?between(11,19):
    kind<.82?between(20,34):kind<.88?between(35,63):kind<.94?between(64,98):between(99,140);
   if(previous?.limited)return {days:Math.max(previous.days+4,days),limitedDays:3,simulated:true};
-  return {days,limitedDays:kind<.25?days:days<20?3:7,simulated:true};
+  return freshPlan(days,kind<.25);
  }
  // Relative gameplay exposure, not an estimate of clinical risk.
  // Apply load once when summing the team's risk and once as each
@@ -8065,21 +8084,25 @@ window.Availability=(()=>{
  // roster group after accounting for playing time. See benchmark-health.py.
  const riskWeight={CB:3.25,SS:3.25,FS:3.25,MLB:2.05,OLB:2.05,ILB:2.05,
   TE:1.35,WR:1.9,RB:1.85,FB:1.85,T:1.9,C:1.9,G:1.9};
- // Only split existing short incidents. Timing draws are independent of
- // the player affected, the rate of injuries and multiweek recovery plans.
+ // Gameplay model only. Same-game clearance is separate from readiness
+ // for the next kickoff. Neither roll assigns a medical diagnosis.
  function sidelineCheck(g,e,p,team,plan){
   const brief=plan.limitedDays===plan.days;
-  if(!g.stats?.[e.pos]||(!brief&&plan.days>9))return null;
+  if(!g.stats?.[e.pos]||plan.days>=20)return null;
+  if(!brief){
+   const chance=plan.days<10 ? .75 : plan.days<=13 ? .65 : .60;
+   if(stream(g,e,'clearance/'+p.id+'/')()>=chance)return null;
+  }
   const draw=stream(g,e,'sideline/'+p.id+'/');
   const check={team,name:p.name,unit:e.pos};
   const snaps=g.stats[e.pos].plays;
   if(brief&&plan.days<=7&&draw()<(e.bigHit?.playerId===p.id ? .90 : .55))
    return {...check,kind:'winded',untilPlay:snaps+1+Math.floor(2*draw())};
 
-  // Most checks happen on the sideline. A more serious plan makes
-  // a longer assessment or a trip to the locker room more likely.
+  // Favor longer sideline checks over locker-room trips to match the
+  // 2025 mix of returners missing 4–6 vs 13+ snaps of their own unit.
   const route=draw();
-  if(Number.isFinite(elapsed(g))&&route<(brief ? .035 : .095)){
+  if(Number.isFinite(elapsed(g))&&route<(brief ? .018 : .045)){
    const minutes=10+Math.floor(16*Math.min(draw(),draw()));
    return {...check,kind:'exam',untilTime:elapsed(g)+60*minutes};
   }
@@ -8106,7 +8129,7 @@ window.Availability=(()=>{
    risk+=contact*load;
    // A limited player can suffer a setback on the same team event roll.
    // The extra weight changes who is affected, not the number of events.
-   total+=contact*load*(prior?.limited?1.5:1);
+   total+=contact*load*setbackWeight(prior);
    choices.push({p,prior,total});
   }
   if(!total)return null;
@@ -8139,8 +8162,9 @@ window.Availability=(()=>{
    const limited=check.kind!=='winded';
    if(limited)g.assessments[id]={cleared:true};
    else delete g.assessments[id];
-   const row=check.name?check:g.players?.[id];
-   if(row)(e.returnsToPlay??=[]).push({team:row.team,id,name:row.name,limited});
+   const row=check.name?check:g.players?.[id],days=g.injuries?.[id]?.days;
+   if(row)(e.returnsToPlay??=[]).push({team:row.team,id,name:row.name,limited,
+    ...(limited&&days>0?{penalty:limitedPenalty(days)}:{})});
    changed=true;
   }
   return changed;
@@ -8223,6 +8247,9 @@ window.Availability=(()=>{
   if(week===18&&days>10)(f.availabilityByes??={})[t]=f.year;
   for(const p of players(f,t)){
    const fresh=game.injuries?.[p.id];
+   // Unsigned players age on the manager's calendar but have no team games.
+   if((p.injury||p.injuryGames)&&f.dates?.[week]?.[t]!==null&&f.teams?.[t]?.includes(p))
+    missedKickoff(p);
    if(!fresh&&!p.injury)continue;
    age(p,fresh||p.injury,days+(f.restingIds?.includes(p.id)?restBonus(p,game):0));
    const next=status(p);
@@ -8262,7 +8289,7 @@ window.Availability=(()=>{
    const fatigue=(row.snaps*.26+row.runs*1.15+row.rec)*rest*(window.Energy?.rate(p)??1);
    const contact=role==='QB'?.42:role==='RB'?1.7:1;
    const risk=contact*exposure(p,fatigue,row)*(row.snaps/60);
-   choices.push({p,risk,weight:risk*(status(p)?.limited?1.5:1)});
+   choices.push({p,risk,weight:risk*setbackWeight(status(p))});
   }
   const chance=clamp(.014*choices.reduce((n,x)=>n+x.risk,0),0,.48);
   for(let trial=0;trial<2;trial++){
@@ -8284,9 +8311,9 @@ window.Availability=(()=>{
  function reset(f){
   delete f.availabilityBye;delete f.availabilityByes;
   for(const roster of [...Object.values(f.teams||{}),f.market||[],f.released||[]])
-   for(const p of roster){delete p.injury;delete p.suspension}
+   for(const p of roster){delete p.injury;delete p.suspension;delete p.injuryGames}
  }
- return {status,unavailable,ratePenalty,restBonus,project,exposure,afterSnap,lineupChanged,commit,quick,bye,reset};
+ return {status,unavailable,returning,missedKickoff,ratePenalty,restBonus,project,exposure,afterSnap,lineupChanged,commit,quick,bye,reset};
 })();
 
 // Simulated morale starts neutral. All clubs share the same game effects.
@@ -13322,6 +13349,9 @@ function roll(seed,n,salt){
 }
 const offense=[['RB',0],['X',.83],['Z',.78],['S',.71],['TE',.74]];
 const defense=[['LE',.66],['RE',.57],['DT',.59],['NT',.52]];
+const returnOnly=['MLB','LB','CB1','CB2','NB','FS','SS'];
+const managedReturns=new Set('RB WR TE DE DT NT OLB ILB MLB CB FS SS'.split(' '));
+const easingBack=p=>!!(p&&window.Availability?.returning?.(p)&&managedReturns.has(p.pos));
 // Rotate the whole active group at WR and on the defensive line. Favor
 // the top reserve but let a fresh player earn reps over a tired one.
 function reliefPlayer(reserves,grade,fatigue,draw){
@@ -13557,6 +13587,14 @@ function lineup(f,g,base,team,pack,solo){
  const blowout=g.q===4&&Math.abs(g.score[team]-g.score[other])>=21;
  const fatigue=p=>g.fatigue[p.id]||0;
  const grade=p=>team===f.club?p.scout:p.study?.[0]??p.scout;
+ // Ease only a first game back. Leave explicit assignments and normal
+ // substitutions intact. Extra rest needs a fresh, healthy replacement.
+ function ease(role,starter){
+  return easingBack(starter)&&pinned?.[role]!==starter.id&&
+   starter.id!==chosen&&starter.id!==g.featureId&&starter.id!==g.travel?.corner&&
+   starter.id!==bracketCorner(g);
+ }
+ const fresh=p=>p.pos!=='FB'&&fatigue(p)<45&&!window.Availability.status(p,g)&&!easingBack(p);
  for(let i=0;i<order.length;i++){
   const [role,share]=order[i];
   if(jobs[role]||solo?.[role]||twin&&role==='RB')continue;
@@ -13617,11 +13655,27 @@ function lineup(f,g,base,team,pack,solo){
    else if(fatigue(next)>fatigue(third)+18||draw<(backs?.18:.31))next=third;
   }
   use-=clamp((Math.max(0,fatigue(starter)-20)-Math.max(0,fatigue(next)-20))*.013,-.32,.55);
-  if(window.Availability?.status(starter,g)?.limited)use-=.15;
-  if(roll(seed,shift,11+i)>=clamp(use,.16,.96)){
-   rows[role]=next;
-   used.add(next.id);
+  const limited=window.Availability?.status(starter,g)?.limited;
+  if(limited)use-=.15;
+  const draw=roll(seed,shift,11+i),normal=clamp(use,.16,.96);
+  if(draw<normal){
+   if(draw<Math.max(.16,normal-(limited?.14:.24))||!ease(role,starter))continue;
+   if(!fresh(next))next=reserves.find(fresh);
+   if(!next)continue;
   }
+  rows[role]=next;
+  used.add(next.id);
+ }
+ // Keep the back seven together except on a return from extended absence.
+ // Use the same two-play shifts and require a credible reserve for the job.
+ if(!attacking)for(let i=0;i<returnOnly.length;i++){
+  const role=returnOnly[i],starter=rows[role];
+  if(jobs[role]||solo?.[role]||!ease(role,starter))continue;
+  const shift=Math.floor((n-2+i%3)/2);
+  if(roll(seed,shift,201+i)>=.25)continue;
+  const options=pool(f,g,team,chart,Franchise.roleGroup(role));
+  const next=options.find(p=>!used.has(p.id)&&!reserved?.has(p.id)&&fresh(p)&&grade(p)>=grade(starter)-20);
+  if(next){rows[role]=next;used.add(next.id)}
  }
  // Rotate for rest first, preserving the receiver's usual workload. The
  // one-snap UI overlay can still override any of these assignments.
@@ -13793,7 +13847,7 @@ function units(f,g,base){
  const b=lineup(f,g,base,def,g.defPack)||lineup(f,g,base,def,g.defPack='nickel');
  return {[off]:a,[def]:travel(g,a,b)};
 }
-return {lineup,units,restQuarterback,special,position,pony,suggest,slotStarters,travel,travelInfo,hasTravel,travelCorners,travelReceivers,preTravel,
+return {lineup,units,restQuarterback,easingBack,special,position,pony,suggest,slotStarters,travel,travelInfo,hasTravel,travelCorners,travelReceivers,preTravel,
  seriesRoll,shadowSide,previewShadow,recordShadow,pinUnit,canShadow};
 })();
 
@@ -17796,7 +17850,10 @@ function place(f,id,g){
  const error=check(f,p,g);
  if(error)return error;
  const T=Franchise.tradeTools;
- state(f).entries.push({p,team,code:'R01',imported:false,placedWeek:f.week,missed:[]});
+ const entry={p,team,code:'R01',imported:false,placedWeek:f.week,missed:[]};
+ // Keep confirmed injury absences separate from the IR eligibility clock.
+ if(p.injuryGames){entry.injuryGames=p.injuryGames;delete p.injuryGames}
+ state(f).entries.push(entry);
  // Do not treat a medical absence as a broken role promise.
  T.vacateDepth(f,id);
  if(g?.depth)T.vacateDepth(g.depth,id);
@@ -17866,6 +17923,7 @@ function activate(f,id,g){
  if(e.imported){
   if(f.reserveDeals?.[f.club])f.reserveDeals[f.club]=f.reserveDeals[f.club].filter(q=>q.id!==id);
  }else f.ir.entries=f.ir.entries.filter(x=>x!==e);
+ if(e.injuryGames)p.injuryGames=e.injuryGames;
  T.assignNumber(A,p);A.push(p);T.chemistry(f);
  T.msg(f,p.name+' activated from reserve.');
  return '';
@@ -17875,6 +17933,7 @@ function advance(f){
  for(const e of managed(f)){
   if(e.missed.includes(f.week))continue;
   e.missed.push(f.week);
+  window.Availability?.missedKickoff(e.p,e);
   const gap=window.Calendar?.nextRest(f,e.team)??7;
   if(f.week===18&&gap>10)e.byeRest=true;
   window.Energy?.week(e.p,{},f.week,f.year,{days:gap,scienceBudget:window.Budget?.level(f,'science')});
@@ -33744,7 +33803,8 @@ function sitePanel(){
 function workloadCard(p){
  if(!p||!window.Energy)return '';
  const active=g&&!g.done&&f.phase!=='offseason'&&[club(),g.opp].some(t=>f.teams[t]?.some(x=>x.id===p.id));
- const wear=Energy.load(p),stamina=Energy.stamina(p);
+ const back=active&&returnWorkload(p);
+ const wear=Energy.load(p),stamina=back?.today??Energy.stamina(p);
  const energy=active?100-Math.round(g.fatigue?.[p.id]||0):null;
  const high=Energy.penalty(p)>0;
  const bar=(metric,name,value,max,warning=false)=>`<div class="op-gauge op-${metric}${warning?' caution':''}">
@@ -33754,7 +33814,8 @@ function workloadCard(p){
  return `<div class="of-box op-player-load">
  <div class="spread"><h3>Workload</h3><small>Simulated</small></div>
  ${active?bar('energy','Game energy',energy,100,energy<55):''}
- ${bar('stamina','Stamina',stamina,100)}
+ ${bar('stamina','Stamina',stamina,100,!!back)}
+ ${back?.note||''}
  ${bar('wear-level','Season wear',wear.toFixed(1),35,high)}
  <div class="${high?'of-warn':'of-note'}">${high?'Wear exceeds 5 and is reducing performance.':'Wear above the marker at 5 reduces performance.'}</div>
  <details><summary>How recovery works</summary><p>Higher stamina slows fatigue. Resting on the sideline restores energy. Snaps and contact add wear, which eases between games.</p></details>
@@ -34154,6 +34215,8 @@ function assessmentLabel(s,team){
 }
 function injuryNote(e){
  if(f.exhibition||g?.scenario)return '';
+ // Saved plays from before variable penalties used a fixed four points.
+ const limited=entry=>'Limited (−'+(entry.penalty??4)+')';
  // Replay the news as it was at this whistle, even if a later snap
  // cleared the same player or sent a teammate to the locker room.
  const line=(entry,copy,tone)=>{
@@ -34165,13 +34228,13 @@ function injuryNote(e){
  let html='';
  const i=e.injury;
  if(i){
-  const state=i.assessing?assessmentLabel(i,i.team):i.limited?'Limited (−4)':i.unavailable?'Out for this game':
+  const state=i.assessing?assessmentLabel(i,i.team):i.limited?limited(i):i.unavailable?'Out for this game':
    (i.detail||'').replace(/^Simulated (injury|setback) · /,'');
   const cause=i.kind==='winded'?'':i.setback?'Simulated setback · ':'Simulated injury · ';
   html=line(i,cause+state,'of-warn');
  }
  for(const cleared of e.returnsToPlay||[]){
-  html+=line(cleared,'Cleared to return · '+(cleared.limited?'Limited (−4)':'No restrictions'),'good');
+  html+=line(cleared,'Cleared to return · '+(cleared.limited?limited(cleared):'No restrictions'),'good');
  }
  return html;
 }
@@ -34187,9 +34250,27 @@ function availabilityCharts(){
 // Show the temporary penalty separately instead of creating a new grade.
 function availabilityReadout(p,s){
  const live=!g.done&&f.phase!=='offseason'&&!s?.unavailable;
- const penalty=live&&s?.limited?' · <span class="of-warn">−4 if active</span>':'';
+ const penalty=live&&s?.limited?` · <span class="of-warn">−${s.penalty} to ratings if active</span>`:'';
  const energy=live?' · '+(100-loadPlayer(p))+'% energy':'';
  return `Scout <b>${esc(p.scout)}</b>${penalty}${energy}`;
+}
+// Reuse one roster preview across the current report. Dressing can change
+// after each rest choice, so never keep this cache between renders.
+function previewInactive(p,charts={},team=club()){
+ return !g.gameRoster&&dressAllowed()&&(charts.inactive??=GameRoster.preview(f,g,team).inactive).includes(p);
+}
+function returnWorkload(p,charts){
+ if(!window.Availability?.returning?.(p)||!g||g.done||f.phase==='offseason'||f.exhibition||g.scenario||
+    !F.eligible(f,p,g))return null;
+ const ours=f.teams[club()].includes(p);
+ if(previewInactive(p,charts,ours?club():g.opp))return null;
+ const normal=Energy.stamina(p),today=Energy.effectiveStamina(p);
+ const depth=F.depth(f,g);
+ const pinned=Object.values(depth.starters||{}).includes(p.id)||
+  [depth.slotWR,g.weekSlot,g.featureId,g.travel?.corner,g.weekIntent?.corner].includes(p.id);
+ const relief=ours&&!pinned&&Rotation.easingBack(p)&&depth.rotation!=='manual'&&Object.values(base[club()]).includes(p);
+ const note=`First game back · Stamina ${today} (normally ${normal}).${relief?' Staff may rotate in a healthy backup more often.':''}`;
+ return {today,note:`<div class="of-note">${note}</div>`};
 }
 // Toggle only this player in a disposable lineup. A second absence can
 // promote a reserve who would never appear in an all-healthy depth chart.
@@ -34218,36 +34299,44 @@ function availabilityPlan(p,charts,preview){
 }
 function availabilityRow(p,s,charts,profile=false){
  const resting=s.limited&&isResting(p);
- const inactive=s.limited&&g.gameRoster&&!g.done&&!GameRoster.active(f,p,g);
- const canDecide=s.limited&&!inactive&&!g.done&&f.phase!=='offseason';
+ const inactive=s.limited&&!g.done&&(g.gameRoster?!GameRoster.active(f,p,g):!resting&&previewInactive(p,charts));
+ const canDecide=s.limited&&!(inactive&&g.gameRoster)&&!g.done&&f.phase!=='offseason';
  const error=canDecide&&!resting?sitError(p):'';
- const action=resting?'Activate':'Rest';
+ const action=resting?(g.pendingKickoff?'Cancel rest':'Activate'):'Rest';
  const choice=canDecide?btn(resting?'activatePlayer':'restPlayer',action,'small',p.id,
   `aria-label="${action} ${esc(p.name)}"${error?' disabled':''}`):'';
- const preview=canDecide&&!resting&&!error;
+ const preview=canDecide&&!inactive&&!resting&&!error;
  const plan=(preview||resting||s.unavailable)?availabilityPlan(p,charts,preview):'';
  if(s.suspended)return `<div class="${profile?'':'of-coach'}">
   ${profile?'Simulated suspension':esc(p.pos)+' · '+officeP(p)} · <b class="of-down">Suspended · ${s.games} left</b>
   <div class="of-note">${s.remaining===1?'Eligible again after this game. ':'Only rostered games count. '}Bye weeks don’t count.</div>${plan}</div>`;
- const state=s.assessing?assessmentLabel(s,club()):inactive?'Limited · Inactive':resting?'Limited · Resting':s.label;
- const next=charts.gap?` · Next game in ${charts.gap} days${charts.postseason?' if you advance':''}`:'';
+ // Sideline clearance applies only to today's game.
+ const missNext=s.limited&&!g.pendingKickoff&&g.assessments?.[p.id]&&charts.gap&&
+  Availability.project(p,g,charts.gap)?.unavailable;
+ const state=s.assessing?assessmentLabel(s,club()):inactive?'Limited · Inactive':resting?'Limited · Resting':
+  missNext?'Limited today':s.label;
+ const next=charts.gap?` · ${missNext?'Projected out for the next game':'Next game'} in ${charts.gap} days${charts.postseason?' if you advance':''}`:'';
  // A check has no public recovery timeline until the player is cleared.
  const timing=s.assessing?(s.remainingSeconds?'The countdown pauses when the game clock stops.':
   'Punts, field goals and erased plays don’t count.'):`${s.days} ${s.days===1?'day':'days'} to full availability${next}`;
  return `<div class="${profile?'':'of-coach'}"><div class="of-focus-row">
  <div>${profile?(s.kind==='winded'?'Availability':'Simulated injury'):esc(p.pos)+' · '+officeP(p)} · <b class="${s.unavailable?'of-down':'of-warn'}">${esc(state)}</b></div>
- ${choice}</div><div class="of-note">${inactive?'Inactive for this game.':availabilityReadout(p,s)}</div>${plan}
- <div class="of-note">${esc(timing)}</div>
+ ${choice}</div><div class="of-note">${inactive&&g.gameRoster?'Inactive for this game.':availabilityReadout(p,s)}</div>${plan}
+ ${inactive&&!g.gameRoster?'<div class="of-note">Choose Dress in Game-day roster to play.</div>':''}
+ <div class="of-note">${esc(timing)}</div>${profile?'':returnWorkload(p,charts)?.note||''}
  ${canDecide&&!error?availabilityHelp(p,s,charts.gap):''}
  ${error?`<div class="of-note"><span class="of-warn">${esc(error)}</span></div>`:''}</div>`;
+}
+function restGuidance(){
+ return 'The penalty ranges from 1 to 6 points and eases as players heal. Rest prevents an on-field setback.'+
+  (f.week<22?' Choose Rest and sit out every snap, including special teams, to earn two recovery days.':'');
 }
 function availabilityHelp(p,s,gap){
  const bonus=Availability.restBonus(p,g);
  const clears=gap&&s.days>gap&&s.days<=gap+bonus;
- const recovery=!bonus?'No recovery bonus after playing.':
-  clears?'<span class="good">Rest with zero snaps adds two days of recovery, enough for full availability next game.</span>':
-  'Rest with zero snaps adds two extra recovery days.';
- return '<div class="of-note">Playing risks a setback. '+recovery+'</div>';
+ const recovery=!bonus?'No recovery bonus after playing.':restGuidance()+
+  (clears?' <span class="good">Rest for full availability next game.</span>':'');
+ return '<div class="of-note">'+recovery+'</div>';
 }
 // A game-week choice is the same one-game assignment as the injury report.
 // Compare outcomes before committing. Never change starters or stored grades.
@@ -34264,7 +34353,7 @@ function weekHealthCard(){
  const title=limited?'Play or rest':'Unavailable';
  return `<section class="card wk-panel hw-card${gap?'':' hw-no-gap'}">
   <div class="spread"><h3>${title}</h3>${btn('availability',(bans?'Availability':'Injury report')+' · '+affected.length+' '+ico('next',14),'quiet small')}</div>
-  <p>${bans?'Simulated availability':'Simulated injuries'}${limited?' · Playing limited raises the risk of a setback.'+(f.week<22?' A full game of rest adds two recovery days.':''):'. The depth chart fills open spots automatically.'}</p>
+  <p>${bans?'Simulated availability':'Simulated injuries'}${limited?' · '+restGuidance():'. The depth chart fills open spots automatically.'}</p>
   <div class="hw-list">
    <div class="hw-row hw-head"><small>Player · scout</small><small>Base replacement</small>${gap?`<small>${next}</small>`:''}<small>This game</small></div>
    ${list.map(p=>weekHealthRow(p,charts,next)).join('')}
@@ -34272,28 +34361,32 @@ function weekHealthCard(){
 }
 function weekHealthRow(p,charts,next){
  const s=injuryReport(p),resting=isResting(p),{gap}=charts;
+ const inactive=s.limited&&!resting&&previewInactive(p,charts);
  const error=s.limited&&!resting?sitError(p):'';
- const swap=!error&&availabilityReplacement(p,charts,s.limited&&!resting);
+ const swap=!error&&!inactive&&availabilityReplacement(p,charts,s.limited&&!resting);
  const name=(q,role)=>`<div class="hw-name"><span class="of-num">${esc(role)}</span>${officeP(q)}${officeGrade(q.scout)}</div>`;
  const penalty=q=>injuryReport(q)?.limited?`<b class="of-warn">Limited · −${Availability.ratePenalty(q,g)}</b>`:'';
- const cover=error?`<span class="of-warn">${esc(error)}</span>`:swap?
+ const cover=error?`<span class="of-warn">${esc(error)}</span>`:inactive?
+  btn('gameRoster','Game-day roster '+ico('next',13),'quiet small'):swap?
   name(swap.q,swap.role)+penalty(swap.q):'Base lineup unchanged';
  const choice=(a,label,pressed,blocked)=>btn(a,label,'small',p.id,
   `aria-label="${label} ${esc(p.name)}" aria-pressed="${pressed}"${blocked?' disabled':''}`);
- const controls=s.unavailable?'<b class="of-down">Out</b>':
+ const controls=s.unavailable?'<b class="of-down">Out</b>':inactive?
+  `<span class="of-warn">Inactive</span> ${choice('restPlayer','Rest',false,error)}`:
   `<div class="tabs" role="group" aria-label="${esc(p.name)} this game">
-    ${choice('activatePlayer','Play',!resting)}${choice('restPlayer','Rest',resting,error)}</div>`;
+    ${choice('activatePlayer',resting?'Undo':'Play',!resting)}${choice('restPlayer','Rest',resting,error)}</div>`;
  const days=n=>n+' day'+(n===1?'':'s');
  function forecast(){
   if(s.suspended)return s.remaining===1?'Eligible':'Suspended · '+(s.remaining-1)+' left';
   const play=Availability.project(p,g,gap),rest=Availability.project(p,g,gap,true);
   if(!play)return s.limited?'Full if no setback':'Full';
-  if(s.unavailable||error)return play.label+' · '+days(play.days)+' left';
-  return `<span>Play · ${days(play.days)} left</span><span class="${rest?'':'good'}">Rest · ${rest?days(rest.days)+' left':'Full'}</span>`;
+  const outlook=q=>days(q.days)+' left'+(q.limited?' · −'+q.penalty:'');
+  if(s.unavailable||error)return play.label+' · '+outlook(play);
+  return `<span>${inactive?'Inactive':'Play'} · ${outlook(play)}</span><span class="${rest?'':'good'}">Rest · ${rest?outlook(rest):'Full'}</span>`;
  }
  return `<div class="hw-row">
-  <div class="hw-player">${name(p,p.pos)}<div>${s.suspended?'Suspended · '+s.games:(s.limited?penalty(p)+' · ':'')+days(s.days)+' to full'}</div></div>
-  <div class="hw-cover"><small>Base replacement</small>${cover}</div>
+  <div class="hw-player">${name(p,p.pos)}<div>${s.suspended?'Suspended · '+s.games:(s.limited?penalty(p)+' · ':'')+days(s.days)+' to full'}</div>${returnWorkload(p,charts)?.note||''}</div>
+  <div class="hw-cover">${inactive?'':'<small>Base replacement</small>'}${cover}</div>
   ${gap?`<div class="hw-next"><small>${next}</small>${forecast()}</div>`:''}
   <div class="hw-choice">${controls}</div></div>`;
 }
@@ -34318,7 +34411,7 @@ function opponentAvailability(){
  if(!rows.length)return '';
  return `<div class="of-box"><h3>${g.opp} · ${availabilityTitle(rows)}</h3>${rows.map(([p,s])=>{
   return `<div class="of-focus-row"><span>${esc(p.pos)} · ${officeP(p)}</span>
-   <span class="${s.limited?'of-warn':'of-down'}">${s.limited?'Limited (−4)':s.suspended?'Suspended · '+s.games:esc(s.assessing?assessmentLabel(s,g.opp):s.label)}</span></div>`;
+   <span class="${s.limited?'of-warn':'of-down'}">${s.limited?'Limited (−'+s.penalty+')':s.suspended?'Suspended · '+s.games:esc(s.assessing?assessmentLabel(s,g.opp):s.label)}</span></div>`;
  }).join('')}</div>`;
 }
 function playerAvailability(p,t=club()){
@@ -34335,7 +34428,9 @@ function availabilityAction(a,v){
  if(err){toast(err);return true}
  save();render();
  if(panel.open&&(ui.modal==='availability'||ui.modal==='player'))showModal();
- toast(p.name+(sit?' will rest this game.':' is active with limited availability.'));
+ toast(p.name+(sit?' will rest this game.':!g.pendingKickoff?' is active with limited availability.':
+  previewInactive(p)?' is cleared for selection but inactive. Choose Dress in Game-day roster.':
+   ' is dressed with limited availability.'));
  return true;
 }
 
@@ -41593,7 +41688,7 @@ function showModal(){
  <h3>Trading</h3><p>Week 15 is past the ${ext('https://media.nfl.com/content/dam/communications/football-communications/2026/news/07%2007%2026%20-%20Important%20Dates.pdf','2026 trade deadline')}. Open Franchise → Trades during the offseason or before kickoff in Weeks 1–9. Use Player swaps or Players &amp; picks. Each side can send one player and up to three picks. You can trade a pick while on the clock. Interest and point values are simulated. Check your incoming salary and retained cap charges before confirming.</p>
  <h3>Salary cap</h3><p>The game simplifies ${ext('https://operations.nfl.com/calendar-events/nfl-free-agency/contract-language','NFL contract terms')}. On release, your current bonus share stays on the books. Future shares become dead money next year. Rival teams enforce the cap when the season rolls over, reconsidering veteran renewals, making cuts and reserving room for depth. Rival release accounting is simplified.</p>
  <p>To avoid projected shortfalls, BUF, DAL, HOU, KC, PIT and TB move some future pay to later years of existing deals. This simulated adjustment preserves opening cap hits and total pay.</p>
- <h3>Fatigue and availability</h3><p>Long routes, pursuit and hard hits cost extra energy. A clean handoff outside hurry-up lets your QB recover a little. Hover over a dot or tap one of your players to check the last snap. Subs flags tired players with a replacement available.</p><p>Contact, fatigue and workload raise injury risk for both teams. Availability shows which players are out and when the staff will check them again. A limited player takes a four-point penalty and risks a setback. Rest with zero snaps earns two extra recovery days. The opening drill and exhibitions skip injuries.</p>
+ <h3>Fatigue and availability</h3><p>Long routes, pursuit and hard hits cost extra energy. A clean handoff outside hurry-up lets your QB recover a little. Hover over a dot or tap one of your players to check the last snap. Subs flags tired players with a replacement available.</p><p>Contact, fatigue and workload raise injury risk for both teams. Availability shows which players are out and when the staff will check them again. Playing limited costs 1–6 rating points and risks a setback. The penalty shrinks as the player recovers. Choose Rest and sit him for the whole game, including special teams, to earn two extra recovery days. After two or more missed games, stamina is lower in the first game back. The opening drill and exhibitions skip injuries.</p>
  <p>Research on ${ext('https://pubmed.ncbi.nlm.nih.gov/34846327/','game injury rates')} and ${ext('https://journals.sagepub.com/doi/10.1177/23259671241298622','time away from practice')} informed the design. In-game outcomes and recovery times are simulation choices.</p>
  <h3>House rules</h3><p>After a touchdown on your call, choose the extra point or Go for 2. Call a play from the 2, switch personnel or flip it. Change decision takes you back before the snap. If you’re trailing in the final three minutes or the staff recommends an onside kick, choose the kickoff too. The staff handles routine kicks, the opening kickoff and simulated plays. False starts and delay of game stop the snap. On selected live plays, a flag can mean offensive holding or defensive offside. Close decisions on an opponent’s foul are yours when you call the play. Compare the next down, distance and yard line. Staff handle clear rulings and all delegated calls. See the <a href="https://media.nfl.com/content/dam/communications/Official%20Playing%20Rules/2026%20Official%20Playing%20Rules.pdf#page=61" target="_blank" rel="noopener">NFL enforcement rules</a> for the full rules. The engine resolves individual matchups, then animates their outcomes. Other clubs play the same snap simulation with delegated play calls. Future schedules, roster limits and tiebreaks are simplified.</p></div>`,'Independent simulation · Unaffiliated')
  }
