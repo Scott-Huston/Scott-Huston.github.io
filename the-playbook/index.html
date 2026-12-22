@@ -75,8 +75,8 @@ main.shell{padding:22px 0 0}footer.shell{color:var(--muted);font-size:12px;paddi
 .turfhead .row:first-child{gap:8px}
 .turfhead b{font-weight:700;color:var(--ink)}
 /* Match the green and blue player markers regardless of franchise. */
-.badge-dot{width:10px;height:10px;border-radius:50%;background:#4fd589;box-shadow:0 0 0 3px #4fd58922}
-.badge-dot.opponent{margin-left:10px;background:#52a7ef;box-shadow:0 0 0 3px #52a7ef22}
+.badge-dot{width:10px;height:10px;border-radius:50%;background:#51d627;box-shadow:0 0 0 3px #51d62722}
+.badge-dot.opponent{margin-left:10px;background:#02bcf8;box-shadow:0 0 0 3px #02bcf822}
 .rule{height:16px;width:1px;background:#ffffff24;margin:0 8px}
 .chains{display:inline-flex;align-items:center;gap:7px}
 .chains:before{content:"";display:inline-block;width:15px;height:2px;background:#ffd25c}
@@ -1364,7 +1364,7 @@ button.live-stats{
 .dot-switch>span{color:#a1b6c9;font-weight:500;margin-right:4px}
 .dot-switch button{font-size:12px;transition:none;color:var(--muted);background:none;padding:6px 8px;gap:5px;border-radius:6px;border-color:transparent}
 .dot-switch button[aria-pressed="true"]{color:var(--ink);background:var(--accent-soft);border-color:var(--accent-line)}
-.dot-switch button[data-v="grade"]:before{content:'';display:block;width:12px;height:11px;background:linear-gradient(to right,#c1fa55 26%,transparent 26% 36%,#9add54 36% 62%,transparent 62% 72%,#4fd589 72%);clip-path:polygon(0 100%,0 65%,33% 65%,33% 34%,67% 34%,67% 0,100% 0,100% 100%)}
+.dot-switch button[data-v="grade"]:before{content:'';display:block;width:12px;height:11px;background:linear-gradient(to right,#d5ffa6 26%,transparent 26% 36%,#51d627 36% 62%,transparent 62% 72%,#00895c 72%);clip-path:polygon(0 100%,0 65%,33% 65%,33% 34%,67% 34%,67% 0,100% 0,100% 100%)}
 .dot-switch .field-key{color:var(--sky);white-space:nowrap}
 .watching .dot-switch .field-key{display:none}
 .dot-key{gap:8px}
@@ -17018,17 +17018,15 @@ return {labels,forYear,forPlayer,years,history,context,record,migrate};
 // The field and key share both the label ink and the team-colored inner rim.
 window.FieldMarks=(()=>{
  'use strict';
- // The deepest fills still clear 4.5:1 against this ink. A light inner
- // accent separates those saturated colors from the turf.
- const ink='#020c15';
- const deep={ink,mineEdge:'#8eeb8e',theirsEdge:'#94dfff'};
- const light={ink,mineEdge:'#11ad55',theirsEdge:'#157ed2'};
+ // Hue and lightness both change most across the crowded starter grades.
+ // Keep one dark label color with at least 4.5:1 contrast on every fill.
+ const ink='#000000';
  const bands=[
-  {floor:85,name:'85+',example:90,mine:'#009045',theirs:'#1c7de9',...deep},
-  {floor:80,name:'80–84',example:82,mine:'#09b557',theirs:'#3296f0',...deep},
-  {floor:75,name:'75–79',example:77,mine:'#3bcf70',theirs:'#53b1fc',...light},
-  {floor:70,name:'70–74',example:72,mine:'#87df4b',theirs:'#74c7ff',...light},
-  {floor:0,name:'<70',example:65,mine:'#c1fa55',theirs:'#9eddff',...light}
+  {floor:85,name:'85+',example:90,ink,mine:'#00895c',theirs:'#4168ff',mineEdge:'#20d7a0',theirsEdge:'#84b4ff'},
+  {floor:80,name:'80–84',example:82,ink,mine:'#00ae39',theirs:'#0093fb',mineEdge:'#077636',theirsEdge:'#085bc8'},
+  {floor:75,name:'75–79',example:77,ink,mine:'#51d627',theirs:'#02bcf8',mineEdge:'#2eb329',theirsEdge:'#0498d6'},
+  {floor:70,name:'70–74',example:72,ink,mine:'#a7ec64',theirs:'#77ddff',mineEdge:'#7dc644',theirsEdge:'#47b7dd'},
+  {floor:0,name:'<70',example:65,ink,mine:'#d5ffa6',theirs:'#c1f3ff',mineEdge:'#a1d37e',theirsEdge:'#8dcced'}
  ];
  const band=grade=>bands.find(row=>grade>=row.floor);
  const crown=[[-.91,-.54],[-.41,-.16],[0,-.82],[.41,-.16],[.91,-.54],[.68,.54],[-.68,.54]];
@@ -32132,7 +32130,7 @@ function dotKey(){
   row(club(),'mine')+row(g.opp,'theirs')+'</tbody></table>'+
   '<p>The fatigue arc turns amber at 80% energy and red at 55%.</p>'+
   '<h3>'+(f.year-1)+' honors</h3><div class="honor-key">'+icons+'</div>'+
-  '<p>Only the highest honor appears on a player’s dot. Hover to see all of last season’s honors.</p></div>','Game day');
+  '<p>Only the highest honor appears on a player’s dot. Select a player before the snap to see his honors.</p></div>','Game day');
 }
 function compactGame(){
  return window.innerWidth<=640||window.innerWidth<=960&&window.innerHeight<=500;
@@ -41284,11 +41282,11 @@ function showModal(){
      <p>On <b>Game week</b>, check injuries and choose who dresses. Review your opponent’s tendencies and compare matchups in <b>Game plan</b>. Save the plays you want to call this week.</p>
      <p>Choose <b>Kick off</b> to call plays or <b>Sim</b> to delegate. While watching a drive, choose <b>Take over</b> to call the next play.</p>`,landing||g.pendingKickoff)}
     ${chapter('field','Call a play and manage the clock',`
-     <p>Hover or focus to preview a call. Select it to snap the ball. Your team attacks to the right. Use <kbd>1</kbd>–<kbd>3</kbd> for the first three calls or <kbd>F</kbd> to flip the offense.</p>
+     <p>On a phone, use <b>Preview</b> in the playbook to see a call on the field. On a computer, hover or focus to preview a call. Select the play card to snap the ball. Your team attacks to the right. Use <kbd>1</kbd>–<kbd>3</kbd> for the first three calls or <kbd>F</kbd> to flip the offense.</p>
      <p>Try Outside zone toward your stronger tackle. Use <b>+ Plan</b> to save the direction and receiver assignment for this game. Star the play to keep it in <b>Favorites</b> across weeks.</p>
      <p>The clock waits for your decision. When running, it advances by the tempo delay before the next snap. Use a timeout to stop the runoff or spike the ball. A hurried field goal takes 17 seconds to line up.</p>`,live)}
     ${chapter('play','Read the field and replay a snap',`
-     <p>Deeper colors mean higher scout grades. Your dots range from light lime to dark green. Opposing dots range from light blue to deep blue. Select <b>Scout</b> for the numbers.</p>
+     <p>Deeper colors mean higher scout grades. Your dots range from light lime to dark green. Opposing dots range from light blue to deep blue. On phones, open <b>Dots</b>. Select <b>Scout</b> for the numbers.</p>
      <p>Fatigue shows on a separate arc, amber at 80% energy and red at 55%. Select <b>Energy</b> for percentages or <b>Key</b> for the color scale and last season’s award badges.</p>
      <p>Watch the right tackle at the bottom of your line. If the edge beats him, use <b>Subs</b> to have the back chip. The dots illustrate the outcome and spacing is approximate.</p>
      <p>Press <kbd>Space</kbd> to pause, then select a dot to identify a player. Drag the replay bar, stop <b>At throw</b> or press <kbd>R</kbd> to replay. Open <b>Drive</b> for earlier snaps.</p>`)}
