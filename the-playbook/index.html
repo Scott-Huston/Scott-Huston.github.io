@@ -23233,6 +23233,11 @@ window.Engine = (function () {
     if(!p) return 0;
     return g.fatigue[p.id] ?? 0;
   }
+  function applyFatigue(g,p,team,load) {
+    // Scale exertion only. Travel and short rest shouldn't increase recovery.
+    const delta=load<=0?load:load*(window.Energy?.rate(p)??1)*(window.HomeField?.rate(g,team)??1);
+    g.fatigue[p.id]=clamp(fatigue(g,p)+delta,0,100);
+  }
   function grade(g,p,skill,role,e) {
     if(!p)return 72;
     const read=window.Traits?.value;
@@ -23973,7 +23978,15 @@ window.Engine = (function () {
     const key=wrAlignment[role]+stat;
     line[key]=(line[key]||0)+1;
   }
-  function participate(g,e,a,b,tempo,kickUnits) {
+  function quarterbackLoad(e) {
+    if(isRun(e)&&e.target==='QB')return 5;
+    // A screen or checkdown also targets the back. Only a clean give
+    // buys a breather, and reading a defender first cuts it in half.
+    if(e.tempo!=='hurry'&&isDesignedRun(e)&&e.target==='RB'&&!e.exchangeSnap&&!e.fumble)
+      return e.call==='zoneRead'||e.call==='glance'?-.5:-1;
+    return .45;
+  }
+  function participate(g,e,a,b,kickUnits) {
     const active=new Set();
     function use(unit,role,team,load) {
       const p=unit[role];
@@ -23989,7 +24002,7 @@ window.Engine = (function () {
       line.snaps++;
       window.RoleReps?.record(line,role,e);
       if(unit===a)chartReceiver(line,role,'Snaps');
-      g.fatigue[p.id]=clamp(fatigue(g,p)+load*(window.Energy?.rate(p)??1)*(window.HomeField?.rate(g,team)??1),0,100);
+      applyFatigue(g,p,team,load);
     }
     if(kickUnits) {
       // The special-teams unit receives separate snap and workload credit.
@@ -23997,10 +24010,17 @@ window.Engine = (function () {
         for(const p of unit.players)active.add(p.id);
     }else if(e.call==='fg'||e.call==='punt') use(a,e.target,e.pos,2);
     else {
-      const hurry=tempo==='hurry'?1:0;
-      const qbCarry=isRun(e)&&e.target==='QB'&&e.call!=='kneel';
-      for (const role of offense) use(a,role,e.pos,(role==='QB'?(qbCarry?5:.45):role===e.target?5:1)+hurry);
-      for (const role of defense) use(b,role,other(g,e.pos),1.4+(role===e.defender?1.8:0)+hurry);
+      const hurry=e.tempo==='hurry'?1:0;
+      // Both units stand down on a kneel. A spike still means rushing to the line.
+      const clockLoad=e.call==='kneel'?-.5:e.call==='spike'?.25:null;
+      for (const role of offense) {
+        const load=clockLoad??(role==='QB'?quarterbackLoad(e):role===e.target?5:1);
+        use(a,role,e.pos,load+hurry);
+      }
+      for (const role of defense) {
+        const load=clockLoad??(1.4+(role===e.defender?1.8:0));
+        use(b,role,other(g,e.pos),load+hurry);
+      }
     }
     for(const id in g.fatigue) if(!active.has(id)) g.fatigue[id]=Math.max(0,g.fatigue[id]-3);
   }
@@ -24976,7 +24996,7 @@ window.Engine = (function () {
         if(jobs)jobs[role]=p.id;
         const effort=role==='K'||role==='P'||role==='H'||role==='LS'?1:
           role==='GL'||role==='GR'?load*1.16:load;
-        g.fatigue[p.id]=clamp(fatigue(g,p)+effort*(window.Energy?.rate(p)??1)*(window.HomeField?.rate(g,team)??1),0,100);
+        applyFatigue(g,p,team,effort);
       }
       if(jobs)event[team===g.club?'seaUnit':'oppUnit']=jobs;
     }
@@ -25059,7 +25079,7 @@ window.Engine = (function () {
     row[key+'Long']=Math.max(row[key+'Long']||0,k.yards);
     if(k.td)row[key+'TD']=(row[key+'TD']||0)+1;
     if(!units)row.snaps=(row.snaps||0)+1;
-    g.fatigue[p.id]=clamp(fatigue(g,p)+(4+Math.min(4,k.yards/12))*(window.Energy?.rate(p)??1)*(window.HomeField?.rate(g,k.team)??1),0,100);
+    applyFatigue(g,p,k.team,4+Math.min(4,k.yards/12));
   }
   function returnSpot(g,team,spot){
     return spot===50?'midfield':'the '+(spot>50?other(g,team):team)+' '+Math.min(spot,100-spot);
@@ -25971,7 +25991,7 @@ window.Engine = (function () {
     }
     if(decision!==unflagged)postPlayFlag(g,e,a,b);
     account(g,e,a,b);
-    participate(g,e,a,b,tempo,kickUnits);
+    participate(g,e,a,b,kickUnits);
     if(e.change) recover(g,3);
     if(kickUnits)kickWork(g,kickUnits,k==='punt'?3.3:1.3,e);
     if(e.puntReturn?.returned)creditReturn(g,special[d].PR,e.puntReturn,kickUnits);
@@ -41340,7 +41360,7 @@ function showModal(){
  <h3>Trading</h3><p>Week 15 is past the ${ext('https://media.nfl.com/content/dam/communications/football-communications/2026/news/07%2007%2026%20-%20Important%20Dates.pdf','2026 trade deadline')}. Open Franchise → Trades during the offseason or before kickoff in Weeks 1–9. Use Player swaps or Players &amp; picks. Each side can send one player and up to three picks. You can trade a pick while on the clock. Interest and point values are simulated. Check your incoming salary and retained cap charges before confirming.</p>
  <h3>Salary cap</h3><p>The game simplifies ${ext('https://operations.nfl.com/calendar-events/nfl-free-agency/contract-language','NFL contract terms')}. On release, your current bonus share stays on the books. Future shares become dead money next year. Rival teams enforce the cap when the season rolls over, reconsidering veteran renewals, making cuts and reserving room for depth. Rival release accounting is simplified.</p>
  <p>To avoid projected shortfalls, BUF, DAL, HOU, KC, PIT and TB move some future pay to later years of existing deals. This simulated adjustment preserves opening cap hits and total pay.</p>
- <h3>Fatigue and availability</h3><p>All clubs can have simulated injuries in career games. Contact, fatigue and workload raise the risk. Subs flags low energy when a replacement is available. Check Availability for both teams. A limited player takes a four-point penalty and risks a setback. Rest with zero snaps earns two extra recovery days. The opening drill and exhibitions skip injuries.</p>
+ <h3>Fatigue and availability</h3><p>All clubs can have simulated injuries in career games. Contact, fatigue and workload raise the risk. A clean handoff lets your QB recover a little energy outside hurry-up. Sitting out a snap restores more. Subs flags low energy when a replacement is available. Check Availability for both teams. A limited player takes a four-point penalty and risks a setback. Rest with zero snaps earns two extra recovery days. The opening drill and exhibitions skip injuries.</p>
  <p>Research on ${ext('https://pubmed.ncbi.nlm.nih.gov/34846327/','game injury rates')} and ${ext('https://journals.sagepub.com/doi/10.1177/23259671241298622','time away from practice')} informed the design. In-game outcomes and recovery times are simulation choices.</p>
  <h3>House rules</h3><p>After a touchdown on your call, choose the extra point or Go for 2. Call a play from the 2, switch personnel or flip it. Change decision takes you back before the snap. If you’re trailing in the final three minutes or the staff recommends an onside kick, choose the kickoff too. The staff handles routine kicks, the opening kickoff and simulated plays. False starts and delay of game stop the snap. On selected live plays, a flag can mean offensive holding or defensive offside. Close decisions on an opponent’s foul are yours when you call the play. Compare the next down, distance and yard line. Staff handle clear rulings and all delegated calls. See the <a href="https://media.nfl.com/content/dam/communications/Official%20Playing%20Rules/2026%20Official%20Playing%20Rules.pdf#page=61" target="_blank" rel="noopener">NFL enforcement rules</a> for the full rules. The engine resolves individual matchups, then animates their outcomes. Other clubs play the same snap simulation with delegated play calls. Future schedules, roster limits and tiebreaks are simplified.</p></div>`,'Independent simulation · Unaffiliated')
  }
