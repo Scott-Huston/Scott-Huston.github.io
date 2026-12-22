@@ -5869,6 +5869,660 @@ dialog.camp-dialog[open],.camp-dialog .modalbody{display:flex;flex-direction:col
   .camp-report .cr-toggle{font-size:0;padding:8px 4px}
   .camp-report .cr-totals{display:grid}
 }
+/* Small screens. The play sheet and the field share one scrolling page.
+   Keep the clock visible when comparing calls or making adjustments. */
+.field-jump,.field-options{display:none}
+.drill-links{display:contents}
+@media(max-width:960px){
+ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+ main.match-day{scroll-margin-top:env(safe-area-inset-top)}
+ :is(button,summary,select){touch-action:manipulation}
+ #panel{
+  max-width:calc(100vw - 12px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  max-height:calc(100dvh - 18px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)
+ }
+ #panel .modalhead .square{min-width:42px;min-height:42px;flex-shrink:0}
+ #panel .modalhead>div{min-width:0;overflow-wrap:anywhere}
+}
+@media(max-width:640px){
+ #panel{width:calc(100vw - 16px)}
+ #panel .modalhead{padding:11px 12px;gap:6px}
+ footer.shell{gap:5px;flex-wrap:wrap}
+ footer.shell>span{flex:1 1 110px}
+ footer.shell .quiet.small{padding:10px 0}
+ main.shell.match-day{width:calc(100% - 12px);padding-top:5px}
+ .match-day:has(.live-grid) .game-strip{
+  position:sticky;top:env(safe-area-inset-top);z-index:6;
+  margin-bottom:5px;box-shadow:0 3px 0 var(--bg)
+ }
+ .match-day:has(.live-grid) .score-links{grid-template-columns:auto minmax(0,1fr) auto}
+ .drill-links{display:flex;grid-column:1/-1}
+ .drill-links .conditions{flex:auto}
+ .game-strip button.field-jump{
+  display:flex;min-height:36px;gap:3px;color:var(--accent);font-size:13px;
+  padding:6px 8px;background:var(--accent-soft);border:0;border-left:1px solid var(--line);border-radius:0
+ }
+ .field-jump:not(.to-field) span+span,.field-jump.to-field span:first-child{display:none}
+ .field-jump.to-field svg,.field-options[aria-expanded="true"] svg{transform:rotate(180deg)}
+ .watching .game-strip button.field-jump{display:none}
+ .live-grid :is(.sideline,button,select,summary){scroll-margin-top:calc(98px + env(safe-area-inset-top))}
+ .live-grid .scrollcalls button{scroll-margin-top:0}
+ .match-day .live-grid{grid-template-columns:minmax(0,1fr)}
+ .live-grid .pitch #field{touch-action:pan-y pinch-zoom}
+ .live-grid .scrollcalls.staging .route-pair:first-child{border-radius:9px;outline:1px solid var(--accent);outline-offset:-1px}
+ .live-grid .turfhead button.small,.live-grid .transport button.small,
+ .live-grid .snap-man button.small{min-height:38px}
+ .live-grid .transport{padding:2px 6px;gap:3px;flex-wrap:wrap}
+ .live-grid .transport button.speed{min-width:38px}
+ .live-grid .transport .field-options{display:flex;min-width:56px;border-color:transparent;background:transparent}
+ .live-grid .transport .field-options[aria-expanded="true"]{color:var(--accent);background:var(--accent-soft)}
+ .live-grid .snap-bench{padding:3px 7px}
+ .live-grid .snap-man b{min-width:0}
+ .live-grid .snap-man strong{flex-shrink:0}
+ .live-grid .field-display{justify-content:space-between;width:100%}
+ .live-grid .field-display :is(button,label){min-height:38px}
+ .live-grid .turfhead:has(.status-link) .row:last-child{flex-wrap:wrap}
+ .live-grid .turfhead:has(.status-link) .row:first-child{flex-shrink:0}
+ #root:not(.watching) .live-grid:has(.field-options[aria-expanded="false"]) .field-display,
+ .watching .transport .field-options{display:none}
+ .match-day:has(.score-link) .live-grid .transport [data-a="box"]{display:none}
+ .watching .live-grid .transport .row:first-child{flex:auto;justify-content:space-evenly}
+ .watching .live-grid .transport button.small{min-width:46px}
+}
+@media(max-width:365px){
+ .score-links .live-stats:has(b) .stats-label{display:none}
+ .live-grid .quiet-field{font-size:10.5px}
+ .live-grid .field-display{gap:2px}
+ .live-grid .dot-switch button{padding-inline:3px}
+ .live-grid .transport button.small{padding-inline:4px}
+ .live-grid .transport .row{gap:0}
+}
+
+@media(max-width:640px) and (max-height:440px){
+ .match-day .live-grid .pitch{flex:none;min-height:0;height:clamp(130px,100svh - 215px,190px)}
+ .watching .live-grid:not(.try-grid) .field-display{display:none}
+}
+
+/* Short landscape screens have room beside the field, even at a
+   width where a tablet would normally stack the play sheet below it. */
+@media(min-width:641px) and (max-width:960px) and (max-height:500px){
+ main.shell.match-day{width:calc(100% - 12px);padding-top:3px}
+ .match-day .game-strip{
+  grid-template-columns:1fr 1fr 1.3fr 1.25fr;min-height:0;margin-bottom:4px;
+  position:sticky;top:env(safe-area-inset-top);z-index:6
+ }
+ .game-strip .score-links{grid-column:auto;grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+ .game-strip .conditions,.game-strip button.live-stats{
+  display:flex;grid-column:auto;flex-wrap:nowrap;justify-content:center;gap:5px;font-size:11px;padding:3px;min-height:26px
+ }
+ .game-strip .conditions :is(small,.venue),.game-strip .conditions>svg,.stats-label svg,.live-stats:has(b) .stats-label{display:none}
+ .game-strip .score-state{padding:3px 6px;gap:5px}
+ .game-strip .score-state strong{font-size:16px}
+ .game-strip .score-club{padding:3px 6px;gap:4px}
+ .game-strip .score-meta{display:none}
+ .game-strip .score-club .team-mark{height:32px;width:38px}
+ .game-strip .score-club .score-digits{font-size:23px}
+ .match-day .live-grid{grid-template-columns:minmax(0,1fr) minmax(295px,43%);gap:6px;align-items:start;--bench:0px}
+ .live-grid .pitch{
+  flex:none;min-height:0;
+  height:clamp(135px,min(29vw,100svh - 184px - env(safe-area-inset-bottom)),300px)
+ }
+ .live-grid .turfhead,.live-grid .transport{min-height:35px;height:auto;padding-inline:5px;font-size:12px;gap:3px}
+ .live-grid .transport,.live-grid .turfhead .row{flex-wrap:wrap}
+ .live-grid .transport .row,.live-grid .turfhead .row{gap:3px}
+ .live-grid :is(.turfhead,.transport,.snap-man) button.small{font-size:12px;padding:5px;min-height:33px;gap:4px}
+ .live-grid .transport .drive-tally,.live-grid .transport .drive-time,.live-grid .turfhead :is(.chains,.rule),.live-grid .snap-man span{display:none}
+ .live-grid .snap-bench{padding:3px 7px}
+ .live-grid .snap-man{width:100%;gap:6px}
+ .live-grid .snap-man b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ .live-grid .snap-man strong,.live-grid .snap-man button{flex-shrink:0}
+ .live-grid .snap-man button{margin-left:auto}
+ .live-grid .field-options{display:flex}
+ .live-grid:has(.field-options[aria-expanded="false"]) .field-display,
+ .watching .live-grid .field-options,.match-day:has(.score-link) .live-grid .transport [data-a="box"]{display:none}
+ .live-grid .sideline{padding:7px;gap:6px}
+ .live-grid .call-sheet .call-tools .pack-word,.live-grid .snap-guide,.live-grid kbd,.live-grid .call-sheet>.tabs svg{display:none}
+ .live-grid .sideline h2{font-size:17px}
+ .live-grid .sideline>.tabs button[data-a=tab]{font-size:12px;padding:6px 2px;min-height:35px}
+ .live-grid .call-sheet .matchup{font-size:11.5px;gap:4px}
+ .live-grid .calloptions:not(.scrollcalls){gap:5px}
+ .live-grid .call-sheet .playlabel{min-width:0;overflow-wrap:anywhere}
+ .live-grid .playlabel small{font-size:10px;letter-spacing:0}
+ .live-grid .playlabel strong{font-size:14px}
+ .live-grid .playlabel>span{font-size:11.5px}
+ .live-grid .calloptions:not(.scrollcalls) .playcall:not(.compact){gap:6px;padding:3px 5px 6px}
+ .live-grid .call-sheet .route{height:49px}
+ .live-grid .call-sheet .playcall:not(.compact):before{height:56px}
+ .live-grid .scrollcalls{max-height:none}
+ .live-grid .event{min-height:0;padding:8px;gap:6px}
+}
+/* Let all seven destinations share the screen. The header scrolls away
+   with the page so the field and play sheet keep the available height. */
+@media(max-width:540px){
+ .app-header .topbar{width:100%;gap:0;padding:0}
+ .app-header .brand{margin-left:10px;min-height:44px}
+ .app-header .topactions{margin-right:6px;gap:2px}
+ .app-header .topactions button{min-width:40px;min-height:40px;padding:6px}
+ .app-header .topactions .career-entry{padding-inline:5px}
+ .app-header .topbar nav{
+  height:auto;gap:0;min-width:0;overflow:visible;
+  border-top:1px solid var(--header-line)
+ }
+ .app-header .topbar nav button{
+  flex:1 1 0;flex-direction:column;gap:3px;min-height:46px;padding:4px 0;
+  color:var(--muted);font-size:clamp(11px,3.1vw,13px);line-height:1.15
+ }
+ .app-header .topbar nav button svg{display:block;width:17px;height:17px}
+ .app-header .topbar nav button.current{color:var(--ink)}
+ .app-header .topbar nav button.current:after{bottom:0}
+ .app-header nav:not(:has([data-v="office"])) [data-v="game"]{flex-grow:1.35}
+ .welcome{padding-block:16px}
+ .welcome-top button,.welcome-bottom button{min-height:44px}
+ .welcome-bottom{gap:0 12px;line-height:1.4}
+ .welcome-bottom>span{flex:1 1 150px}
+ .welcome-option{padding:12px;gap:10px}
+ .welcome-option>span{min-width:0}
+ .welcome-feature .welcome-club p{line-height:1.45}
+ .welcome-club small{letter-spacing:.065em}
+ .welcome-fixture{flex-wrap:wrap;gap:4px 6px}
+ .welcome-field .team-mark{max-height:100%}
+}
+@media(max-width:360px){
+ .app-header:has(.career-entry) .topactions button{min-width:36px;padding-inline:3px}
+ .app-header:has(.career-entry) .brand{margin-left:6px;font-size:15px}
+ .welcome-top button{padding-inline:0}
+ .welcome-club{padding-inline:14px}
+ .welcome-option{padding:11px 9px;gap:8px}
+}
+@media(max-width:540px) and (max-height:720px){
+ .welcome{gap:8px;padding-block:8px}
+ .welcome-field{height:68px}
+ .welcome-club{padding-top:68px;padding-bottom:14px}
+ .welcome-club p{margin-block:8px 12px}
+ .welcome-options{gap:8px}
+}
+
+/* Two divisions side by side. On shorter phones the optional conference
+   filter cuts the list from sixteen rows to eight without a new page. */
+.club-filter{display:none}
+@media(max-width:750px){
+ .modalbody:has(.club-list){padding:12px}
+ .modalbody:has(.club-list)>.stack{gap:10px}
+ .modalbody:has(.club-list) p{line-height:1.4}
+ .club-list{gap:12px 8px}
+ .club-group{gap:4px}
+ .club-option{min-height:46px;padding:5px 6px;gap:6px;font-size:13px}
+ .club-option .team-mark{width:25px;height:25px}
+ .club-option span span{font-size:11px}
+}
+@media(max-width:750px) and (max-height:760px){
+ .club-filter{display:flex;gap:3px;background:var(--well);border-radius:9px;padding:3px}
+ .club-filter label{
+  flex:1;display:grid;place-items:center;min-height:40px;position:relative;
+  border-radius:7px;font-size:13px;font-weight:650;color:var(--muted)
+ }
+ .club-filter input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+ .club-filter label:has(input:checked){color:var(--accent);background:var(--raised)}
+ .club-filter label:has(input:focus-visible){outline:2px solid var(--accent)}
+ .club-filter:has([value="AFC"]:checked)+.club-list [data-conference="NFC"],
+ .club-filter:has([value="NFC"]:checked)+.club-list [data-conference="AFC"]{display:none}
+}
+@media(max-width:360px){
+ .modalbody:has(.club-list){padding-inline:8px}
+ .club-list{column-gap:6px}
+ .club-option{padding-inline:4px;gap:4px;font-size:12px}
+ .club-option .team-mark{width:22px;height:22px}
+}
+/* The matchup, kickoff decision and availability come before the longer
+   preparation cards. Keep both sides of the scoreboard equally wide. */
+@media (max-width:540px){
+ .week-page{--wk-pad:clamp(11px,3.4vw,15px);--wk-gap:10px}
+ .week-page .wk-fixture{grid-template-columns:minmax(min-content,1fr) minmax(0,1.45fr);gap:7px 8px;padding:10px var(--wk-pad)}
+ .wk-date small{font-size:10px}
+ .wk-date h1{font-size:21px;margin:0;overflow-wrap:normal}
+ .week-page .wk-weather{width:100%;max-width:none;padding:4px 0;justify-self:end;justify-content:end}
+ .wk-weather span{max-width:100%;overflow-wrap:anywhere;gap:5px}
+ .wk-weather span+span{font-size:12px}
+ .week-page .wk-teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;padding:6px 0 2px;gap:5px}
+ .wk-teams>small{align-self:center}
+ .week-page .wk-team{display:grid;justify-items:center;text-align:center;gap:1px}
+ .wk-team .team-mark{width:60px;height:39px}
+ .wk-team>div{min-width:0;max-width:100%}
+ .wk-team strong{font-size:clamp(16px,4.6vw,19px)}
+ .wk-team>div>span>span{white-space:nowrap}
+ .week-page .wk-start{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(106px,1fr);gap:8px}
+ .wk-start button{min-height:44px}
+ .week-page .wk-start .primary{gap:8px;padding:10px 6px}
+ .week-page .wk-start .quiet{background:var(--well);border-color:var(--line);color:var(--ink);padding-inline:4px;gap:4px}
+ .wk-match .wk-over-limit{padding-inline:var(--wk-pad);gap:2px 8px}
+
+ /* The opening message only repeats the week shown above. Completed
+    scores, box scores, highlights, record alerts and injury links stay. */
+ .wk-match .wk-recap{padding-block:5px;gap:4px}
+ .wk-recap .wk-last:has(>b:only-child){display:none}
+ .wk-recap .wk-lineup{display:grid;width:100%;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:2px 6px}
+ .wk-recap .wk-lineup button{min-height:38px;white-space:normal;gap:5px;font-size:13px}
+ .wk-lineup .wk-dress{padding-inline:4px;background:transparent;border-color:transparent}
+ .wk-lineup .wk-dress svg:last-child{display:none}
+ .wk-lineup .wk-dress:not(.of-warn) b{color:var(--lime)}
+ .wk-recap .wk-last{gap:2px 8px;justify-content:space-between;padding-top:3px}
+ .wk-recap .wk-last button,.wk-match .record-news button{min-height:34px;font-size:12px}
+ .wk-match .record-news{gap:5px 10px;line-height:1.35}
+ .wk-match .record-news>div{min-width:0;overflow-wrap:anywhere}
+ .wk-match .record-news small{letter-spacing:.05em}
+ .wk-match .record-news b{text-wrap:balance}
+ .wk-match .record-news span{white-space:normal}
+ /* Give a single record alert the width of the card below its heading.
+    The link shares the heading row instead of wrapping onto a third row. */
+ .week-page .wk-match .record-news:has(>div:only-of-type){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 6px;padding-block:1px 9px}
+ .wk-match .record-news>div:only-of-type{display:contents}
+ .wk-match .record-news>div:only-of-type>:not(small){grid-column:1/-1;overflow-wrap:anywhere}
+ .wk-match .record-news>div:only-of-type~button{grid-column:2;grid-row:1}
+ .week-page .wk-panel{padding-block:12px;gap:8px}
+ .wk-fold>summary{padding-block:11px}
+ .wk-practice .tabs,.wk-moves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .wk-practice .tabs button,.wk-moves .small{min-height:40px;padding:5px 2px;white-space:normal;font-size:13px}
+ .wk-practice .sm-link{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 6px;margin-top:2px;padding-top:9px}
+ .wk-practice .sm-link span{margin-left:0}
+ .wk-practice .sm-link svg{grid-column:2;grid-row:1/3}
+ .wk-balance{grid-template-columns:.75fr 1fr 1fr;margin-block:2px}
+ .wk-balance>div+div{padding-left:8px}
+ .wk-balance strong{font-size:clamp(15px,4.55vw,19px)}
+ .wk-status>span{min-width:0;overflow-wrap:anywhere}
+ .wk-candidate>*{min-width:0}
+ .wk-candidate .of-name{max-width:100%;overflow-wrap:anywhere}
+ .wk-market select{min-height:40px;font-size:13px}
+ .wk-camp{padding:11px var(--wk-pad);gap:8px}
+ .wk-camp .wk-camp-steps:not(:has(.complete)){display:none}
+ .wk-camp .wk-camp-steps span{padding-inline:0}
+}
+@media (max-width:370px){
+ .wk-team>div>span{font-size:11.5px}
+ .wk-recap .wk-lineup svg,.wk-match .record-news button svg{display:none}
+ .wk-recap .wk-lineup button{font-size:12px}
+ .wk-date h1{font-size:18px}
+ .wk-weather svg{width:14px}
+ .wk-candidate{grid-template-columns:auto minmax(0,1fr) auto}
+ .wk-candidate>div+div{grid-column:2;grid-row:2;display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;text-align:left}
+ .wk-candidate>.small{grid-column:3;grid-row:1/3}
+ .wk-candidate>span:first-child{grid-row:1/3}
+}
+
+/* Club and League use compact section bars that stay in reach on long pages. */
+@media (max-width:540px){
+ .front-office .fo-sections button{min-height:40px}
+ .front-office .league-head>button{flex:none;min-height:40px;padding-inline:10px}
+ .fo-header>.of-metrics{grid-template-columns:.78fr 1.16fr 1.16fr .9fr}
+ .fo-header .of-metric strong{margin-top:auto}
+}
+/* Keep names in the pinned column while comparing grades and contract terms.
+   Scrolling a table should stop at its own edges. */
+.market-glance,.depth-picker>span{display:none}
+.depth-picker{display:contents}
+@media(max-width:540px){
+ .roster-page,.depth-page,.fo-market .fo-contracts{grid-template-columns:minmax(0,1fr)}
+ .roster-page .of-table,.fo-market .fo-contracts>.of-table{
+  width:100%;min-width:0;overflow:auto;overscroll-behavior-x:contain
+ }
+ .roster-page .roster-club select,.roster-page .roster-select select,
+ .depth-page select,.fo-market .fo-contracts select{min-width:0;max-width:100%;text-overflow:ellipsis}
+ .roster-page .roster-scope :is(.rs-nav,.rs-nav>div,.rs-nav button){min-width:0;max-width:100%}
+ .roster-page .roster-scope .rs-nav>div{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .roster-page .rs-nav button{white-space:normal;line-height:1.15}
+ .roster-page .roster-select{flex:1 1 195px;max-width:100%}
+ .roster-page .roster-select select{flex:1}
+
+ /* Stack the same three public estimates vertically within Scout. Leave
+    the numerical upside and league columns in their normal sort order. */
+ .roster-page{--roster-name:clamp(114px,36vw,180px);--roster-number:22px}
+ .roster-page .of-table .of-name{font-size:12.5px;line-height:1.2}
+ .roster-page .talent-cell>div{display:grid;grid-template-columns:auto auto;justify-content:center;justify-items:center;gap:5px 2px}
+ .roster-page .talent-cell .of-grade{grid-area:1/1}
+ .roster-page .talent-cell>div:not(:has(.grade-scale+span)) .of-grade{grid-column:1/-1}
+ .roster-page .talent-cell .grade-scale{grid-row:2;grid-column:1/-1;width:42px}
+ .roster-page .talent-cell .grade-scale+span{grid-area:1/2;font-size:10px}
+ .roster-page .of-table .roster-status{max-width:65px;white-space:normal;overflow-wrap:anywhere}
+ .roster-page .of-table .roster-status span{line-height:1.25}
+ .roster-page .of-table .roster-status span+span{margin-top:3px}
+ .roster-page .talent-table th:not(:first-child) .of-sort{padding-inline:2px;min-width:39px}
+
+ /* The first few market columns are terms. Keep the grade pair on the
+    same tap target as the name, even when viewing an offseason bid. */
+ .fo-market .fo-contracts .talent-table :is(th,td):first-child{
+  width:clamp(119px,36vw,165px);max-width:clamp(119px,36vw,165px);padding-left:5px
+ }
+ .fo-market .fo-contracts .talent-table td:first-child{padding-block:4px}
+ .fo-market .fo-contracts .of-name{
+  min-height:44px;max-width:100%;display:block;font-size:13px;line-height:1.22;white-space:normal;overflow-wrap:anywhere
+ }
+ .fo-market .market-glance{display:flex;flex-wrap:wrap;gap:2px 6px;margin-top:4px;color:var(--muted);font-size:11px}
+ .fo-market .market-glance span{color:var(--comparison)}
+ .fo-market .ma-table{flex-direction:column;align-items:stretch;gap:4px;text-align:center}
+ .fo-market .ma-table button{min-height:40px;padding-inline:6px}
+ .fo-market .ma-heat{white-space:normal;font-size:11px}
+ .fo-market .fo-contracts .of-sort{min-height:40px}
+
+ /* Long select options are allowed to shrink inside their grid track.
+    Make the projected grade a separate, finger-sized profile button. */
+ .depth-page :is(.of-split,.depth-special,.depth-special>.of-line){grid-template-columns:minmax(0,1fr)}
+ .depth-page .mg-head>.row{display:flex;gap:5px}
+ .depth-page .mg-head>.row button{min-width:0;flex:1;white-space:normal;padding:6px;min-height:42px}
+ .depth-page .depth-controls .tabs{width:100%;display:grid;grid-template-columns:1fr 1.2fr 1.35fr}
+ .depth-page .depth-controls .tabs button{min-width:0;white-space:normal;min-height:42px;padding-inline:3px}
+ .depth-page .of-depth{grid-template-columns:36px minmax(0,1fr) 44px;gap:5px;padding-block:4px}
+ .depth-page .of-depth select,.depth-page .of-details,.depth-page .receiver-alignment select,
+ .depth-page .return-card select,.depth-page .depth-unit select{min-height:44px}
+ .depth-page .depth-picker{
+  position:relative;display:grid;grid-template-columns:minmax(0,1fr) 12px;align-items:center;
+  gap:6px;padding:7px 9px;min-height:46px;border-radius:8px;border:1px solid var(--line);background:var(--soft)
+ }
+ .depth-picker>span{display:block;font-size:14px;line-height:1.25;font-weight:600;overflow-wrap:anywhere}
+ .depth-picker small{display:inline;font-size:11px;font-weight:500;letter-spacing:0;text-transform:none}
+ .depth-picker:after{
+  content:"";width:6px;height:6px;justify-self:center;transform:rotate(45deg);margin-top:-3px;
+  border:solid var(--muted);border-width:0 2px 2px 0
+ }
+ .depth-page .depth-picker select{position:absolute;inset:0;z-index:1;height:100%;width:100%;opacity:0;font-size:16px}
+ .depth-picker:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+ .depth-page .of-depth .of-details{width:100%;justify-content:center}
+ .depth-page .of-depth .role-note{margin-top:0;overflow-wrap:anywhere}
+ .depth-page :is(.pony-back,.of-depth:has([data-change="of-sub-FB"])) .role-label{
+  display:grid;gap:1px;justify-items:start
+ }
+ .depth-page .pony-back .role-label span{display:block;font-size:10px;line-height:1.15}
+ .depth-page .of-depth:has([data-change="of-sub-FB"]) .role-label:after{
+  content:"21/22";color:var(--muted);font-size:10px
+ }
+ .depth-page .return-card,.depth-page .receiver-alignment>div{min-width:0}
+ .depth-page .return-card .of-name,.depth-page .receiver-alignment .of-name{
+  min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left
+ }
+ .depth-page .receiver-alignment .of-name{min-height:38px}
+}
+/* Keep the book one tap away before the long matchup list on a phone. */
+.wp-page .wp-browse,.wp-page .wp-matchups{display:none}
+@media(max-width:780px){
+ .wp-page .wp-switch,.wp-page .wp-choices{scroll-margin-top:10px}
+ .wp-page .wp-suggestions{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ .wp-page .wp-suggestions>small{margin:0}
+ .wp-page .wp-suggestions article{grid-column:1/-1}
+ .wp-page .wp-matchups{display:inline-flex;color:var(--sky);padding:0 3px;min-height:42px}
+ .wp-page .wp-matchups svg{transform:rotate(180deg)}
+}
+@media(max-width:480px){
+ .book-page,.wp-page{grid-template-columns:minmax(0,1fr)}
+ .book-page{--book-offset:156px}
+ .book-page .mg-head{gap:5px}
+ .book-page .mg-head .tabs button{min-height:40px;padding-inline:8px}
+ .book-page .mg-title h2{font-size:21px}
+ .book-page .mg-title small{letter-spacing:.02em}
+ .book-page .book-settings{min-height:44px}
+
+ /* Keep the family legible even with Flip on and all three scopes. */
+ .book-page .book-filter{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:-8px}
+ .book-page .book-filter .book-query{grid-area:1/1/2/-1;height:40px}
+ .book-page .book-filter:has(.flip-call) .book-query{grid-column-end:4}
+ .book-page .book-filter .flip-call{grid-area:1/4;min-height:40px;padding-inline:3px}
+ .book-page .book-filter select{grid-area:2/1/3/-1;min-height:40px;padding-block:7px;width:100%}
+ .book-page .book-filter:has([data-a=gamePlan]) select{grid-column-end:3}
+ .book-page .book-filter [data-a=gamePlan]{grid-area:2/3/3/-1;min-height:40px;font-size:13px}
+ .book-page .book-filter .tabs{grid-area:3/1/4/-1}
+ .book-page .book-filter .tabs button{min-height:40px;font-size:13px;flex:1}
+ .book-page .book-count{justify-content:space-between;flex-wrap:wrap;gap:4px;min-height:42px}
+ .book-page .book-count .quiet{padding-inline:4px;min-height:40px}
+
+ /* A thumbnail and its actions share a row until the diagram opens. */
+ .book-page .bookgrid{grid-template-columns:minmax(0,1fr)}
+ .book-page .bookgrid article:not(.book-open){
+  display:grid;grid-template-columns:clamp(94px,30vw,144px) minmax(0,1fr);
+  grid-template-rows:1fr auto;gap:6px 9px
+ }
+ .book-page article:not(.book-open) .book-diagram{grid-area:1/1/3/2}
+ .book-page .bookgrid .plan{height:clamp(94px,26vw,116px)}
+ .book-page .bookgrid .book-open .plan{height:clamp(168px,54vw,222px)}
+ .book-page .book-name>div,.book-page .book-coaching{min-width:0;overflow-wrap:anywhere}
+ .book-page .bookgrid button.square{width:42px;height:42px}
+ .book-page .book-actions button{flex:1;min-height:42px;padding:6px 3px}
+ .book-page .book-actions button:first-child{margin-right:0}
+ .book-page article:not(.book-open) [data-a=stage]{flex:0 0 42px}
+ .book-page article:not(.book-open) [data-a=stage] span,
+ .book-page article:not(.book-open) .book-actions:has([data-a=stage]) :is(.wp-pin,.book-swap) svg{display:none}
+ .book-page .book-coaching a{display:flex;align-items:center;min-height:40px}
+
+ .wp-page .wp-head>div+div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:6px}
+ .wp-page .wp-head button.small{min-height:42px;padding-inline:4px;white-space:normal}
+ .wp-page .wp-switch .wp-tabs{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px}
+ .wp-page .wp-browse{display:inline-flex;min-height:40px;color:var(--sky);padding-inline:2px}
+ .wp-page .wp-tabs .tabs{grid-column:1/-1;width:100%}
+ .wp-page .wp-switch label{flex-basis:100%;min-width:0}
+ .wp-page .wp-switch button,.wp-page .wp-link,.wp-page .wp-sheet button,
+ .wp-page .wp-suggestions .wp-pin,.wp-page .wp-tags button,.wp-page .travel-fields button{min-height:42px}
+ .wp-page .wp-switch [data-a=planTravel],.wp-page .wp-suggestions .wp-pin{width:100%}
+ .wp-page .wp-suggestions article{grid-template-columns:clamp(90px,28vw,124px) minmax(0,1fr);gap:6px 10px}
+ .wp-page .wp-suggestions .route{height:clamp(80px,25vw,108px)}
+ .wp-page .wp-versus{gap:9px}
+ .wp-page .wp-rosters section{grid-template-columns:minmax(0,1fr)}
+ .wp-page .wp-rosters .of-name{min-height:34px;overflow-wrap:anywhere}
+ .wp-page .wp-fit :is(th,td){white-space:normal}
+ .wp-page .wp-if>div,.wp-page .wp-suggestions article>div{min-width:0;overflow-wrap:anywhere}
+ .wp-page .wp-favorites>div{max-height:146px}
+ .wp-page .wp-tags{max-width:100%}
+ .book-page .book-filter select,.book-page .caller-settings select,
+ .wp-page .wp-switch select,.wp-page .travel-fields select{font-size:16px;min-height:42px}
+}
+/* The same dialog hosts both kinds of report. Let the tab labels share
+   the available width, including coaches' shorter four-section menu. */
+.player-report .pr-phone-label{display:none}
+@media(max-width:570px){
+ .player-report .pr-content{gap:8px}
+ .player-report .pr-content>*{min-width:0}
+ .player-report .pr-tools{margin-inline:-5px}
+ .player-report .pr-nav{display:flex;flex-wrap:wrap;gap:1px}
+ .player-report .pr-nav button{
+  flex:1 1 auto;min-width:44px;min-height:44px;
+  font-size:clamp(12px,3.4vw,14px);padding:8px 2px
+ }
+ .player-report .pr-wide-label{display:none}
+ .player-report .pr-phone-label{display:inline}
+ .player-report .pr-actions button.small,.coach-report button.cp-badges{min-height:40px}
+ .player-report .pr-actions .sl-profile{min-width:40px}
+ .player-report .pr-bio{gap:6px}
+
+ /* Compare all three public estimates on one line. Put every skill on
+    the same axis, so longer position labels can wrap without moving bars. */
+ .player-report .pr-ratings{grid-template-columns:minmax(0,1fr);gap:12px;padding:11px}
+ .player-report .pr-ratings .pr-grades{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-bottom:9px
+ }
+ .player-report .pr-ratings .pr-grades>div{align-items:start;justify-content:stretch}
+ .player-report .pr-ratings .pr-grades span{font-size:clamp(11px,3.3vw,12px)}
+ .player-report .pr-ratings .pr-overall em{line-height:1.25}
+ .player-report .pr-ratings .pr-group{grid-column:1/-1}
+ .player-report .pr-ratings .pr-group h3{font-size:14px;margin-bottom:6px}
+ .player-report .pr-group dl{gap:5px}
+ .player-report .pr-grade{grid-template-columns:44% minmax(0,1fr) 23px;gap:7px}
+ .player-report .pr-grade dt{font-size:clamp(12px,3.45vw,13px);line-height:1.25}
+ .player-report .pr-grade dd{text-align:right;font-size:15px}
+ .player-report .pr-grade>i{grid-area:1/2}
+ .player-report .pr-full .pr-sample{padding:0 11px 10px}
+ .player-report .pr-context{padding:10px 11px}
+ .player-report .pr-evidence>summary{padding-block:11px}
+
+ /* Keep the coach's current grade and ceiling above a full-width
+    explanation, instead of wrapping the explanation beside both ranges. */
+ .coach-report .cp-meta{font-size:13px;line-height:1.35;gap:4px 8px}
+ .coach-report .cp-meta>span{flex:1 1 185px}
+ .coach-report .cp-rating,.coach-report .cp-row{
+  grid-template-columns:minmax(0,1fr) 52px 60px;gap:4px 6px;padding:10px
+ }
+ .coach-report .cp-row b{grid-column:1/-1;font-size:13px;line-height:1.35}
+ .coach-report .cp-row span:first-of-type{grid-column:2}
+ .coach-report .cp-row{padding-bottom:5px}
+ .coach-report .cp-rating>div{display:contents}
+ .coach-report .cp-rating>div>b{grid-area:1/1;line-height:1.25}
+ .coach-report .cp-bar{grid-area:2/1;margin:0}
+ .coach-report .cp-mark{grid-row:1/3}
+ .coach-report .cp-rating p{grid-area:3/1/4/-1;margin:1px 0 0;line-height:1.35}
+ .coach-report .cp-read{padding:10px}
+ .coach-report .cp-read .spread{gap:3px}
+ .coach-report .cp-filters{flex-basis:100%;gap:5px}
+ .coach-report .cp-filters button{flex:1 1 30%;min-height:40px;padding-inline:3px;white-space:normal}
+ .coach-report .cp-list .cp-player{grid-template-columns:minmax(0,1fr) 66px 14px;padding:11px 9px;gap:5px}
+ .coach-report .cp-person{gap:4px;overflow-wrap:anywhere}
+ .coach-report .cp-term{gap:5px}
+ .coach-report .cp-term>div{min-width:0;padding:9px 4px;text-align:center;align-content:start;overflow-wrap:anywhere}
+ .coach-report .cp-term b{font-size:21px}
+}
+/* Keep the native selector on desktop. On phones the whole row opens it. */
+.bench-pick{display:none}
+@media(max-width:620px){
+ dialog .modalbody :is(.live-personnel,.dot-actions) :is(button,select,summary){
+  min-height:44px;touch-action:manipulation
+ }
+ dialog .modalbody :is(.live-personnel,.dot-actions) button.small{white-space:normal}
+ dialog .modalbody .live-personnel select{font-size:16px}
+ .live-personnel :is(.bench-settings,.subgrid,.packagegrid,.travel-fields label)>*{min-width:0}
+ dialog .modalbody .live-personnel .packagegrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ dialog .modalbody .live-personnel .package{
+  grid-template-columns:minmax(0,1fr);gap:3px;align-content:center;min-height:54px
+ }
+ .live-personnel .package span{font-size:12px;text-wrap:balance}
+ .live-personnel .package.on span{color:var(--ink)}
+ .live-personnel .package:disabled{opacity:.64}
+ .live-personnel .packagegrid+.spread p{flex:1 1 180px;line-height:1.4}
+ .live-personnel .packagegrid+.spread b{color:var(--ink)}
+ .live-personnel .bench-depth>.spread small{font-size:12px;letter-spacing:0;text-transform:none}
+ .live-personnel .bench-depth>.spread:has([data-a=slotDepth]) small{flex:1;min-width:0}
+
+ /* Keep the role grade, name and energy in the same columns for each job. */
+ dialog .modalbody .bench-depth .person{
+  position:relative;grid-template-columns:31px minmax(0,1fr) 36px 12px;
+  gap:6px;min-height:48px;padding:7px 9px;font-size:13px
+ }
+ .bench-depth .person:has(select){border:1px solid var(--stroke);background:var(--soft);border-radius:8px}
+ .bench-depth .person:has(select)::after{
+  content:"";grid-area:1/4;justify-self:center;width:6px;height:6px;margin-top:-3px;
+  transform:rotate(45deg);border:solid var(--muted);border-width:0 2px 2px 0
+ }
+ .bench-depth .person:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+ .bench-depth .person select{position:absolute;inset:0;z-index:1;height:100%;width:100%;opacity:0}
+ .bench-depth .person .bench-pick{display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;gap:6px}
+ .bench-pick strong{color:var(--sky);text-align:center;font-size:15px}
+ .bench-depth .bench-pick>span{font-size:14px;line-height:1.25;color:var(--ink);overflow-wrap:anywhere;font-weight:600}
+ .bench-pick small{display:inline;font-size:11px;font-weight:500;letter-spacing:0;text-transform:none}
+ .bench-depth .person>.energy{grid-area:1/3;align-self:center;margin-top:18px}
+ .bench-depth .person>.energy+span{grid-area:1/3;font-size:12px;margin-bottom:7px;color:var(--ink)}
+ .bench-depth .person>.energy.tired+span{color:#ffd16d}
+
+ /* Give the advanced controls room on short, narrow screens too. */
+ .live-personnel .bench-settings .spread>.tabs{flex:1 1 200px}
+ .live-personnel .bench-settings .tabs button{padding-inline:6px}
+ .live-personnel .travel-fields select{padding-right:27px}
+ .live-personnel .dl-controls .dl-menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .live-personnel .dl-controls .dl-menu label:nth-child(n){grid-template-columns:minmax(0,1fr)}
+ .live-personnel .dl-controls>.corner-tools{grid-template-columns:minmax(0,1fr) minmax(104px,35%)}
+ .live-personnel .dl-help summary{padding-block:11px}
+ .live-personnel>.row.wrap,.dot-actions>.spread{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .live-personnel>.row.wrap button,.dot-actions>.spread button{height:100%;padding-inline:6px}
+ .live-personnel>.chip{gap:4px 7px}
+ .live-personnel>.chip span{flex-basis:100%;margin:0;line-height:1.4}
+ .live-personnel>.spread:last-child{gap:4px}
+ .live-personnel>.spread:last-child button{padding-inline:9px}
+
+ /* A lone swap, or an empty bench, still needs the compact player summary. */
+ dialog .dot-actions .of-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+ dialog .dot-actions .of-metric{padding:7px 3px;text-align:center;border-top:0}
+ dialog .dot-actions .of-metric+.of-metric{border-left:1px solid var(--line)}
+ dialog .dot-actions .of-metric small{font-size:10px;letter-spacing:.02em}
+ .dot-actions p{line-height:1.4;overflow-wrap:anywhere}
+ .dot-actions p b{color:var(--ink)}
+ dialog .dot-actions h3{font-size:16px;margin-top:3px}
+ dialog .modalbody .dot-actions .choice{line-height:1.3;padding:11px 12px;overflow-wrap:anywhere}
+ .dot-actions .choice>span{min-width:0}
+ .dot-actions .choice>span>span{margin-top:3px}
+ .dot-actions .choice>svg{color:var(--sky)}
+ .dot-actions .dot-energy{white-space:nowrap;color:var(--ink)}
+ .dot-actions .dot-energy.tired{color:#ffd16d}
+}
+/* Live play selection only. Keep the staff's three calls side by side. */
+@media (max-width:640px){
+ .live-grid .call-sheet .call-tools button,
+ .live-grid .call-sheet>.tabs button[data-a=tab],
+ .live-grid .call-sheet .wp-live button,
+ .live-grid .call-sheet .extras button,
+ .live-grid .call-sheet .switchcall,
+ .live-grid .call-sheet>button[data-a=shape]{min-height:40px}
+ .live-grid .call-sheet>.tabs button[data-a=tab]{
+  font-size:13px;letter-spacing:-.01em;padding:6px 1px 8px;white-space:normal;line-height:1.12
+ }
+ .live-grid .call-sheet>.tabs button[aria-pressed=true]{color:var(--accent);background:var(--accent-soft)}
+ .live-grid .call-sheet .matchup{margin-top:-2px}
+ .live-grid .call-sheet .callfilter select{min-height:42px;font-size:16px;text-overflow:ellipsis}
+ .live-grid .call-sheet .callfilter small{font-size:11px;letter-spacing:.04em}
+ .live-grid .call-sheet .wp-live button{font-size:14px;padding-inline:6px}
+ .live-grid .call-sheet .call-tools .pack-word{display:none}
+
+ /* The route and its label snap the ball. Keep the non-snap actions
+    together below, including a full-width row when X/Z can swap. */
+ .live-grid .calloptions:not(.scrollcalls):has(>:only-child){grid-template-columns:minmax(0,1fr)}
+ .live-grid .calloptions:not(.scrollcalls):has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .live-grid .calloptions .route-pair:not(.is-compact){
+  grid-template-rows:1fr 40px;gap:4px
+ }
+ .live-grid .calloptions .route-pair:not(.is-compact):has(.route-switch){grid-template-rows:1fr 40px 40px}
+ .live-grid .calloptions .route-pair button:not(.playcall){min-height:40px;padding:0}
+ .live-grid .calloptions .route-pair :is(.wp-pin,.route-switch){font-size:12px;letter-spacing:-.02em}
+ .live-grid .calloptions .playcall:not(.compact){gap:8px;padding:3px 5px 7px}
+ .live-grid .calloptions .playcall:not(.compact) .route{height:clamp(46px,14vw,68px)}
+ .live-grid .calloptions .playcall:not(.compact):before{height:calc(clamp(46px,14vw,68px) + 6px)}
+ .live-grid .calloptions .playlabel{grid-template-columns:minmax(0,1fr);gap:3px;overflow-wrap:anywhere}
+ .live-grid .calloptions .playlabel strong{order:-1;font-size:15px;line-height:1.12;text-wrap:balance}
+ .live-grid .calloptions .playlabel small{font-size:12px;letter-spacing:0;text-transform:none}
+ .live-grid .calloptions .playlabel>span{display:block;font-size:12px;line-height:1.22;text-wrap:pretty}
+
+ /* Short lists shrink to fit. Longer ones show the next row peeking in,
+    with independent hit areas for the plan, favorite and route buttons. */
+ .live-grid .call-sheet .scrollcalls{
+  flex:none;min-height:0;max-height:clamp(220px,37svh,360px);gap:7px;
+  overflow-x:hidden;scroll-padding-block:5px
+ }
+ .live-grid .call-sheet .scrollcalls>button{flex:none}
+ .live-grid .call-sheet .scrollcalls .playcall.compact{gap:9px;padding:6px 7px 6px 4px}
+ .live-grid .call-sheet .scrollcalls .playcall:focus-visible{outline-offset:-3px}
+ .live-grid .call-sheet .scrollcalls .playlabel strong{font-size:16px}
+ .live-grid .call-sheet .scrollcalls .playlabel>span{font-size:13px}
+ .live-grid .call-sheet .scrollcalls>p:only-child{padding-block:18px}
+
+ /* Keep long receiver names and the reset button in their own row. */
+ .live-grid .call-sheet .snap-settings :is(select,button){min-height:40px;font-size:13px}
+ .live-grid .call-sheet .snap-settings .formation-controls{grid-template-columns:minmax(0,1fr)}
+ .live-grid .call-sheet .shape-switch{flex-wrap:nowrap}
+ .live-grid .call-sheet .shape-switch>span{flex:0 0 auto}
+ .live-grid .call-sheet .shape-switch .tabs{width:64%}
+ .live-grid .call-sheet .snap-settings .slot-row{display:flex;flex-wrap:nowrap;gap:6px;margin:0}
+ .live-grid .call-sheet .snap-settings .slot-row>span{flex:0 0 calc(36% - 6px);max-width:none;white-space:normal;text-wrap:balance}
+ .live-grid .call-sheet .snap-settings .slot-row button.small{
+  position:static;flex:none;width:40px;min-height:40px;background:var(--soft)
+ }
+ .live-grid .call-sheet .snap-settings .corner-tools{grid-template-columns:minmax(0,1fr) 78px}
+ .live-grid .call-sheet .snap-settings .dl-menu label{grid-template-columns:minmax(0,1fr);gap:3px}
+ .live-grid .call-sheet .snap-settings .dl-menu small{font-size:12px}
+}
+@media (max-width:420px){
+ .live-grid .call-sheet>.tabs svg{display:none}
+ .live-grid .call-sheet .corner-controls{grid-template-columns:minmax(0,1fr)}
+ .live-grid .calloptions .playcall:not(.compact) .playlabel strong{font-size:14px}
+ .live-grid .calloptions .playcall:not(.compact) .playlabel small{font-size:11.5px}
+}
+@media (max-width:355px){
+ .live-grid .call-sheet>.tabs button[data-a=tab]{font-size:12px}
+ .live-grid .call-sheet .call-tools{gap:4px}
+ .live-grid .call-sheet .call-tools button{padding-inline:6px}
+ .live-grid .calloptions .route-pair:not(.is-compact) .wp-pin{font-size:11px}
+ .live-grid .calloptions .playcall:not(.compact) .playlabel strong{font-size:13px}
+}
 </style></head>
 <body><div id="root" data-start="public"></div><dialog id="panel"></dialog><div id="toast" role="status"></div>
 <script id="final53">// Derived from nflverse weekly_rosters, schedules, contracts (Over the Cap), snap_counts nextgen_stats , stats_player, combine and play-by-play. CC BY 4.0.
@@ -6580,7 +7234,7 @@ function renewal(f,p){
  // A year of aging introduces fresh uncertainty even with extensive film.
  return {scout:1.5+5*u,league:2+5*u,potential:2+5*u,confidence:confidence(scoutWidth(u))};
 }
-return {report,access,assess,openingStaff,opinion,local,entry,observe,renewal};
+return {sample,report,access,assess,openingStaff,opinion,local,entry,observe,renewal};
 })();
 
 // nflverse weekly_rosters, 2026 through Week 15, years_exp. CC BY 4.0.
@@ -6617,25 +7271,69 @@ window.Character=(()=>{
   return (effort[note.workEthic]+discipline[note.discipline])*
    (note.confidence==='Low'?.7:note.confidence==='High'?1.15:1);
  }
- // Healthy, experienced teammates help everyone. Count the room once
- // during weekly development, never on a snap or in a ratings calculation.
+ // Use documented pro assignments and jobs learned in this save. A player
+ // who could plausibly convert has not necessarily taught that job.
+ function roles(p){
+  const known=(window.RoleHistory?.roles(p)||[]).filter(r=>RoleHistory.level(p,r)==='pro');
+  for(const [role,n] of Object.entries(p.roleSnaps||{}))if(n>=100&&!known.includes(role))known.push(role);
+  return known;
+ }
+ function experience(f,p){
+  const sample=window.PlayerEvidence?.sample(f,p);
+  const specialist=Franchise.marketUnit(p)==='ST';
+  const snaps=(specialist?sample?.stSnaps:sample?.snaps)??p.season?.[specialist?'stSnaps':'snaps']??0;
+  const estimatedYears=sample?.estimatedYears??(!p.rookie&&window.ProData?.experience?.[p.id]==null);
+  return {years:sample?.years??Franchise.experience(f,p),estimatedYears,snaps,specialist};
+ }
+ // Leadership qualifies a veteran for team-wide support. Other players
+ // can teach nearby jobs after four seasons and a real body of work.
+ function eligible(f,p,record=experience(f,p)){
+  return Franchise.canSupport(f,p)||p.age>=25&&record.years>=4&&record.snaps>=(record.specialist?60:300);
+ }
+ // Build one snapshot per club before committing this game's development.
+ // Neither the teaching order nor a scout's opinion changes the evidence.
  function veterans(f,team){
-  return (f.teams[team]||[]).filter(q=>Franchise.canSupport(f,q)&&
-   !q.suspension&&!window.Availability?.status(q)&&!f.retiring?.includes(q.id));
+  const room=[];
+  for(const p of f.teams[team]||[]){
+   if(p.suspension||window.Availability?.status(p)||f.retiring?.includes(p.id))continue;
+   const record=experience(f,p);
+   if(!eligible(f,p,record))continue;
+   const {years,estimatedYears,snaps,specialist}=record;
+   const leads=Franchise.canSupport(f,p);
+   const teaching=leads?(p.trait==='Mentor'?.16:.12):0;
+   const quality=.10+.4*Math.min(1,years/9)+.34*Math.min(1,snaps/(specialist?160:900))+teaching;
+   room.push({id:p.id,name:p.name,pos:p.pos,trait:p.trait,years,estimatedYears,snaps,quality,leads,
+    roles:roles(p),group:Franchise.marketPosition(p),unit:Franchise.marketUnit(p)});
+  }
+  return room.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
  }
  function support(f,p,team=f.club,room=veterans(f,team)){
-  const group=Franchise.marketGroup(p);
-  let veterans=0,peers=0,leader='';
+  const group=Franchise.marketPosition(p),unit=Franchise.marketUnit(p),jobs=roles(p);
+  const years=Franchise.experience(f,p)||0;
+  let veterans=0,peers=0,leadership=0,teaching=0,best=0,mentor=null;
   for(const q of room){
    if(q.id===p.id)continue;
-   veterans++;
-   if(group&&Franchise.marketGroup(q)===group){
-    if(!peers)leader=q.name;
-    peers++;
-   }else if(!leader)leader=q.name;
+   // A leader can help team culture without becoming a senior teammate's tutor.
+   if(q.leads){leadership+=q.quality;veterans++}
+   const gap=q.years-years;
+   if(gap<=0)continue;
+   const sharedRoles=jobs.filter(role=>q.roles.includes(role));
+   const connection=group&&group===q.group?'position':sharedRoles.length?'role':unit!=='all'&&unit===q.unit?'unit':null;
+   if(!connection)continue;
+   const relevance=connection==='position'?1:connection==='role'?.9:.35;
+   const weight=q.quality*relevance*(.8+.1*Math.min(2,sharedRoles.length))*(.6+.1*Math.min(4,gap));
+   teaching+=weight;peers++;
+   if(!q.leads)veterans++;
+   if(weight>best){
+    best=weight;
+    const {id,name,pos,trait,years,estimatedYears,snaps}=q;
+    mentor={id,name,pos,trait,years,estimatedYears,snaps,connection,sharedRoles};
+   }
   }
-  const fitBoost=.015*(1-.4**veterans)+.035*(1-.2**peers);
-  return {leader,veterans,peers,fitBoost,reduction:generated(p)?fitBoost*8:0};
+  // Diminishing returns with independent ceilings for team culture (1.5%)
+  // and relevant teaching (3.5%). Name only a direct contributor.
+  const fitBoost=.015*(1-Math.exp(-.22*leadership))+.035*(1-Math.exp(-1.1*teaching));
+  return {leader:mentor?.name||'',mentor,veterans,peers,fitBoost,reduction:generated(p)?fitBoost*8:0};
  }
  function development(f,p,team,room){
   const effort=generated(p)?(draw(p,'effort')-.5)*.14:0;
@@ -6654,7 +7352,7 @@ window.Character=(()=>{
   const roll=draw(p,'term:'+f.year+':'+week);
   return roll<.6?1:roll<.8?2:roll<.9?3:4;
  }
- return {generated,report,draftValue,veterans,support,development,suspend,term};
+ return {generated,report,draftValue,eligible,veterans,support,development,suspend,term};
 })();
 
 // Football operations amounts are whole millions. This account never
@@ -7629,7 +8327,7 @@ function update(f,g,chart,team=f.club||'SEA'){
  const relief=result<0?window.CoachLeadership?.lossRelief(f,team)||0:0;
  const active=A.filter(q=>stats[q.id]?.snaps);
  const supporters=(window.Character?.veterans(f,team)||active.filter(q=>window.Franchise?.canSupport(f,q)))
-  .filter(q=>stats[q.id]?.snaps);
+  .filter(q=>stats[q.id]?.snaps||q.unit==='ST'&&stats[q.id]?.stSnaps);
  for(const p of A){
   const m=get(p),s=stats[p.id]||{},reasons=[],old=m.score;
   let delta=0;
@@ -7670,7 +8368,8 @@ function update(f,g,chart,team=f.club||'SEA'){
   if(fit==='Strong')add(1,'Practice style fits');
   if(fit==='Mixed')add(-1,'Adjusting to practice style');
   if(snaps&&active.some(q=>q!==p&&window.Connections?.link?.(g,p,q).level>=.45))add(1,'Familiar teammates');
-  else if(p.age<=25&&supporters.some(q=>q!==p&&Franchise.marketGroup(q)===Franchise.marketGroup(p)))add(1,'Veteran support');
+  else if(p.age<=25&&(window.Character?Character.support(f,p,team,supporters).peers:
+    supporters.some(q=>q!==p&&Franchise.marketGroup(q)===Franchise.marketGroup(p))))add(1,'Veteran support');
   if(result)add(result,result>0?'Team win':'Team loss');
   m.score=settle(old,delta+relief);
   if(managed&&relief&&m.score>settle(old,delta))reasons.push('Head coach softened the loss');
@@ -15161,7 +15860,7 @@ window.CoachRelationships=(()=>{
    const preferred=Franchise.styles[preference]?.label||'';
    const support=head?null:Character.support(f,p,team,room);
    let reason=preferred?'Best with '+preferred:fit+' practice fit';
-   if(support?.peers)reason='Position support from '+support.leader;
+   if(support?.peers)reason='Veteran support from '+support.leader;
    if(career&&f.focus===p.id)reason='Selected for individual work';
    if(mood?.promise)reason=mood.promise.role+' promise · '+mood.promise.target+'% target';
    const projection=(head?headProjection(f,fit,mood):unitProjection(staff,unit,p,fit))||
@@ -28231,7 +28930,9 @@ window.Field=(()=>{
  function surface(canvas,small){
    let w=canvas.clientWidth,h=canvas.clientHeight
    if(!(w&&h)){w=canvas.width||144;h=canvas.height||70}
-   const d=cap(window.devicePixelRatio||1,1,2.5),ctx=canvas.getContext('2d')
+   // Keep small field labels sharp on 3× phones. The spots exposed to
+   // pointer handling stay in CSS pixels regardless of the backing scale.
+   const d=cap(window.devicePixelRatio||1,1,!small&&w<=500?3:2.5),ctx=canvas.getContext('2d')
    if(canvas.width!==Math.round(w*d))canvas.width=Math.round(w*d)
    if(canvas.height!==Math.round(h*d))canvas.height=Math.round(h*d)
    ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0)
@@ -28574,7 +29275,9 @@ window.Field=(()=>{
    const now=model?t*(model.end+lead+hold)-lead:0,clock=model?cap(now,0,model.end):0
    const {w,h,ctx,line,dot,rect,type,path}=surface(canvas,false)
    const sideline=8.5,playHeight=h-2*sideline
-   const sy=playHeight/53.333,r=cap(min(sy*1.5,w/44),min(7.45,w/33),14.25)
+   const sy=playHeight/53.333,phone=w<=500
+   const floor=max(min(7.45,w/33),phone?min(8.3,w/39,h/22):0)
+   const r=cap(min(sy*1.5,w/44),floor,14.25)
    const kick=specialKick(key),place=placeKick(key),pos=model?model.ball(clock):[0,0,0,null]
    // Start wide enough for both returners as well as the kicker. Push in
    // during flight, then follow the return without zooming back out.
@@ -28795,7 +29498,8 @@ window.Field=(()=>{
      if(r>=6.25||k==='QB'||k==='RB'){
        const txt=labels==='grade'&&Number.isFinite(grade)?String(grade):
          labels==='energy'&&Number.isFinite(report?.fatigue)?String(100-report.fatigue):r<6?code[0]:code
-       ctx.font='800 '+r*(txt.length===1?1.23:txt.length===2?1.08:.95)+'px Arial, sans-serif'
+       const size=r*(txt.length===1?1.23:txt.length===2?1.08:.95)
+       ctx.font='800 '+(phone?max(8,size):size)+'px Arial, sans-serif'
        ctx.fillStyle=window.FieldMarks?.ink||'#020c15'
        ctx.fillText(txt,x,y+.43,r*(r<markerRadius?1.65:1.8))
      }
@@ -30584,6 +31288,19 @@ function depthStarters(chart){
 function attackDepthRoles(chart){
  return chart.FB?offRoles.flatMap(role=>role==='RB'?['RB','FB']:[role]):offRoles;
 }
+// A native select clips a long name on phones. Give its selected value a
+// wrapping presentation while retaining the picker and its accessible name.
+function starterReadout(p,auto){
+ const status=availabilityBadge(p,true);
+ return `${esc(p.name)}${auto?' <small>Staff</small>':''}${status?` <small class="of-warn">${esc(status)}</small>`:''}`;
+}
+function benchReadout(p,grade,auto){
+ return `<span class="bench-pick" aria-hidden="true"><strong>${grade}</strong><span>${starterReadout(p,auto)}</span></span>${fatigueTag(p)}<span>${100-loadPlayer(p)}%</span>`;
+}
+function depthPicker(p,menu,auto,fit){
+ const base=fit?roleBase(p,fit):'',snap=fit?.snap!=null?' · Snap '+fit.snap:'';
+ return `<span class="depth-picker">${menu}<span aria-hidden="true"><small>#${esc(p.num)}</small> ${starterReadout(p,auto)}<small>${esc(base+snap)}</small></span></span>`;
+}
 // In 21 Pony, HB2 replaces the fullback. A player's other depth-chart
 // jobs remain independent, so e.g. a lead blocker can also be the second HB.
 function ponyDepthRow(compact=false){
@@ -30600,11 +31317,11 @@ function ponyDepthRow(compact=false){
  if(compact){
   const changed=g.depth?.ponyBack!==undefined&&g.depth.ponyBack!==f.ponyBack;
   return `<div class="person pony-back" title="${title}"><b class="${changed?'lime':''}">HB2</b>${menu}
-   ${second?fatigueTag(second)+'<span>'+(100-loadPlayer(second))+'%</span>':''}</div>`;
+   ${second?benchReadout(second,grade(second),!selected):''}</div>`;
  }
  const link=second?btn('player',officeGrade(grade(second)),'of-details',second.id,
   'aria-label="Scout '+esc(second.name)+' · Halfback grade '+grade(second)+'"'):'';
- return `<div class="of-depth pony-back" title="${title}"><div class="role-label"><b>HB2</b><span>21 Pony</span></div>${menu}${link}</div>`;
+ return `<div class="of-depth pony-back" title="${title}"><div class="role-label"><b>HB2</b><span>21 Pony</span></div>${second?depthPicker(second,menu,!selected):menu}${link}</div>`;
 }
 function dotSwapAvailable(role,from,on){
  if(!from||from===role||!optionsFor(from).some(p=>p.id===on[role]?.id))return false;
@@ -30650,7 +31367,8 @@ function benchStarters(){
   const label=starterLabel(role);
   const options=starterOptions(role,chart,items,true);
   const fit=roleProjection(pl,role),help=fit.detail+(role==='FB'?' · 21 and 22 personnel':'');
-  return `<div class="person" title="${esc(help)}"><b class="${changed?'lime':''}">${label}</b>${sel('of-sub-'+role,options,label+' starter for this game')}${fatigueTag(pl)}<span>${100-loadPlayer(pl)}%</span>${fit.note}${alert?'<div class="fatigue-alert of-warn">High fatigue · Higher injury risk</div>':''}</div>`+(role==='FB'?ponyDepthRow(true):'');
+  const auto=role==='FB'&&F.depth(f,g).fullback!==pl.id;
+  return `<div class="person" title="${esc(help)}"><b class="${changed?'lime':''}">${label}</b>${sel('of-sub-'+role,options,label+' starter for this game')}${benchReadout(pl,fit.grade,auto)}${fit.note}${alert?'<div class="fatigue-alert of-warn">High fatigue · Higher injury risk</div>':''}</div>`+(role==='FB'?ponyDepthRow(true):'');
  }).join('');
  return `<section class="bench-depth">${depthScope()}
  <div class="spread"><h3>Starters</h3>${tabs('benchUnit',[['off','Offense'],['def','Defense']],attack?'off':'def')}</div>
@@ -30679,7 +31397,7 @@ function personnel(){
   note=`<b>Carry</b> · ${esc(RB.name)} &nbsp; <b>${partner}</b> · ${esc(S.name)}`;
   if(selected==='pony')swap=btn('ponySwap',ico('swap',14)+' Swap backs','small','','aria-pressed="'+!!g.ponySwap+'"');
  }
- dialog(attack?'Offensive personnel':'Defensive personnel',`<div class="stack"><div class="packagegrid${attack?' backfields':''}">${choices}${attack?auto:''}</div><div class="spread wrap"><p>${note}</p>${attack?swap:auto}</div>${benchStarters()}<div class="bench-settings">${formationOptions(p)}${rotationControl()}</div>
+ dialog(attack?'Offensive personnel':'Defensive personnel',`<div class="stack live-personnel"><div class="packagegrid${attack?' backfields':''}">${choices}${attack?auto:''}</div><div class="spread wrap"><p>${note}</p>${attack?swap:auto}</div>${benchStarters()}<div class="bench-settings">${formationOptions(p)}${rotationControl()}</div>
  <div class="row wrap">${btn('connections','Unit chemistry','small')}${btn('returns','Returners','small')}${typeof specialTeamsButton==='function'?specialTeamsButton('small'):''}${ourBall()?btn('qbs','Compare quarterbacks','small'):''}</div>
  ${ourBall()&&window.HomeField?.visitor(g)?btn('silent',ico(g.silent?'check':'bolt')+' Silent count <span>Reduce false starts and delay flags on the road. Edge rushers get a small timing advantage. Stays on for this game.</span>',g.silent?'chip on':'chip'):''}
  ${ourBall()&&!g.empty?btn('chip',ico(ui.chip?'check':'bolt')+chip,ui.chip?'chip on':'chip'):''}
@@ -31092,12 +31810,13 @@ function navigate(page){
  $('#toast').classList.remove('show');
  if(page!=='game')StadiumSound.stop();
  closePanel();
+ const resumePlan=page==='gamePlan'&&ui.planReturn;
  if(page==='gamePlan'){
   if(!canPlan())page='game';
-  else if(ui.planReturn){
-   ui.planSide=ui.planReturn.side;
-   ui.planFocus=ui.planReturn.focus;
-  }
+  else if(resumePlan){
+   ui.planSide=resumePlan.side;
+   ui.planFocus=resumePlan.focus;
+  }else ui.planFocus='';
  }
  if(page==='game'&&f.phase==='offseason')page='office';
  if(f.exhibition&&['league','office'].includes(page))page='game';
@@ -31106,7 +31825,9 @@ function navigate(page){
  if(page==='staff'){delete ui.staffSection;ui.staffTeam=club()}
  if(page==='roster'){ui.team=club();ui.pos='all';ui.reserveView='active'}
  render();window.scrollTo(0,0);
- if(page==='gamePlan'){
+ // A fresh visit starts with the unit, slots and playbook controls. Only
+ // returning from a roster edit should jump back to a specific matchup.
+ if(page==='gamePlan'&&resumePlan){
   $('.wp-pairs .current')?.focus?.({preventScroll:true});
   showPlanDetail();
  }
@@ -31334,13 +32055,15 @@ function scoreboard(review=null){
  const phase=review&&clipTitle(review);
  const fieldState=phase||(decision?(decision.kind==='play'?'Two-point try':decision.kind==='try'?'Conversion':'Kickoff'):state.done?'Final':down(state));
  const possession=decision?.kind==='play'?decision.team+' · From the 2':decision?decision.team+' decision':state.done?period(state.q):state.pos+' ball · '+yard(state);
- const live=!review&&!decision&&!state.done&&!g.pendingKickoff&&(!g.scenario||g.log.some(e=>!e.noSnap));
+ const calling=!review&&!decision&&!state.done&&!g.pendingKickoff;
+ const live=calling&&(!g.scenario||g.log.some(e=>!e.noSnap));
+ const jump=calling?btn('field-jump','<span>Calls</span><span>Field</span>'+ico('down',14),'field-jump'):'';
  return `<section class="game-strip" aria-label="Score and game situation">
  ${boardTeam(club(),state,review,live)}${boardTeam(g.opp,state,review,live)}
  <div class="score-state">
  <div class="score-clock ${state.running&&!state.done?'running':''}"><small>${review?'Replay':state.done?'Game over':'Clock '+clockState.toLowerCase()}</small><strong>${period(state.q)} <b>${state.done?'Final':clock(state.time)}</b></strong></div>
  <div class="score-down"><small>${state.done?'Result':possession}</small><strong>${state.done?(state.score[club()]===state.score[g.opp]?'Tie':(state.score[club()]>state.score[g.opp]?club():g.opp)+' wins'):fieldState}</strong></div></div>
- ${live?`<div class="score-links">${conditionsBadge()}${liveStatsBadge()}</div>`:conditionsBadge(conditions)}</section>`;
+ ${live?`<div class="score-links">${conditionsBadge()}${liveStatsBadge()}${jump}</div>`:calling?`<div class="drill-links">${conditionsBadge(conditions)}${jump}</div>`:conditionsBadge(conditions)}</section>`;
 }
 
 function soundIcon(on){
@@ -31411,6 +32134,30 @@ function dotKey(){
   '<h3>'+(f.year-1)+' honors</h3><div class="honor-key">'+icons+'</div>'+
   '<p>Only the highest honor appears on a player’s dot. Hover to see all of last season’s honors.</p></div>','Game day');
 }
+function compactGame(){
+ return window.innerWidth<=640||window.innerWidth<=960&&window.innerHeight<=500;
+}
+// The same button on the pinned score strip goes from the field to calls
+// and back. Track the actual pitch, including when scrolling by hand.
+function syncFieldJump(){
+ if(window.innerWidth>640)return;
+ const jump=$('.field-jump');
+ if(!jump?.offsetWidth)return;
+ const pitch=$('.pitch').getBoundingClientRect();
+ jump.classList.toggle('to-field',pitch.top+pitch.height/3<$('.game-strip').getBoundingClientRect().bottom);
+}
+window.addEventListener('scroll',syncFieldJump,{passive:true});
+function fieldJump(){
+ const back=$('.field-jump')?.classList.contains('to-field');
+ const target=$(back?'main.match-day':'.sideline');
+ target?.scrollIntoView?.({block:'start'});
+ focusOn(target);
+}
+function dotOptionsButton(){
+ if(g.done||kickLook())return '';
+ return btn('field-options','Dots '+ico('down',13),'small field-options','',
+  'aria-controls="dot-options" aria-expanded="false" aria-label="Dots and field effects"');
+}
 function fieldControls(bench=snapBench()){
  const mode=prefs.dotLabels||'role';
  const options=[['role','Position','Show player roles'],['grade','Scout','Show scout grades. Deeper colors mean higher grades.'],['energy','Energy','Show energy remaining as a percentage. Amber at 80%, red at 55%.']];
@@ -31419,7 +32166,7 @@ function fieldControls(bench=snapBench()){
  const effects=`<label class="quiet-field" title="Reduce weather patterns and motion on the field. Gameplay stays the same.">
   <input type="checkbox" data-change="quietField"${prefs.quietField?' checked':''}>Reduce effects</label>`;
  return '<div class="snap-bench'+(bench?'':' empty')+'">'+bench+playbackBar()+
-  '<div class="field-display"><div class="dot-switch" role="group" aria-label="Player dot labels">'+labels+key+'</div>'+effects+'</div></div>';
+  '<div id="dot-options" class="field-display"><div class="dot-switch" role="group" aria-label="Player dot labels">'+labels+key+'</div>'+effects+'</div></div>';
 }
 function changeDots(mode){
  if(!['role','grade','energy'].includes(mode))return;
@@ -31829,6 +32576,10 @@ function playList(){
  if(tab==='plan')return planCalls(all);
  const picks=tab==='coach'?coachPicks():null;
  actionKeys=picks?picks.keys:tab==='all'?all.filter(k=>!side||fitsCategory(k,ui.family)):all.filter(k=>prefs.stars.includes(k));
+ // On a phone the bottom of the call list can be below the fold. Keep
+ // the previewed call first in both the cards and keyboard shortcuts.
+ if(tab==='all'&&preview&&compactGame()&&actionKeys.includes(preview))
+  actionKeys=[preview,...actionKeys.filter(k=>k!==preview)];
  const late=g.q>=4&&g.time<=150, diff=g.score[club()]-g.score[g.opp];
  function extraOK(k){
   const expiring=g.running&&(g.q===2||g.q>=4)&&g.time<=E.runoff(g,k,tempo());
@@ -32010,7 +32761,7 @@ function gamePage(){
  return `${scoreboard()}<div class="gamegrid${g.done?'':' live-grid'}"><section class="stadium">
  <div class="turfhead spread"><div class="row"><span class="badge-dot"></span> <b>${club()} ${g.done?'':ourBall()?'offense':'defense'}</b><span class="badge-dot opponent"></span> ${g.opp} <span class="rule"></span><span class="chains">First down</span>${g.done?'':kickLook()?'<span class="dotnote">Special teams</span>':`<span class="dotnote" title="Select a dot to scout or substitute. Badges show last season’s honors. See Key for details. The defense may rotate after the snap.">${ourBall()?shellName(g.look):'Select any dot to scout or sub'}</span>`}</div><div class="row">${availabilityButton()}${btn('scout',ico('chart',15)+' Matchup','quiet small')}${g.done?'':staffPlanButton()}</div></div>
  <div class="pitch"><canvas id="field" aria-label="${esc(clubName())} in green, opponent in blue. Deeper colors mean higher scout grades. Amber and red arcs indicate fatigue. Badges show last season’s honors. The yellow line marks the line to gain."></canvas><div id="fieldtip" hidden></div><div id="live" hidden></div></div>
- ${kickGuide()}${fieldControls()}<div class="transport spread"><div class="row">${btn('replay',ico('reset',15)+' Replay','quiet small','',lastSnap()?'':'disabled')}${canRetryExample()?btn('retryExample','Retry down','small','','title="Reset this example to its opening huddle and try another call"'):''}${btn('speed',prefs.speed+'×','speed small','','title="Change playback speed"')}${btn('pause',ico('pause',16),'quiet small','', 'hidden aria-label="Pause or resume"')}${btn('skip','Skip '+ico('sim',14),'small','','hidden')}${btn('release','At throw','small','','hidden title="Pause at the moment of release"')}</div><div class="row">${btn('take','Take over','primary small','',watchMode?'':'hidden')}${driveButton()}${btn('box','Box score','quiet small')}${g.done?'':btn('sim',ico('sim',15)+' Sim '+ico('down',14),'sim small')}</div></div>
+ ${kickGuide()}${fieldControls()}<div class="transport spread"><div class="row">${btn('replay',ico('reset',15)+' Replay','quiet small','',lastSnap()?'':'disabled')}${canRetryExample()?btn('retryExample','Retry down','small','','title="Reset this example to its opening huddle and try another call"'):''}${btn('speed',prefs.speed+'×','speed small','','title="Change playback speed"')}${btn('pause',ico('pause',16),'quiet small','', 'hidden aria-label="Pause or resume"')}${btn('skip','Skip '+ico('sim',14),'small','','hidden')}${btn('release','At throw','small','','hidden title="Pause at the moment of release"')}</div><div class="row">${btn('take','Take over','primary small','',watchMode?'':'hidden')}${driveButton()}${dotOptionsButton()}${btn('box','Box score','quiet small')}${g.done?'':btn('sim',ico('sim',15)+' Sim '+ico('down',14),'sim small')}</div></div>
  <div class="event${!last&&g.scenario?' opening':!last&&g.opening?' opening-return':''}" aria-live="polite">${playResult(last)}</div>${decisionCue()}
  </section>${sideline()}</div>`
 }
@@ -32051,12 +32802,12 @@ function diagrams(){
     {flip,swapWide:ui.page==='book'&&bookSwap(key)});
  }
 }
-function render(deferNotices=false){
+function render(deferNotices=false,stagedPlay=''){
  stopShift();
  applyClubTheme(ui.page==='landing'?'':club());
  if(ui.page==='landing'){root.innerHTML=landingPage();return}
  if(!['depth','roster'].includes(ui.page))delete ui.planReturn;
- hover='';preview='';base=F.lineups(f,g);
+ hover='';preview=stagedPlay;base=F.lineups(f,g);
  if(g.featureId!==undefined&&!canFeature(g.featureId))delete g.featureId;
  if(f.phase!=='offseason')pickPackages();
  const formation=ui.page==='game'&&!ourBall()&&f.phase!=='offseason'&&E.cpuFormation(g,units());
@@ -32072,6 +32823,7 @@ function render(deferNotices=false){
   }
  }
  diagrams();draw();
+ if(ui.page==='game'&&!g.pendingKickoff)syncFieldJump();
  returnFocus();
  if(deferNotices===true)return;
  presentSnapPrompts();
@@ -32414,7 +33166,11 @@ function showClip(sequence,index){
   $('.score-clock small').textContent=e.isTry?'Untimed try':'In play';
   $('.score-clock').classList.add('running');
  }
- if(innerWidth<=850){
+ // Restore the whole situation before the ball moves. On a phone,
+ // scrolling just the canvas into view left the score and clock offscreen.
+ if(compactGame()){
+  $('main.match-day')?.scrollIntoView?.({block:'start'});
+ }else if(innerWidth<=850){
   const rect=c.getBoundingClientRect?.();
   if(rect&&(rect.top<0||rect.bottom>window.innerHeight))c.scrollIntoView({block:'nearest'});
  }else if(window.scrollY>10)window.scrollTo(0,0);
@@ -35618,12 +36374,21 @@ function characterReport(p,t){
 }
 function veteranSupport(p,t){
  if(!t||!window.Character)return '';
- const {leader,peers,fitBoost}=Character.support(f,p,t);
+ const {mentor,veterans,fitBoost}=Character.support(f,p,t);
  if(!fitBoost)return '';
  const effect=Number((fitBoost*100).toFixed(1))+'%';
- const note=peers?`Support is stronger with ${esc(leader)} in his position group.`:
-  `${esc(leader)} helps across the team. His position group has no veteran leader.`;
- return `<p class="pr-veteran"><b>Veteran support · +${effect} rep credit</b>${note}</p>`;
+ const total=`+${effect} rep credit from ${veterans} veteran${veterans===1?'':'s'}`;
+ let note='Teamwide support';
+ if(mentor){
+  const {name,pos,years,estimatedYears,snaps,sharedRoles,connection}=mentor;
+  const roles=[...new Set(sharedRoles.map(k=>positionNames[k==='CB2'?'CB1':k]||k))];
+  const link=roles.length?'Shared roles · '+roles.join(', '):
+   connection==='position'?'Same position group':connection==='unit'?'Same unit':'Teamwide support';
+  const experience=(estimatedYears?'Est. ':'')+years+' prior season'+(years===1?'':'s')+
+   (snaps?' · '+snaps.toLocaleString('en-US')+' tracked snap'+(snaps===1?'':'s'):'');
+  note=`Best match · ${esc(name)} (${esc(pos)})<br>${experience}<br>${esc(link)}`;
+ }
+ return `<p class="pr-veteran"><b>${total}</b>${note}</p>`;
 }
 function officeProfile(p,t){
  const managed=t===club()&&!f.exhibition;
@@ -35635,7 +36400,8 @@ function officeProfile(p,t){
    <i aria-hidden="true"><i style="width:${100*rate/peak}%"></i></i>
    <span>${level}</span><b>${officeRate(rate)}</b></div>`;
  }).join('');
- const support=F.canSupport(f,p)?'Playing can also lift morale for teammates aged 25 or younger in his position group.':
+ const support=(window.Character?.eligible(f,p)??F.canSupport(f,p))?
+  'Playing can lift morale for teammates aged 25 or younger in related roles if they have fewer pro seasons.':
   p.trait==='Leader'?'This leader needs more experience before he can lift younger teammates’ morale.':
   'A mix of personalities helps team chemistry when players fit the practice plan.';
  return `<div class="pr-column">
@@ -36156,7 +36922,7 @@ const officeFilter=(a,x)=>sel(a,Object.entries(officeUnits).map(([v,l])=>opt(v,l
 const officeNames={S:'Slot',X:'X receiver',Z:'Z receiver',LE:'Left edge',RE:'Right edge',NT:'Nose',LB:'Linebacker',MLB:'Mike',NB:'Nickel'};
 const deskOpen=()=>!g.log.length||g.done||f.phase==='offseason';
 const rosterMovesOpen=()=>!f.exhibition&&(f.phase==='offseason'||!!g.pendingKickoff&&!g.done&&!g.gameRoster?.[club()]);
-const officeP=(p,c='')=>btn('player',esc(p.name)+(f.focus===p.id?' '+ico('star',12):''),'of-name '+c,p.id);
+const officeP=(p,c='',detail='')=>btn('player',esc(p.name)+(f.focus===p.id?' '+ico('star',12):'')+detail,'of-name '+c,p.id);
 // Keep the spoken shortcut aligned with the text on screen. A team mark
 // already carries a team name, which would otherwise be announced twice.
 function officeRosterLink(team,label=team,style='of-name',mark=true){
@@ -36302,7 +37068,9 @@ function officeTable(list,scope){
   const last=cap?'':`<td class="of-stat muted" title="${esc(desc)}">${esc(summary)}</td>`;
   const badges=roster?'':(p.psElevated?'<span class="rs-up">Elevated</span>':'')+availabilityBadge(p);
   const mood=morale?`<td class="${p.mood<40?'of-warn':p.mood>=65?'good':''}">${moodFace(p.moodInfo)}${p.mood}${p.moodInfo.promise?' · '+roleText[p.moodInfo.promise.role]:''}</td>`:'';
-  return `<tr><td><span class="of-num">${market?'':'#'+p.num}</span>${officeP(p)}${badges}</td><td>${esc(p.pos)}</td>${status?p.statusCell:''}${offers?marketCell(offers.get(p.id),p.id,compScout,p):''}${financial?charge:''}
+  // Keep the public comparison with the pinned name while scanning offers.
+  const glance=market?`<span class="market-glance" aria-hidden="true">Scout ${p.scout} <span>Upside ${p.pot}</span></span>`:'';
+  return `<tr><td><span class="of-num">${market?'':'#'+p.num}</span>${officeP(p,'',glance)}${badges}</td><td>${esc(p.pos)}</td>${status?p.statusCell:''}${offers?marketCell(offers.get(p.id),p.id,compScout,p):''}${financial?charge:''}
    <td class="talent-cell"><div>${officeGrade(p.scout)}${gradeScale(p)}${officeDelta(p)}</div></td><td class="talent-upside">${p.pot}</td><td>${p.league}</td><td>${p.age}</td>${mood}
    <td class="${p.fitScore>1?'good':p.fitScore<.9?'of-warn':'muted'}">${p.fit}</td>${financial?'':charge}<td>${p.pop}</td>${last}</tr>`
  }).join('')}</tbody></table>${sorted.length?'':'<p class="muted">No players in this group.</p>'}</div>`
@@ -36450,7 +37218,8 @@ function depthPage(){
   const players=starterOptions(role,l,F.options(f,role,club(),g));
   const fit=roleProjection(p,role);
   const detail=esc(fit.detail);
-  return `<div class="of-depth" title="${detail}">${job}${sel('of-sub-'+role,players,name+' starter')}${btn('player',officeGrade(fit.grade),'of-details',p.id,`aria-label="Scout ${esc(p.name)} · ${detail}"`)}${fit.note}</div>`+(role==='FB'?ponyDepthRow():'')
+  const picker=depthPicker(p,sel('of-sub-'+role,players,name+' starter'),role==='FB'&&F.depth(f,g).fullback!==p.id,fit);
+  return `<div class="of-depth" title="${detail}">${job}${picker}${btn('player',officeGrade(fit.grade),'of-details',p.id,`aria-label="Scout ${esc(p.name)} · ${detail}"`)}${fit.note}</div>`+(role==='FB'?ponyDepthRow():'')
  }).join('')}</section>`;
  const starters=special?'':`<div class="of-split starter-units">${field&&!incomplete?formationCard(true)+formationCard(false):
   group('Offense',attackDepthRoles(l),slot)+group('Defense · Nickel',defRoles)}</div>${receiverAlignment(l)}`;
@@ -36903,7 +37672,10 @@ function playerPanel(id,view){
  const ours=t===club(),canMove=!f.exhibition&&(!t||ours)&&(rosterMovesOpen()||ours&&p.years===1),future=!!t||f.phase==='offseason';
  const ask=F.ask(f,p),room=F.signingRoom(f,p);
  const pane=key=>`<section class="pr-pane pr-${key}" aria-label="${names[key]}"${key===selected?'':' hidden'}>`;
- const links=Object.entries(names).map(([key,label])=>btn('profile-view',label,key===selected?'active':'',key,'aria-pressed="'+(key===selected)+'"')).join('');
+ const links=Object.entries(names).map(([key,label])=>{
+  const text=key==='team'?`<span class="pr-wide-label">${label}</span><span class="pr-phone-label">Morale</span>`:label;
+  return btn('profile-view',text,key===selected?'active':'',key,`aria-pressed="${key===selected}" aria-label="${label}"`);
+ }).join('');
  const overview=selected==='scout';
  const trades=t&&!reserve?.special?tradeFromPlayer(p,t):'';
  const shortlist=!f.exhibition&&typeof shortlistButton==='function'?shortlistButton(id):'';
@@ -37283,8 +38055,8 @@ function landingPage(){
    ${publicStart()?publicCareer():seattleCareer()}
   </section>
   <div class="welcome-options">
-   ${option('landingDrill','clock','Two-minute drill',publicStart()?'Down two with 1:08 left and one timeout.':'Seattle trails 19–17 with 1:08 left.')}
-   ${option('landingExhibit','field','Exhibition game','Pick both teams, venue and weather.')}
+   ${option('landingDrill','clock','Two-minute drill',publicStart()?'Down two, 1:08 left, one timeout.':'Seattle trails 19–17 with 1:08 left.')}
+   ${option('landingExhibit','field','Exhibition game','Pick teams, venue and weather.')}
   </div>
   <div class="welcome-bottom"><span>${careerStore.temporary?'Session only. Save a copy from the game menu to keep playing later.':'Your game saves automatically on this device.'}</span>
    ${btn('sources','Sources & rules','quiet small')}</div>
@@ -37377,18 +38149,24 @@ function clubPicker(){
  const selected=welcome&&publicStart()?'':pendingClub();
  // Keep a team change in the setup panel that opened the picker.
  const exhibition=ui.modalId==='exhibit',drill=ui.modalId==='scenario';
- const groups=F.divisions.map((members,i)=>({members,name:(i<4?'NFC ':'AFC ')+['West','East','North','South'][i%4]}));
- if(publicStart())groups.sort((a,b)=>a.name.localeCompare(b.name));
- const division=({members,name})=>`<div class="club-group"><small>${name}</small>
+ const groups=F.divisions.map((members,i)=>({members,conference:i<4?'NFC':'AFC',name:['West','East','North','South'][i%4]}));
+ if(publicStart())groups.sort((a,b)=>a.conference.localeCompare(b.conference)||a.name.localeCompare(b.name));
+ const division=({members,conference,name})=>`<div class="club-group" data-conference="${conference}"><small>${conference} ${name}</small>
  ${members.map(t=>btn('pickClub',teamMark(t)+`<span><b>${esc(F.names[t].split(' ').pop())}</b>${exhibition?'':'<span>'+openingMatch(t).text+'</span>'}</span>`,
   'club-option'+(t===selected?' chosen':''),t,welcome&&!exhibition?
    `aria-label="Start ${esc(F.names[t])} ${drill?'drill':'career'} · ${openingMatch(t).text}"`:
    `aria-label="Choose ${esc(F.names[t])}" aria-pressed="${t===selected}"`)).join('')}</div>`;
+ // The phone filter is local to this dialog. Reopening always lists all 32.
+ const list=`<div class="club-filter" role="radiogroup" aria-label="Filter teams by conference">
+  <label><input type="radio" name="conference" value="all" checked>All 32</label>
+  <label><input type="radio" name="conference" value="AFC">AFC</label>
+  <label><input type="radio" name="conference" value="NFC">NFC</label>
+ </div><div class="club-list">${groups.map(division).join('')}</div>`;
  if(welcome||exhibition)return dialog(exhibition?'Choose your team':drill?'Two-minute drill':'Start a career',
   `<div class="stack"><p>${exhibition?'Select your team, then set up the matchup.':drill?'Choose your team. You trail 19–17 with one timeout and 1:08 left. It’s third and five at your opponent’s 32.':'Choose a team to start in Week 15. You can manage the roster and prepare for kickoff before playing.'}</p>
-   <div class="club-list">${groups.map(division).join('')}</div></div>`,exhibition?'Exhibition':'2026 season · 32 teams','wide');
+   ${list}</div>`,exhibition?'Exhibition':'2026 season · 32 teams','wide');
  dialog('Choose your franchise',`<div class="stack"><p>Each club starts with its Week 15 roster, record and opponent. Select a team to preview kickoff.</p>
- <div class="club-list">${groups.map(division).join('')}</div>
+ ${list}
  <div class="of-note">Records through Week 14, 2026. Your current game stays open until you start another one.</div></div>`,'New career · 32 teams','wide');
 }
 function pickClub(team){
@@ -38452,7 +39230,11 @@ function sheetFlip(){
  return live.every(k=>plannedFlip(k)===first)?first:null;
 }
 function showPlanDetail(){
- if(window.innerWidth<=780)$('.wp-detail')?.scrollIntoView?.({block:'start'});
+ if(window.innerWidth<=780){
+  const detail=$('.wp-detail');
+  detail?.focus?.({preventScroll:true});
+  detail?.scrollIntoView?.({block:'start'});
+ }
 }
 function planActions(a,v){
  if(staffWeekAction(a,v))return true;
@@ -38515,9 +39297,17 @@ function planActions(a,v){
   showPlanDetail();
   return true;
  }
+ if(a==='planMatchups'){
+  $('.wp-pairs .current')?.focus?.({preventScroll:true});
+  $('.wp-choices')?.scrollIntoView?.({block:'start'});
+  return true;
+ }
  if(a==='gamePlan'){
-  closePanel();delete ui.planReturn;ui.planSide=v==='defend'?'defend':'attack';ui.planFocus='';
-  ui.page='gamePlan';render();window.scrollTo(0,0);return true;
+  const [side,focus='']=v.split('|');
+  closePanel();delete ui.planReturn;ui.planSide=side==='defend'?'defend':'attack';ui.planFocus=focus;
+  ui.page='gamePlan';render();window.scrollTo(0,0);
+  if(focus)showPlanDetail();
+  return true;
  }
  if(a==='planBook'){
   ui.page='book';bookReset(v==='defend'?'def':'off');
@@ -38526,6 +39316,7 @@ function planActions(a,v){
  if(a==='planSide'){
   ui.planSide=v;ui.planFocus='';render();
   $('[data-a="planSide"][aria-pressed="true"]')?.focus?.({preventScroll:true});
+  if(window.innerWidth<=780)$('.wp-switch')?.scrollIntoView?.({block:'start'});
   return true;
  }
  return false;
@@ -38557,7 +39348,7 @@ function weekPlanCard(){
  function pick(pair,side){
   if(!pair)return '';
   return btn('gamePlan',`<span><small>${side==='attack'?'On offense':'On defense'} · ${esc(pair.title)}</small>
-   <strong>${esc(pair.us.name)} <i>vs</i> ${esc(pair.them.name)}</strong></span>${matchupGap(pair)}`,'wp-lead',side)
+   <strong>${esc(pair.us.name)} <i>vs</i> ${esc(pair.them.name)}</strong></span>${matchupGap(pair)}`,'wp-lead',side+'|'+pair.ourRole+pair.ourSkill)
  }
  return `<section class="card wk-panel week-plan-card">
   <div class="spread"><div><h3>Game plan <span>· ${weeklyCount()?weeklyCount()+' saved':'vs '+g.opp}</span></h3></div>
@@ -38739,7 +39530,8 @@ function planDetail(pair){
    <b class="wp-edge ${edge>0?'good':edge<0?'of-warn':''}" title="Skill difference adjusted for injuries">${advantage}</b></div>
   <div class="wp-versus">${duel(pair.us,club(),pair.ourRole,pair.ourSkill,pair.ourGrade)}${duel(pair.them,g.opp,pair.theirRole,pair.theirSkill,pair.theirGrade)}</div>
   <p>${esc(pair.explanation)}</p>
-  <div class="wp-suggestions"><small>Suggested calls</small>${suggestions}</div>`;
+  <div class="wp-suggestions"><small>Suggested calls</small>
+   ${btn('planMatchups',ico('down',14)+' Matchups','quiet small wp-matchups','','aria-label="Back to matchups"')}${suggestions}</div>`;
 }
 function planPage(){
  const side=ui.planSide==='defend'?'defend':'attack',attack=side==='attack',board=weeklyMatchups();
@@ -38757,7 +39549,9 @@ function planPage(){
  return `<div class="of stack wp-page">
   <div class="wp-head"><div><small>${f.year} · ${esc(f.round||'Week '+f.week)} · ${club()} vs ${g.opp}</small><h1>Game plan</h1></div>
    <div>${staffPlanButton()}${btn('callMix','Tendencies','small')}${planReturn()}</div></div>
-  <div class="wp-switch"><div class="wp-tabs"><small>Saved plays</small><div class="tabs" role="group" aria-label="Game plan by unit">
+  <div class="wp-switch"><div class="wp-tabs"><small>Saved plays</small>
+   ${btn('planBook','Browse playbook '+ico('next',14),'quiet small wp-browse',side)}
+   <div class="tabs" role="group" aria-label="Game plan by unit">
    ${sideTab('attack','Offense')}${sideTab('defend','Defense')}</div></div>
    ${attack?weeklySlot()+featureMenu():btn('planTravel','Corner travel'+(g.travel?' · Assigned':'')+' '+ico('down',14),'small')}</div>
   <div class="wp-layout">
@@ -38770,7 +39564,7 @@ function planPage(){
     ${MatchupNotes.preview(attack)}
    </div>
    <div class="wp-board">
-    <section class="card wp-detail">${planDetail(pair)}</section>
+    <section class="card wp-detail" tabindex="-1" aria-label="Selected matchup">${planDetail(pair)}</section>
     ${planSheet(side)}
     ${attack?'':travelControl(pair)}
     ${fit||alternative?`<section class="card wp-breakdown">${alternative}${fit}</section>`:''}
@@ -40683,6 +41477,12 @@ function choosePersonnel(value,keepQB=false){
 function act(a,v=''){
  if(ui.page==='landing')return landingAction(a,v);
  if(a==='skipTo')return skipTo();
+ if(!anim&&a==='field-jump')return fieldJump();
+ if(!anim&&a==='field-options'){
+  const button=$('.field-options');
+  button.setAttribute('aria-expanded',String(button.getAttribute('aria-expanded')!=='true'));
+  return;
+ }
  if(!anim&&g.pendingConversion){
   if(choosingTry())return tryAction(a,v);
   if(a==='conversion')decideConversion(v);
@@ -40806,6 +41606,13 @@ function act(a,v=''){
   if(inside)return personnel();
   return toast(units()[club()].S.name+' in the '+slotName().toLowerCase()+' for the next snap.');
  }
+ case 'dotPick':{
+  if(!panel.open||ui.modal!=='fieldPick'||g.done)return;
+  const [team,k,id]=v.split('|');
+  if(units()[team]?.[k]?.id!==id)return;
+  ui.modal='';
+  return dotPanel({k,sea:team===club()});
+ }
  case 'dotSwap':case 'dotSub':{
  const [r,source,id]=v.split('|');
  const ok=a==='dotSwap'?dotChange(r,id,source):dotChange(r,source);
@@ -40847,16 +41654,18 @@ function act(a,v=''){
   else if(shown||pointed){preview=shown;hover=pointed;draw()}
   return;
  }
- case 'bookSwap':
-  if(ui.page!=='book'||ui.book!=='off'||!E.canSwapWide(v))return;
-  (ui.bookSwaps??={})[v]=!bookSwap(v);
-  render();$('[data-a="bookSwap"][data-v="'+v+'"]')?.focus?.({preventScroll:true});
-  return;
- case 'bookFlip':
+ case 'bookSwap':case 'bookFlip':{
   if(ui.page!=='book'||ui.book!=='off')return;
-  ui.bookFlip=!ui.bookFlip;render();
-  $('[data-a="bookFlip"]')?.focus?.({preventScroll:true});
+  if(a==='bookSwap'&&!E.canSwapWide(v))return;
+  const top=window.scrollY;
+  if(a==='bookSwap')(ui.bookSwaps??={})[v]=!bookSwap(v);
+  else ui.bookFlip=!ui.bookFlip;
+  render();
+  const button=a==='bookSwap'?'[data-a="bookSwap"][data-v="'+v+'"]':'[data-a="bookFlip"]';
+  $(button)?.focus?.({preventScroll:true});
+  if(Number.isFinite(top))window.scrollTo(0,top);
   return;
+ }
  case 'stage':{
   if(g.pendingKickoff)return;
   if(ourBall()){
@@ -40864,7 +41673,7 @@ function act(a,v=''){
    if(E.canSwapWide(v,g.offPack))(g.routeChoices??={})[v]=bookSwap(v);
    save();
   }
-  ui.page='game';ui.tab='all';ui.family=playFamily(v)||'all';render();preview=v;draw();
+  ui.page='game';ui.tab='all';ui.family=playFamily(v)||'all';render(false,v);
   const focus=$('[data-a="snap"][data-v="'+v+'"]'),list=focus?.closest?.('.scrollcalls');
   focus?.focus?.({preventScroll:true});
   if(list){
@@ -40873,7 +41682,9 @@ function act(a,v=''){
    const stacked=box.left<turf.getBoundingClientRect().right;
    if(stacked||card.bottom>box.bottom)list.scrollTop+=card.top-box.top-2;
    list.classList.add('staging');
-   if(stacked)turf.scrollIntoView({block:'start'});else window.scrollTo(0,0)
+   if(compactGame())$('main.match-day')?.scrollIntoView?.({block:'start'});
+   else if(stacked)turf.scrollIntoView({block:'start'});
+   else window.scrollTo(0,0);
   }
   toast('Preview only · Select the play to snap.');return
  }
@@ -40951,10 +41762,7 @@ function act(a,v=''){
 }
 document.addEventListener('click',e=>{
  if(e.target===panel){let r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePanel();return}
- if(e.target.id==='field'&&anim?.paused)return fieldTooltip(e);
- if(e.target.id==='field'&&!anim&&!g.done&&!g.pendingConversion&&!g.pendingFlag){
- const hit=spotAt(e);if(hit){stopWatch();dotPanel(hit)}return
- }
+ if(e.target.id==='field')return fieldClick(e);
  const el=e.target.closest('button[data-a]');if(el&&!el.disabled)act(el.dataset.a,el.dataset.v)
 });
 panel.addEventListener('cancel',e=>{e.preventDefault();closePanel()});
@@ -41069,7 +41877,16 @@ document.addEventListener('keydown',e=>{
  if(!anim&&Number(e.key)>0&&actionKeys[Number(e.key)-1])act(choosingTry()?'tryPlay':'snap',actionKeys[Number(e.key)-1])
 });
 root.addEventListener('focusin',e=>rememberFocus(e.target));
-document.addEventListener('pointerdown',()=>{keyFocus=null});
+let fieldTouch=null;
+document.addEventListener('pointerdown',e=>{
+ keyFocus=null;
+ if(e?.pointerType==='touch'&&e.isPrimary===false){
+  if(fieldTouch)fieldTouch.cancel=true;
+  return;
+ }
+ fieldTouch=e?.pointerType==='touch'&&e.target.id==='field'?
+  {canvas:e.target,id:e.pointerId,x:e.clientX,y:e.clientY}:null;
+});
 for(const event of ['mouseover','mousemove','focusin','mouseout','focusout'])root.addEventListener(event,e=>{
  if(event==='mousemove'&&!preview)return;
  const play='[data-a="tryPlay"],[data-a="snap"],[data-a="swapRoute"],.play-star,.wp-pin[data-play]';
@@ -41084,10 +41901,43 @@ for(const event of ['mouseover','mousemove','focusin','mouseout','focusout'])roo
  const next=['mouseover','mousemove','focusin'].includes(event)?key(el):'';
  if(hover!==next){hover=next;draw()}
 });
-function spotAt(e){
+// Keep native page scrolling. A drag or pinch must not turn into a sub if
+// a browser also dispatches a compatibility click after the gesture.
+function trackFieldTouch(e){
+ const tap=fieldTouch;
+ if(tap&&e.pointerId===tap.id&&(e.type==='pointercancel'||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10))tap.cancel=true;
+}
+function fieldHits(e,touch=false){
  const c=e.target;
- const hits=(c.spots||[]).map(a=>({...a,d:Math.hypot(a.x-e.offsetX,a.y-e.offsetY)})).sort((a,b)=>a.d-b.d);
- const hit=hits[0];return hit&&hit.d<=Math.max(13,hit.r+4)?hit:null
+ const box=touch&&c.getBoundingClientRect?.();
+ const scaled=box?.width&&box.height&&c.clientWidth&&c.clientHeight&&Number.isFinite(e.clientX)&&Number.isFinite(e.clientY);
+ const sx=scaled?box.width/c.clientWidth:1,sy=scaled?box.height/c.clientHeight:1;
+ const x=scaled?e.clientX-box.left:e.offsetX,y=scaled?e.clientY-box.top:e.offsetY;
+ return (c.spots||[]).map(a=>({...a,d:Math.hypot(a.x*sx-x,a.y*sy-y)}))
+  .filter(a=>a.d<=Math.max(touch?22:13,a.r+4)).sort((a,b)=>a.d-b.d);
+}
+function spotAt(e){
+ return fieldHits(e,e.pointerType==='touch')[0]||null;
+}
+function fieldClick(e){
+ const tap=fieldTouch?.canvas===e.target?fieldTouch:null;
+ fieldTouch=null;
+ if(tap?.cancel||panel.open)return;
+ const touch=!!tap||e.pointerType==='touch';
+ const hits=fieldHits(e,touch),hit=hits[0];
+ if(anim?.paused)return fieldTooltip(e,hit||null);
+ if(!hit||anim||g.done||g.pendingConversion||g.pendingFlag)return;
+ stopWatch();
+ // A tap near the center always goes straight to that player. Only
+ // disambiguate a fingertip landing between adjacent linemen or DBs.
+ if(!touch||hit.d<=5||!hits[1]||hits[1].d-hit.d>4)return dotPanel(hit);
+ const rows=hits.filter(a=>a.d<=hit.d+4).slice(0,4).map(a=>{
+  const {team,role,job,player:p}=dotInfo(a);
+  return btn('dotPick',`<span><b>${team} · ${esc(job)} · #${p.num} ${esc(p.name)}</b>
+   <span>Scout ${p.scout} · ${100-loadPlayer(p)}% energy</span></span>${ico('next')}`,'choice',team+'|'+role+'|'+p.id);
+ });
+ ui.modal='fieldPick';
+ dialog('Choose a player',`<div class="stack dot-actions">${rows.join('')}</div>`,'On the field');
 }
 function dotInfo(hit){
  const team=hit.sea?club():g.opp,role=hit.k,state=choosingTry()?tryPlayState():g;
@@ -41107,21 +41957,22 @@ function dotPanel(hit){
    const source=from?' · '+roleName(from)+' ↔ '+job:'';
    const grade=(fit.grade!==x.scout?esc(job)+' '+fit.grade+' · ':'')+'Scout '+x.scout;
    const key=from?role+'|'+from+'|'+x.id:role+'|'+x.id;
-   return btn(from?'dotSwap':'dotSub',`<span><b>#${x.num} ${esc(x.name+source)}</b><span>${grade}${note} · ${100-loadPlayer(x)}% energy</span></span>${ico('swap')}`,'choice',key);
+   const fatigue=loadPlayer(x);
+   return btn(from?'dotSwap':'dotSub',`<span><b>#${x.num} ${esc(x.name+source)}</b><span>${grade}${note} · <span class="dot-energy${fatigue>=45?' tired':''}">${100-fatigue}% energy</span></span></span>${ico('swap')}`,'choice',key);
   }).join('');
   return rows?'<h3>'+title+'</h3>'+rows:'';
  };
  const alt=list('Sub for one snap',false)+list('Swap for one snap',true);
- dialog(esc(p.name),`<div class="stack"><div class="of">${officeGrid([['Scout',p.scout],['Upside',p.pot],['League',p.league],['Energy',(100-loadPlayer(p))+'%']])}</div>
+ dialog(esc(p.name),`<div class="stack dot-actions"><div class="of">${officeGrid([['Scout',p.scout],['Upside',p.pot],['League',p.league],['Energy',(100-loadPlayer(p))+'%']])}</div>
  <p><b>${esc(job)} grade ${fit.grade}</b>${fit.reason?' · '+esc(fit.reason):''}${fit.snap!=null?' · Snap '+fit.snap:''}</p>
  ${dotHonorText(p)?'<b class="lime">'+esc(dotHonorText(p))+'</b>':''}
  <p>${esc(officeStat(g.players[p.id])||officeStat(Stats.byId(f,p.id))||p.bio)}</p><div class="spread">${btn('player','Scouting report','small',p.id)}${btn('personnel','All personnel','small')}</div>
  ${role==='QB'?btn('qbs','Compare quarterbacks','small'):role==='RB'?btn('backs','Compare backs','small'):''}${alt||'<p>No other player is available at this position.</p>'}</div>`,clubCity()+' · '+job+' · #'+p.num)
 }
-function fieldTooltip(e){
+function fieldTooltip(e,selected){
  if(e.target.id!=='field'||(anim?!anim.paused:g.done))return;
  let honors;
- const hit=spotAt(e),el=$('#fieldtip');
+ const hit=selected===undefined?spotAt(e):selected,el=$('#fieldtip');
  e.target.style.cursor=hit?'pointer':'default';el.hidden=!hit;if(!hit)return;
  if(anim){
   const snap=anim.e,p=snapPlayer(snap,hit.sea,hit.k),report=snap.dots?.[hit.k];
@@ -41137,11 +41988,13 @@ function fieldTooltip(e){
  }
  if(honors)el.textContent+='\n'+honors;
  el.style.left=Math.max(6,Math.min(hit.x-el.offsetWidth/2,e.target.clientWidth-el.offsetWidth-6))+'px';
- el.style.top=(hit.y>el.offsetHeight+20?hit.y-el.offsetHeight-17:hit.y+17)+'px'
+ const top=hit.y>el.offsetHeight+20?hit.y-el.offsetHeight-17:hit.y+17;
+ el.style.top=Math.max(4,Math.min(top,(e.target.clientHeight||Infinity)-el.offsetHeight-4))+'px'
 }
-root.addEventListener('pointermove',fieldTooltip);
-root.addEventListener('pointerout',e=>{if(e.target.id==='field'&&$('#fieldtip'))$('#fieldtip').hidden=true});
-window.addEventListener('resize',()=>{draw();diagrams()});
+for(const type of ['pointermove','pointerup','pointercancel'])root.addEventListener(type,trackFieldTouch);
+root.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')fieldTooltip(e)});
+root.addEventListener('pointerout',e=>{if(e.pointerType!=='touch'&&e.target.id==='field'&&$('#fieldtip'))$('#fieldtip').hidden=true});
+window.addEventListener('resize',()=>{draw();diagrams();syncFieldJump()});
 restore();render();save();
 })();
 </script></body></html>
