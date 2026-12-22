@@ -14,9 +14,9 @@ I built The Playbook because I wanted the receiver I took a chance on in the dra
 
 ### Try the two-minute drill
 
-Choose **Two-minute drill** on the opening screen. Seattle trails Philadelphia 19–17 with 1:08 left, one timeout and the ball at the Eagles’ 32. A 49-yard field goal puts you ahead, but it’s windy and the Eagles would get the ball back with a minute left. Do you risk a sack to get closer and run down the clock?
+Choose **Two-minute drill** and pick any team. You’re down 19–17 with 1:08 left, one timeout and the ball at your opponent’s 32. A 49-yard field goal puts you ahead, but the other team would get the ball back with a minute left. Do you risk a sack to get closer and run down the clock?
 
-Hover over a play to preview the routes, then click to run it. If you call **Dagger**, watch the slot receiver. Can he pull the safety deep enough to open up the middle for Jaxon Smith-Njigba?
+Hover over a play to preview the routes, then click to run it. In the Seattle example above, watch the slot receiver on **Dagger**. Can he pull the safety deep enough to open up the middle for Jaxon Smith-Njigba?
 
 ### Build a team
 
