@@ -71,9 +71,15 @@ const records = {
     note: 'In the last paragraph the yearbook describes what happened in Manhattan when the news arrived from Norman.'
   },
   charles: {
-    title: 'Charles and his sons', type: 'Census', year: 1920,
+    title: 'Charles Kriedeman and his sons', type: 'Census', year: 1920,
     source: 'North Dakota Soundex, K635, roll 24, district 180, sheet 5, line 83', url: 'https://archive.org/details/soundex1920nd024/page/n1366/mode/1up',
-    note: 'This index card lists Fred C., Edward L. and Arthur as sons of Chas. Kriedeman. Fred is sixteen here.'
+    note: 'Fred C., 16, is probably Scott’s great-grandfather on his mother’s side. “Chas.” is Fred’s father Charles. Arthur and Edward are Fred’s brothers.'
+  },
+  karlsruhe: {
+    title: 'Fredrick and Barbara on the farm', type: 'Census', year: 1930,
+    source: 'U.S. census, Karlsruhe Township, North Dakota, district 25-24, sheet 3A, lines 27–28 (detail)',
+    url: 'https://archive.org/details/15thcensus1737unit/page/n768/mode/1up',
+    note: 'This detail shows the couple in household 35. On the full page, Fredrick is 26, born in North Dakota to German-born parents. Those details fit Charles’s son Fred C., but the census gives no names for the parents.'
   },
   farm: {
     title: 'The farm east of Xenia', type: 'Books', year: 1919,
@@ -156,18 +162,20 @@ const stories = {
     ]
   },
   fred: {
-    title: 'Two Freds, three lines apart', place: 'Lake George, North Dakota', years: '1910–1920', cover: 'charles',
+    title: 'Two Freds, three lines apart', place: 'Lake George, North Dakota', years: '1910–1930', cover: 'charles',
     intro: 'Two neighboring households shared a surname. Both had a Fred and both seem to have had an Annie.',
     body: [
       'On April 27, 1910, a census taker in Lake George Township wrote down the names of two German-born farmers and their families. The handwriting is hard to make out. The line numbers help.',
       'On line 57, Fred is seven, born in North Dakota, and a son of Charley. Up a few lines is Annie, nineteen. On line 60, Fred is thirty-five, married to Martha, and raising three daughters. One looks to be another Annie, only six.',
       'Ten years later the census index puts a sixteen-year-old Fred C. with Charles Kriedeman and two other sons. The older Fred appears on a separate card with Martha. The age of the younger boy is off by a year across the two records, but the names of his brothers help identify him.',
-      'The evidence points to the younger Fred as the man who married Barbara Backmeier in 1929. The marriage index alone cannot tell us who his parents were.'
+      'The family traces this branch through Fredrick Kriedeman and Barbara Bachmeier. Their 1929 marriage entry spells her surname Backmeier. Is the groom the boy on Charles’s card?',
+      'In 1930 Fredrick and Barbara lived on a rented farm in Karlsruhe Township. He was 26, born in North Dakota, and both his parents were born in Germany. That fits the sixteen-year-old on Charles’s card ten years earlier. A record naming the groom’s parents would settle the question.'
     ],
-    images: ['fred','charles'],
+    images: ['fred','charles','karlsruhe'],
     links: [
       ['North Dakota Soundex · Fred W. and Martha’s household, 1920','https://archive.org/details/soundex1920nd024/page/n1372/mode/1up'],
-      ['North Dakota State Archives · Kriedeman and Backmeier, September 24, 1929','https://statemuseum.nd.gov/marriages/details?UNIQUE%20ID=8571a3fdfd2f11f19bbb00224843a3b6']
+      ['North Dakota State Archives · Kriedeman and Backmeier, September 24, 1929','https://statemuseum.nd.gov/marriages/details?UNIQUE%20ID=8571a3fdfd2f11f19bbb00224843a3b6'],
+      ['Germans from Russia Heritage Society · Barbara Bachmeier Kriedeman Mack, index p. 16','https://www.grhs.org/Documents/Uploads/obit_m_28_feb_2024.pdf#page=16']
     ]
   },
   almira: {
@@ -176,7 +184,8 @@ const stories = {
     body: [
       'Decades after the journey, James H. Stone spoke with Judge Bazel Harrison. His account puts twenty-one people on the road together, including Bazel, Martha, their daughter Almira and seven more of their children.',
       'The party reached Prairie Ronde on the evening of November 5, 1828. Stone says Sagamaw and other Potawatomi guided members of the party to the lake that came to bear Harrison’s name. The Kalamazoo Valley Museum describes a Potawatomi village of about 250 people a little over a mile west.',
-      'By 1850 Almira appears in Prairie Ronde as Almira Crose. The census lists her just below John Crose. The clearest link back to the girl in the wagon comes in an account of her father’s funeral in 1874. The county history names Almira as both Bazel’s daughter and John’s wife.'
+      'By 1850 Almira appears in Prairie Ronde as Almira Crose. The census lists her just below John Crose. The clearest link back to the girl in the wagon comes in an account of her father’s funeral in 1874. The county history names Almira as both Bazel’s daughter and John’s wife.',
+      'How does this family fit in? An early outline of the Greig family suggested that Minnie Crose was Maude Pursel’s mother. That relationship is unverified, and we haven’t established how Minnie was related to John and Almira. The Harrisons remain a research lead.'
     ],
     images: ['bazel','crose'],
     links: [
@@ -212,11 +221,28 @@ const stories = {
   }
 }
 
-// Each row follows the first person in the row above. Spouses appear alongside one another.
-// A final group of siblings represents children listed in a household, not an exhaustive list.
+// The starting generations come from the family. Keep living entries to names and relationships.
+const generations = {
+  scott: ['Scott Huston','Son','Ron Huston and Dorinda Kriedeman are Scott’s parents. His grandparents are Dan and Harriette on his father’s side, and Carl and Terry on his mother’s side.'],
+  ron: ['Ron Huston','Father','Ron is Scott’s father and the son of Dan E. Huston and Harriette Otwell.'],
+  dorinda: ['Dorinda Kriedeman','Mother','Dorinda is Scott’s mother and the daughter of Carl and Theresa “Terry” Kriedeman.'],
+  dan: ['Dan E. Huston','Paternal grandfather','Dan is Ron’s father. The family identifies George Dewey Huston and Velma Good Huston as Dan’s parents.'],
+  harriette: ['Harriette Otwell','Paternal grandmother','Harriette is Ron’s mother. She and Dan appear side by side in the 1949 Kansas State yearbook, tenth and eleventh from the left in the front row of the lower photo.'],
+  'carl-k': ['Carl Kriedeman','Maternal grandfather','Carl is Dorinda’s father. The family identifies Fredrick Kriedeman and Barbara Bachmeier as Carl’s parents. The Fred C. on the 1920 card is a probable match for Fredrick.'],
+  terry: ['Theresa “Terry” Kriedeman','Maternal grandmother','Terry is Dorinda’s mother. Her marriage to Carl Kriedeman appears in the North Dakota index under the name Theresa Dosch.']
+}
+const collegeGroup = ['Dan and Harriette · 1949 yearbook, p. 220','https://archive.org/details/royalpurple1949unse/page/n223/mode/1up']
+const marriageIndex = ['Carl and Terry · North Dakota marriage index','https://statemuseum.nd.gov/marriages/details?UNIQUE%20ID=7ef6186bfd2f11f19bbb00224843a3b6']
+const grandparentsSources = {
+  dan:collegeGroup, harriette:collegeGroup, 'carl-k':marriageIndex, terry:marriageIndex
+}
+
+// Sibling groups show the children in a particular source. A "match" row compares
+// identities across records, so it never gets a parent-child connector.
 const branches = {
   gowdy: {
     name: 'Gowdy', place: 'Ohio and Illinois', story: 'gowdy',
+    context: 'The Gowdys are a separate family line. This part of the tree follows the family history published in 1919.',
     note: 'The 1919 family history follows four generations. Carl was James Henry’s son. The name of Carl’s mother needs confirmation.',
     rows: [
       {pair: [
@@ -233,11 +259,14 @@ const branches = {
   },
   huston: {
     name: 'Huston', place: 'Smith Center, Kansas', story: 'smith',
+    recent: generations,
+    separateLabel: 'Dan’s parents · Family account',
+    separatePlace: 'Manhattan, Kansas',
     separate: [
-      ['velma','Velma Good Huston','1903–1995','Velma advised the Extension Club at Kansas State. She and George Dewey Huston are listed in the same plot at Sunset Cemetery. The records here leave their connection to the Smith Center household open.','club','velma'],
-      ['dewey','George Dewey Huston','1898–1929','Dewey played football at Kansas State and became a veterinarian. The city lists him in the same cemetery plot as Velma G. Huston. His obituary gives his mother’s initials as S. B.','dewey','kick']
+      ['velma','Velma Good Huston','1903–1995','The family identifies Velma as Dan’s mother and Scott’s great-grandmother. She advised the Extension Club at Kansas State and shares a cemetery plot with George Dewey Huston.','club','velma'],
+      ['dewey','George Dewey Huston','1898–1929','The family identifies Dewey as Dan’s father and Scott’s great-grandfather. Dewey’s obituary mentions two sons without giving their names. It calls his mother Mrs. S. B. Huston.','dewey','kick']
     ],
-    note: 'The 1900 census lists these six children of Howard. The relationship column describes each person in relation to the head of the household.',
+    note: 'The 1900 census lists these six children of Howard. The family’s connection to Scott is unconfirmed. The boy closest in age to George Dewey is listed as Frank D. in both the schedule and its index.',
     rows: [
       {pair: [
         ['howard','Howard Huston','Born 1857','Howard was born in Ohio. At age 43, he sold medicine in Kansas. He and Sarah told the census taker they had been married sixteen years.','smith'],
@@ -255,25 +284,44 @@ const branches = {
   },
   kriedeman: {
     name: 'Kriedeman', place: 'McHenry County, North Dakota', story: 'fred',
-    note: 'The 1920 index names three sons of Charles. Minnie was his wife in 1910. The census does not say whether she was the mother of each child.',
+    context: 'Scott’s maternal grandfather was Carl Kriedeman. Family accounts name Fredrick and Barbara as Carl’s parents. The dashed line marks a probable match between two records of Fred.',
+    note: 'The card identifies all three boys as Charles’s sons. Minnie appears as his wife in 1910. Her relationship to the boys is less certain.',
+    separateLabel: 'Next household in 1910 · A different Fred',
+    separate: [
+      ['older-fred','Fred W. Kriedeman','Age 35 in 1910','This is the other Fred. He and his wife Martha appear three lines below Charles’s young son. The census does not say how the two households were related.','fred'],
+      ['martha','Martha Kriedeman','Wife of Fred W.','Martha and the older Fred appear in household 17 with three daughters. Their neighbor Charles had a son also named Fred.','fred']
+    ],
     rows: [
       {pair: [
-        ['charles','Charles Kriedeman','Household 16','The 1910 sheet calls him Charley. Ten years later the index shortens his name to Chas. Both records put a son named Fred in his household.','fred'],
-        ['minnie','Minnie Kriedeman','Household 16','Minnie and Charley reported nineteen years of marriage in April 1910. On the same sheet the next household is headed by a different Fred.','fred']
+        ['charles','Charles Kriedeman','Father of the three boys','Charles was the father of Arthur, Fred and Edward. If Fred C. was Carl’s father, Charles was Scott’s great-great-grandfather. The 1910 census calls him Charley and the 1920 card uses Chas.','charles'],
+        ['minnie','Minnie Kriedeman','Charles’s wife in 1910','Minnie and Charles reported nineteen years of marriage in April 1910. The census identifies Fred as Charles’s son. It does not directly name his mother.','fred']
       ]},
-      {siblings: [
-        ['fred','Fred C. Kriedeman','Age 16 in 1920','Fred appears as a son on the index card. The connection to the Fred who married Barbara Backmeier in 1929 is probable.','charles'],
-        ['edward','Edward L. Kriedeman','Age 12 in 1920','Edward appears on the same card as Fred and Arthur. The index gives North Dakota as the birthplace of all three boys.','charles'],
-        ['arthur','Arthur Kriedeman','Age 18 in 1920','Arthur is the oldest of the three sons listed with Charles on the 1920 card.','charles']
+      {label: 'Charles’s sons on the 1920 card', siblings: [
+        ['arthur','Arthur Kriedeman','Age 18 in 1920','Arthur was Fred’s older brother. If Fred C. was Scott’s great-grandfather, Arthur was an uncle of Scott’s grandfather Carl. Arthur is the last son on the card.','charles'],
+        ['fred','Fred C. Kriedeman','Age 16 in 1920','Fred was Charles’s son and the middle brother on this card. He is probably the Fredrick who married Barbara Bachmeier. The family identifies that couple as the parents of Scott’s grandfather Carl.','charles'],
+        ['edward','Edward L. Kriedeman','Age 12 in 1920','Edward was Fred’s younger brother. If Fred C. was Scott’s great-grandfather, Edward was an uncle of Scott’s grandfather Carl. He was the youngest son on the card.','charles']
+      ]},
+      {match: 'Fred C. is probably the Fredrick below', pair: [
+        ['fredrick','Fredrick Kriedeman','Barbara’s husband','Family accounts identify Fredrick as Carl’s father and Scott’s great-grandfather. His age and his parents’ birthplaces fit Charles’s son, but we still need a record that names them.','karlsruhe'],
+        ['barbara','Barbara Bachmeier','Fredrick’s wife','Family accounts identify Barbara as Carl’s mother and Scott’s great-grandmother. She married Fredrick in 1929. The marriage index spells her surname Backmeier.','karlsruhe']
       ]}
     ]
   },
+  otwell: {
+    name: 'Otwell', place: 'Fayetteville, Arkansas', story: 'otwell',
+    context: 'Research lead · Harry shares a surname with Scott’s grandmother Harriette Otwell. Their relationship is unconfirmed.',
+    note: 'The patent identifies Harry by name and town. His relationship to the rest of the tree remains open.',
+    rows: [{pair: [
+      ['harry','Harry C. Otwell','Inventor','Harry patented an eye training device in 1966. He is very likely the eye specialist who advertised a clinic above Woolworth’s in 1937. Neither record identifies his relatives.','invention']
+    ]}]
+  },
   harrison: {
     name: 'Harrison', place: 'Prairie Ronde, Michigan', story: 'almira',
-    note: 'The 1880 county history names Almira as Bazel’s daughter and John Crose’s wife. The census places John and Almira in Prairie Ronde.',
+    context: 'Research lead · The Harrisons came up in the Gowdy and Greig research. Their connection to that family remains unconfirmed.',
+    note: 'The 1880 county history identifies Almira as Bazel’s daughter and John Crose’s wife. We still need records linking this couple to Minnie Crose and showing whether Minnie was Maude Pursel’s mother.',
     rows: [
       {pair: [
-        ['bazel','Bazel Harrison','Died 1874','Bazel described his family’s journey to Michigan in interviews with James H. Stone. The county history reproduced much of Stone’s account.','bazel'],
+        ['bazel','Bazel Harrison','Died 1874','Judge Bazel Harrison and Martha Stillwell brought their family to Prairie Ronde, Michigan, in 1828. Their daughter Almira married John Crose. The Crose name is what led us here.','bazel'],
         ['martha','Martha Stillwell','Died 1857','Stone’s account dates Martha’s wedding to March 17, 1790. She and her daughters rode together in a light wagon on the way to Michigan.','bazel']
       ]},
       {pair: [
@@ -282,4 +330,31 @@ const branches = {
       ]}
     ]
   }
+}
+
+// Curate matches by source. A surname alone is never used to infer a link.
+// Keys come from the branch above. Order controls the reading order in the viewer.
+const recordFamilies = {
+  house: {branch:'gowdy', context:'The photograph shows a Gowdy home. The book places John and Prudence on a different farm.'},
+  dewey: {branch:'huston', members:{dewey:'Student'}},
+  howard: {branch:'huston', members:{howard:'Father', sarah:'Wife', margie:'Daughter', paul:'Son', herbert:'Son', 'young-howard':'Son, age 5'}},
+  club: {branch:'huston', members:{velma:'Club adviser'}},
+  guards: {branch:'huston', members:{dewey:'Guard'}},
+  kick: {branch:'huston', members:{dewey:'Kicker'}},
+  bazel: {branch:'harrison', members:{bazel:'Judge'}},
+  line: {branch:'gowdy', members:{james:'Father of Carl', carl:'Son of James', nellia:'Carl’s wife', allen:'Carl and Nellia’s son'}},
+  fred: {branch:'kriedeman', focus:'fred', members:{charles:'Household 16', minnie:'Charles’s wife', fred:'Son, line 57', 'older-fred':'Neighbor, line 60', martha:'Fred W.’s wife'}},
+  invention: {branch:'otwell', members:{harry:'Inventor'}},
+  crose: {branch:'harrison', members:{almira:'Bazel’s daughter','john-crose':'Almira’s husband'}},
+  marquette: {branch:'huston', members:{velma:'Supervisor'}},
+  theater: {branch:'huston', members:{dewey:'Winning kick'}},
+  charles: {
+    branch:'kriedeman', focus:'fred', parent:'charles',
+    members:{charles:'Father, 53', arthur:'18', fred:'16', edward:'12'}
+  },
+  karlsruhe: {branch:'kriedeman', members:{fredrick:'Husband',barbara:'Wife'}},
+  farm: {branch:'gowdy', members:{john:'Husband',prudence:'Wife'}},
+  smith: {branch:'huston', members:{howard:'Father',sarah:'Wife',margie:'Daughter',paul:'Son',herbert:'Son','young-howard':'Son, age 5',frank:'Son',mary:'Daughter'}},
+  children: {branch:'huston', members:{frank:'Howard’s son',mary:'Howard’s daughter'}},
+  filters: {branch:'otwell', members:{harry:'Inventor'}}
 }
