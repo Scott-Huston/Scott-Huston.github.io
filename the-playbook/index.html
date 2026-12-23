@@ -2365,6 +2365,17 @@ button.wp-lead{min-width:0;width:100%;text-align:left;display:flex;justify-conte
 .wp-sheet .wp-tags{gap:6px}
 .wp-sheet .wp-tags button{white-space:normal;overflow-wrap:anywhere;background:var(--accent-soft);border-color:var(--accent-line);color:var(--lime)}
 .wp-sheet .wp-tags button:hover{background:var(--raised)}
+.wp-motion-list summary{font-size:13px;font-weight:600;color:var(--sky);cursor:pointer;padding:4px 0}
+.wp-motion-list p{margin:3px 0 6px}
+.wp-motion{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,60%);align-items:center;gap:8px;padding:5px 0;font-size:13px;overflow-wrap:anywhere}
+.wp-motion select{min-width:0;max-width:100%;font-size:13px;padding:8px 24px 8px 9px;text-overflow:ellipsis}
+.bookgrid .wp-motion{grid-template-columns:auto minmax(0,1fr)}
+@media(max-width:780px){
+ .wp-motion select{min-height:42px;font-size:16px}
+}
+@media(max-width:460px){
+ .wp-motion-list .wp-motion{grid-template-columns:minmax(0,1fr);gap:4px}
+}
 .wp-sheet b{color:var(--ink)}
 .wp-sheet .wp-undo{justify-self:start;padding-inline:0;color:var(--sky)}
 .wp-sheet,.wp-situations{scroll-margin-top:12px}
@@ -2536,7 +2547,7 @@ button.wp-lead{min-width:0;width:100%;text-align:left;display:flex;justify-conte
 .cm-track{display:flex;height:7px;overflow:hidden;border-radius:3px;background:var(--comparison)}
 .cm-track i{background:var(--positive)}
 .cm-context b{color:#f0f6fa;font-weight:650}
-.cm-context{margin-top:1px}
+.cm-context{display:grid;gap:3px;margin-top:1px}
 .cm-unseen{padding-block:9px}
 .cm-content,.cm-board{display:grid;gap:15px;font-size:14px;grid-template-columns:minmax(0,1fr)}
 .cm-controls{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -4503,6 +4514,28 @@ dialog.kick-panel{width:min(94vw,438px);border:1px solid #385572;border-top:4px 
 .watching .sideline-audible{display:none}
 @media(max-width:640px){
  .sideline-audible{min-height:40px;padding-inline:7px}
+}
+/* Keep the motion selector above the play lists, including on phones. */
+.motion-controls,.motion-controls label,.motion-controls label>span{display:flex;align-items:center;gap:7px}
+.motion-controls>button{flex-shrink:0}
+.motion-controls label{min-width:0;flex:1}
+.motion-controls label>span{color:var(--sky);font-size:13px;font-weight:650}
+.motion-controls select{width:100%;flex:1;min-height:33px;padding:5px 25px 5px 9px;font-size:13px;text-overflow:ellipsis}
+.motion-controls button.small{font-size:13px;min-height:33px;padding:6px 10px;white-space:normal}
+.motion-controls.selected select,.motion-controls [aria-pressed=true]{color:var(--accent);border-color:var(--accent-line);background-color:var(--accent-soft)}
+.motion-missing{display:flex;justify-content:space-between;gap:7px;align-items:center;font-size:12px;color:#c3d1df}
+.motion-missing .small{font-size:12px;min-height:34px;padding:6px 7px;white-space:normal}
+.watching .motion-controls{pointer-events:none}
+@media(max-width:640px),(pointer:coarse){
+ .motion-controls select,.motion-controls button.small,.motion-missing .small{min-height:44px}
+ .motion-controls select{font-size:16px}
+ .motion-controls label>span{gap:4px}
+}
+@media(max-width:365px){
+ .motion-controls{gap:5px}
+ .motion-controls label>span svg{display:none}
+ .motion-controls button.small{padding-inline:6px}
+ .motion-controls select{padding-left:6px}
 }
 /* The recap scrolls between the team heading and the offseason actions. */
 dialog.season-review[open]{
@@ -13688,12 +13721,24 @@ function current(f){
 // The public breakdown counts actual calls, including clock situations.
 // Keep it separate from the weighted, situational rows used by the AI.
 const blankMix=()=>({offense:0,run:0,pass:0,action:0,defense:0,man:0,zone:0,single:0,split:0,blitz:0});
+// Only chart snaps with an explicit motion reading. Older logs have no
+// reading, and an empty backfield by itself tells us nothing about motion.
+const blankMotion=()=>({snaps:0,moving:0,set:0,jet:0,orbit:0,return:0,short:0,trade:0,shift:0});
+function chartMotion(m,motion){
+ if(motion===null){m.snaps++;return;}
+ if(!motion||!Object.hasOwn(window.Motion.labels,motion.key)||typeof motion.moving!=='boolean')return;
+ m.snaps++;
+ m[motion.key]=(m[motion.key]||0)+1;
+ if(motion.moving)m.moving++;
+ else m.set++;
+}
 const man=new Set(['man','one','zero','blitz','bracket']);
 const zone=new Set(['cover3','front','quarters','palms','six','tampa','simPressure','fireZone','fireTwo']);
 const blitz=new Set(['blitz','zero','fireZone','fireTwo']);
-function observe(e,offense,defense){
+function observe(e,offense,defense,motion){
  if(!e.call||e.noSnap||skip.has(e.call)||e.call==='kickoff')return;
  if(offense){
+  chartMotion(motion,e.motion);
   offense.offense++;
   if(window.Engine.isDesignedRun(e))offense.run++;
   else{
@@ -13713,20 +13758,21 @@ function observe(e,offense,defense){
   if(blitz.has(key))defense.blitz++;
  }
 }
-function mix(f,team=f.club,g,scope='season'){
+function breakdown(f,team=f.club,g,scope='season'){
  const gameOnly=scope==='game',book=!gameOnly&&current(f)?.[team];
- const total={...blankMix(),...book?.mix};
+ const total={calls:{...blankMix(),...book?.mix},motion:{...blankMotion(),...book?.motion}};
  if(!g?.log?.length)return total;
  const us=g.club||f.club;
  if(team!==us&&team!==g.opp)return total;
  if(!gameOnly&&(g.scenario||g.exhibition||f.exhibition||f.phase==='offseason'||
     g.seasonYear!=null&&g.seasonYear!==f.year||book?.mixWeeks&(1<<(g.week||f.week))))return total;
  for(const e of g.log){
-  if(e.pos===team)observe(e,total,null);
-  else if(e.pos===us||e.pos===g.opp)observe(e,null,total);
+  if(e.pos===team)observe(e,total.calls,null,total.motion);
+  else if(e.pos===us||e.pos===g.opp)observe(e,null,total.calls);
  }
  return total;
 }
+function mix(...args){return breakdown(...args).calls;}
 // The Stats week guard calls this once after the game has been played.
 function record(f,g){
  if(!g.done||!g.log?.length||g.scenario||f.exhibition||g.exhibition||
@@ -13736,6 +13782,7 @@ function record(f,g){
  for(const t of teams){
   const book=data[t]??={games:0,snaps:0,rows:{}};
   book.mix??=blankMix();
+  book.motion??=blankMotion();
   // The completed game can still be open for review after advance.
   book.mixWeeks=(book.mixWeeks||0)|(1<<(g.week||f.week));
   book.games++;
@@ -13745,7 +13792,7 @@ function record(f,g){
  for(const e of g.log){
   if(!teams.includes(e.pos))continue;
   const book=data[e.pos],opponent=e.pos===teams[0]?teams[1]:teams[0];
-  observe(e,book.mix,data[opponent].mix);
+  observe(e,book.mix,data[opponent].mix,book.motion);
   const i=index(e);
   if(i<0)continue;
   add(book.rows[context(e)]??=blank(),i,1);
@@ -13980,7 +14027,7 @@ function report(f,team=f.club){
   summary:top?.summary||(snaps?'No strong tendency in comparable situations yet.':'No completed games on tape yet.'),
   counter:top?.counter||'Recent games count more. Opponents also study the current drive.'};
 }
-return {record,snapshot,adjust,adjustOffense,report,mix,index,context,cushion,passRead,verticalRead};
+return {record,snapshot,adjust,adjustOffense,report,mix,breakdown,index,context,cushion,passRead,verticalRead};
 })();
 
 // On-field personnel. Decisions depend on the current snap, never on how
@@ -22077,6 +22124,7 @@ window.RunGame=(()=>{
   }
   e.runSide=e.path==='bend'?-1:1;
   value+=.017*leadBlock(e,off,def,a,b);
+  if(e.motion)value+=MotionEffects.runFit(e,off,def);
   // A bend avoids the default right A-gap pressure. A selected
   // backside pressure can still meet the cutback.
   const fit=e.path==='bend'?0:pressureFit(e,false,key==='trap'||e.path==='bounce');
@@ -23923,6 +23971,8 @@ function look(g,call,read,unit,selection,formation){
  return {...read,corners:settings,press:values.every(c=>c.press)||!!read.press&&values.some(c=>c.press)};
 }
 function shown(e,role,physical=false){
+ // The moving slot has already left his original press landmark.
+ if(e?.motion?.moving&&e.motion.role===role)return false;
  const read=e?.look;
  if(!read||read.show==='bail'||read.cornerDepth||e.invert||e.bail)return false;
  const receiver=physical&&e.swapWide&&['10','11','12'].includes(e.offPack||'11')?swap(role):role;
@@ -23985,7 +24035,7 @@ function edge(e,k){
  return lane(e.branch||e.call,k)*(setting.leverage==='inside'?1.5:-1.5)||0;
 }
 const delay=(e,k)=>e?.presses?.[k]?.delay||0;
-return {allowed,roles,covered,leverage,look,shown,resolve,edge,delay};
+return {allowed,roles,covered,leverage,lane,look,shown,resolve,edge,delay};
 })();
 
 // Live-ball scrimmage fouls. Selecting a possible infraction, checking it
@@ -24228,7 +24278,9 @@ window.Exertion=(()=>{
  function distance(m,role,end=m.finish,pursuit=1){
   if(!m.p[role])return 0;
   const split=min(end,m.arrival);
-  return sample(m,role,0,split)+sample(m,role,split,end)*pursuit;
+  // Include the receiver's pre-snap travel and the defender who tracks him.
+  const before=m.motionDuration?sample(m,role,-m.motionDuration,0):0;
+  return before+sample(m,role,0,split)+sample(m,role,split,end)*pursuit;
  }
  // Simulation weights. Starting and stopping costs a little even on a
  // hitch. Sustained sprinting beyond the first ten yards costs more.
@@ -24249,6 +24301,12 @@ window.Exertion=(()=>{
     if(!m.routesByRole[role]||role==='RB'&&(e.pickup||e.protect||e.conflict))continue;
     work[role]=travel(role)+(e.complete&&role===e.target?1.8:0);
    }
+  }
+  // On a run, blockers normally use the engine's flat workload. Charge the
+  // moving blocker for his extra path without counting the carry twice.
+  if(run&&e.motion&&m.motionDuration&&e.motion.role!==e.target){
+   const role=e.motion.role;
+   work[role]=1+effort(sample(m,role,-m.motionDuration,0))-effort(0);
   }
   for(const role of secondary){
    if(role==='LB'&&(e.blitz||e.pressureCall)||role==='MLB'&&e.def==='zero')continue;
@@ -24315,6 +24373,230 @@ window.HurryPersonnel=(()=>{
   return beforeWarning(g)?5:3;
  }
  return {previous,retain,changed,delay,beforeWarning};
+})();
+
+// Model only a single off-ball receiver. NFL 2026 rules 7-4-7, 7-4-8
+// and 7-5-1. After the formation sets, movement at the snap is lateral.
+// https://media.nfl.com/content/dam/communications/Official%20Playing%20Rules/2026%20Official%20Playing%20Rules.pdf#page=35
+window.Motion=(()=>{
+ 'use strict';
+ const labels={jet:'Jet',orbit:'Orbit',return:'Return',short:'Short',trade:'TE trade',shift:'Wide shift'};
+ // Animation uses the full path. Only part of the movement adds time
+ // to the offense's ordinary cadence. Both timings are game estimates.
+ const durations={jet:1.55,orbit:2.15,return:3.05,short:1.1,trade:5.15,shift:2.65};
+ // Cross the formation only where the slot can carry out a sweep fake
+ // without also needing to reach a target landmark on the starting side.
+ const sweep=new Set(['zone','power','duo','outside','trap','draw','zoneRead','glance',
+  'qbPower','qbDraw','stickDraw','paYankee','screen','texas','hbChoice','sluggo']);
+ function pick(g,call,key,unit){
+  if(typeof key!=='string'||!Object.hasOwn(labels,key)||g.empty||g.isTry||g.pendingConversion)return null;
+  const pack=g.offPack||'11',trade=key==='trade';
+  // A null concept is the formation preview. Validate the exact call
+  // again before the snap, including the personnel on the field.
+  if(call!=null){
+   if(!Engine.canFlip(call)||call==='qbSneak')return null;
+   const packs=Engine.callPacks[call];
+   if(packs&&!packs.includes(pack)||call==='verts'&&!['10','11','12'].includes(pack)||
+     call==='dagger'&&!['10','11','12','13'].includes(pack))return null;
+   if((key==='jet'||key==='orbit')&&!sweep.has(call))return null;
+  }
+  const wing=trade||pack!=='10'&&pack!=='11';
+  let role='S';
+  if(wing){
+   if(!trade&&key!=='short'&&key!=='shift')return null;
+   if(pack==='11'||pack==='21'){
+    // The primary TE covers the end of the line on these calls. Leave
+    // him in place. In 12/13 the second TE is the off-ball wing instead.
+    if(['boot','power','duo','outside'].includes(call)||Concepts.passes[call]?.fake)return null;
+    role='TE';
+   }else if(pack!=='12'&&pack!=='13')return null;
+  }
+  if(unit&&unit[role]?.pos!==(wing?'TE':'WR'))return null;
+  // S and TE keep their jobs through the X/Z swap. Direction is authored
+  // for an unflipped play. The engine and renderer each mirror it once.
+  const dir=trade?(role==='S'?-1:1):(key==='return'||role==='TE'?-1:1);
+  return {key,role,dir,moving:!trade&&key!=='shift',duration:durations[key],delay:key==='jet'||key==='short'?1:2};
+ }
+ const options=(g,call,unit)=>Object.keys(labels).filter(key=>pick(g,call,key,unit));
+ const clamp=u=>Math.max(0,Math.min(1,u));
+ const smooth=u=>u*u*(3-2*u);
+ // Accelerate from rest for the first 60% and carry the same lateral
+ // velocity past the snap. The return turn and the set both brake to zero.
+ const launch=u=>u<.6?u*u/.84:(u-.3)/.7;
+ const mix=(a,b,u)=>a+(b-a)*u;
+ // Input is the installed, unmirrored alignment in yards. t is in seconds
+ // from the snap, with a short follow-through for the receiver's release.
+ function path(m,p){
+  if(!m||!Object.hasOwn(labels,m.key)||!p?.[m.role])return null;
+  const {key,role,dir,duration}=m;
+  const [x,y]=p[role],under=p.QB[0]>-3;
+  const trade=key==='trade';
+  // The second TE stacks behind the right wing in condensed sets.
+  const from=trade?[role==='S'?-3.45:-2.35,-dir*9.65]:key==='shift'?[x,y-dir*3.4]:[x,y];
+  function at(t){
+   const u=Math.max(0,1+Math.min(t,.35)/duration);
+   // Shift inward from a wider split, then spend the last second at
+   // the ordinary alignment so every route and blocking job is intact.
+   if(key==='shift')return [x,mix(from[1],y,smooth(clamp((t+duration)/(duration-1))))];
+   if(trade){
+    // Enter the new wing alignment from the opposite side and hold
+    // for a full second. Pass behind an under-center QB, in front of
+    // a gun QB. The wing widens slightly to clear the existing end.
+    const step=smooth(clamp((t+duration)/(duration-1)));
+    const lane=under?-4.18:-3.32;
+    const depth=mix(from[0],lane,smooth(clamp(step*7)));
+    return [mix(depth,Math.min(x,-2.05),smooth(clamp((step-.79)/.21))),mix(from[1],y+dir*1.3,step)];
+   }
+   const room=Math.min(5.2,Math.abs(y)-6.15);
+   if(key==='return'){
+    const inward=smooth(clamp(u/.54)),outward=launch(Math.max(0,(u-.54)/.46));
+    return [x,y+room*(inward-.86*outward)];
+   }
+   if(key==='short')return [x,y+dir*Math.min(3.1,.68*room)*launch(u)];
+   // Jet approaches the handoff point. Orbit continues behind the
+   // deepest back. Both level out before the ball moves.
+   // https://blogs.usafootball.com/blog/1635/send-your-offense-into-orbit-with-misdirection
+   const orbit=key==='orbit',lane=orbit?-8.05:under?-4.1:-3.18;
+   return [mix(x,lane,smooth(clamp(u/.88))),mix(y,orbit?-1.85:-2.7,launch(u))];
+  }
+  return {from,snap:at(0),duration,at};
+ }
+ return {labels,options,pick,path};
+})();
+
+// FTN Data via nflverse, 2025 regular-season runs and dropbacks
+// (CC BY-SA 4.0). 55% used motion, 68% on play action and 22% in
+// no-huddle. The tiers, decay and movement mix are simulation choices.
+// https://nflreadr.nflverse.com/reference/load_ftn_charting.html
+// https://www.pff.com/news/nfl-pre-snap-motion-usage-reaches-new-highs-across-the-nfl
+window.MotionCPU=(()=>{
+ 'use strict';
+ // Shrink last season's team tendency toward the league average. A new
+ // coordinator brings his own preferences instead of inheriting the old one.
+ const prior={MIA:.11,SF:.11,ATL:.11,LA:.11,NYJ:.05,TB:.05,NO:.05,BUF:.05,JAX:.05,DET:.05,DAL:.05,
+  KC:-.05,CLE:-.05,PHI:-.05,DEN:-.05,ARI:-.11,CAR:-.11,TEN:-.11,NYG:-.11};
+ function choose(g,choice,formation={},a={}){
+  const k=choice.k;
+  if(!g.seasonYear||g.scenario||g.done||g.pendingKickoff||g.pendingFlag||g.pendingConversion||
+     g.untimed||g.empty||choice.empty||formation.empty||!Engine.canFlip(k)||!window.Motion||!window.Rotation)return null;
+  const hurry=(g.tempo||Engine.autoTempo(g))==='hurry';
+  const late=(g.q===2||g.q>=4)&&g.time<=120;
+  // A stopped clock leaves room to move before the snap. Never delay
+  // a last play, a late running clock, or a strategic kick or spike.
+  if(late&&(g.time<=9||g.running&&g.time<=45))return null;
+  if((g.down===4||late&&g.time<=45)&&Engine.strategy(g))return null;
+  // With the clock running in no-huddle, keep only the short lead-ins.
+  // The tight end needs time to cross and reset for a full second.
+  const quick=hurry&&g.running;
+  const keys=Motion.options(g,k,a).filter(key=>!quick||key==='short'||key==='jet');
+  if(!keys.length)return null;
+  const own=!g.background&&g.pos===g.club;
+  const hired=own?g.hires?.OC:g.rivalStaff?.[g.pos]?.OC;
+  const history=hired?0:(prior[g.pos]||0)*.65**Math.max(0,g.seasonYear-2026);
+  const staff=window.Staff?.team(g.background&&g.hires?{...g,hires:null}:g,g.pos);
+  const plan=Concepts.planFor(g,false);
+  const wide=staff?.wide||plan==='option',timing=staff?.quick||plan==='quick';
+  const run=Engine.isDesignedRun({call:k}),concept=Concepts.passes[k];
+  const fake=k==='boot'||concept?.fake,screen=k==='screen'||concept?.timing==='screen';
+  const slot=choice.feature==='S'||own&&Engine.weekIntent(g,'offense')==='slot'&&a.S?.pos==='WR';
+  // Read the huddle only. These two draws are separate from the call,
+  // opposing coverage, defender reactions and all play outcome draws.
+  const bias=history+(wide?.08:timing?.035:plan==='air'?-.03:0)+(slot?.06:0);
+  const script=(g.q===1?.04:g.q===4?-.03:0);
+  const rate=(fake?.77:screen?.80:run?.635:.62)+bias+script;
+  const chance=quick?.4+bias/2:late||hurry?.62+bias/2:rate;
+  if(Rotation.seriesRoll(g,0x4d4f0000+g.log.length)>=Math.min(.90,chance))return null;
+  // With an off-ball TE in place of a slot WR, mix in a short release
+  // and a same-side reset more often than a full cross-formation trade.
+  const ground=plan==='ground'||fake;
+  const heavy=['12','13','21'].includes(g.offPack);
+  const weights=heavy?{short:3,shift:2.75,trade:ground?2:1.5}:{
+   jet:run||fake?3:1,
+   orbit:wide||k==='glance'||k==='zoneRead'?3:1,
+   return:slot||timing?4:2,
+   short:hurry||screen||slot?5:run?1:3,
+   shift:1.8,
+   trade:choice.chip||slot?.25:ground?1:.55
+  };
+  let draw=Rotation.seriesRoll(g,0x4d500000+g.log.length)*keys.reduce((n,key)=>n+weights[key],0);
+  for(const key of keys)if((draw-=weights[key])<0)return Motion.pick(g,k,key,a);
+  return null;
+ }
+ return {choose};
+})();
+
+// Motion can reveal a matchup, pull support away from a run, or move a
+// blocker across the formation. The probabilities and grades below are
+// simulation choices. A defender following isn't proof of man coverage.
+// https://blogs.usafootball.com/blog/7133/implementing-motion-with-rpo-s
+// https://www.theringer.com/2018/10/30/nfl/jet-sweep-motion-play-rams-chiefs-offenses
+// https://blogs.usafootball.com/blog/1635/send-your-offense-into-orbit-with-misdirection
+window.MotionEffects=(()=>{
+ 'use strict';
+ const man=dc=>['man','one','zero','blitz'].includes(dc);
+ const bound=(x,n)=>Math.max(-n,Math.min(x,n));
+ // Use one pair of draws per down, across formation flips, calls and
+ // motion choices. Expose only observable movement and the QB's diagnosis.
+ function response(m,dc,look,reads,draw){
+  const matched=man(dc);
+  const roll=draw(),diagnose=draw();
+  const reaction=roll<(matched?.68:.17)?'track':roll<(matched?.84:.75)?'bump':'hold';
+  const defender=m.role==='TE'?'SS':'NB';
+  const clear=.76+bound((reads-76)*.009,.18)-(look?.show?.12:0);
+  const lean=reaction==='hold'||diagnose>clear?'':reaction==='track'?'man':'zone';
+  return {...m,reaction,defender,lean};
+ }
+ // Recognition influences decisions and the existing disguise hitch.
+ // Neither a correct nor an incorrect cue changes throwing accuracy.
+ function read(e){
+  const guess=e.motion?.lean;
+  return !guess?0:(guess==='man')===man(e.def)?4:-6;
+ }
+ const sweep=m=>m.key==='jet'||m.key==='orbit';
+ function release(e,role,off,def){
+  const m=e.motion;
+  if(!m.moving||role!==m.role||sweep(m))return 0;
+  // The right wing in 21 and the slot on the left release in opposite
+  // directions on the drags in mesh and the flat routes on slant.
+  const call=e.branch||e.call,wing=role==='TE';
+  const lane=wing?(call==='mesh'?-1:call==='slant'?1:0):window.Press?.lane(call,role)||0;
+  const path=lane*m.dir*(wing?1:-1);
+  const shade=e.look?.corners?.[m.defender]?.leverage||window.Press?.leverage(e.look);
+  const shaded=shade==='inside'?1:shade==='outside'?-1:0;
+  const tracked=m.reaction==='track';
+  const quick=bound((off(role,'quickness')-def(m.defender,'quickness'))*.1,1.5);
+  const trail=tracked?(man(e.def)?2:1)+quick:m.reaction==='bump'?-1:0;
+  const edge=trail+path*2+lane*shaded*(tracked?.75:1.5);
+  return edge*(e.bracket===role?.45:1);
+ }
+ function exposure(e){
+  // A bad diagnosis can delay the QB. Don't assess a second hitch for
+  // the same rotation. A correct clue can speed up a pressure answer.
+  const cue=read(e);
+  if(e.disguiseHitch||!cue)return 0;
+  if(cue<0)return .014;
+  return e.blitz||e.pressureCall?-.012:0;
+ }
+ // Work in authored coordinates before flipEvent restores physical sides.
+ // A bump widens the fit more than one defender running with a decoy.
+ function runFit(e,off,def){
+  const m=e.motion,track=m.reaction==='track',bump=m.reaction==='bump';
+  const same=m.dir===e.runSide,wide=e.path==='bounce'||e.keep;
+  // A wide reset retains the ordinary blocking surface. Only the
+  // cross-formation TE trade puts an extra body on the new edge.
+  if(!m.moving){
+   if(m.key!=='trade'||!e.runSide)return 0;
+   const block=bound((off(m.role,'block')-def(m.dir>0?'LE':'RE','runStop'))*.012,.25);
+   return same?(bump?-.15:track?.08:.44)+block:bump?.21:-.16;
+  }
+  if(!track&&!bump)return wide&&sweep(m)?-.23:0;
+  const speed=bound((off(m.role,'speed')-def(m.defender,'speed'))*.01,.14);
+  const pull=(bump?.59:.31)+speed;
+  if(!e.runSide)return sweep(m)&&bump?.18:0;
+  const threat=m.key==='orbit'?1.09:m.key==='jet'?1:m.key==='short'?.5:.34;
+  return (same?-.72:1)*pull*threat-(wide&&sweep(m)?.23:0);
+ }
+ return {response,read,release,exposure,runFit};
 })();
 
 /* Rules and outcomes only. All mutable game state is plain JSON.
@@ -24405,6 +24687,7 @@ window.Engine = (function () {
     for(const k of ['stuntSide','stuntCall','trapSide'])if(e[k])out[k]=flipText(e[k]);
     for(const k of ['scrambleSide','escapeSide','runSide'])if(e[k])out[k]=-e[k];
     for(const k of ['pressureGap','secondGap'])if(e[k])out[k]=window.PressurePath?.flip(e[k])??e[k];
+    if(e.motion?.defender)out.motion={...e.motion,defender:flipRole(e.motion.defender)};
     if(e.runFit)out.runFit={...e.runFit,side:-e.runFit.side};
     if(e.look?.corners)out.look=flipLook(e.look);
     if(e.presses)out.presses=Object.fromEntries(Object.entries(e.presses).map(([k,v])=>
@@ -24932,16 +25215,33 @@ window.Engine = (function () {
     }
     return publicLook(g,playKey,read,g.empty||cpu?.empty,lineups?.[other(g)],formation);
   }
+  function motionResponse(g,m,dc,look,a){
+    return MotionEffects.response(m,dc,look,grade(g,a.QB,'reads'),random(hash(g.seed+':motion:'+g.log.length)));
+  }
+  function motionLook(g,call,lineups={},key=g.motion){
+    if(!key||g.done||g.pendingKickoff||g.pos!==g.club||!window.MotionEffects)return null;
+    const a=lineups[g.pos]||{},m=window.Motion?.pick?.(g,call,key,a);
+    if(!m)return null;
+    const read=presnap(g,call,lineups);
+    const look=publicLook(g,call,read,false,lineups[other(g)],g);
+    return motionResponse(g,m,read.dc,look,a);
+  }
   const playRng=g=>random(hash(g.seed+':play:'+g.log.length));
   const weeklyPriority=(g,id)=>random(hash(g.seed+':priority:'+g.pos+':'+id))();
   // Full fixtures choose strength before seeing the defense's call. The
   // preview reads the same call sheet without consuming any gameplay draws.
-  function cpuFormation(g,lineups={},choice) {
+  function cpuFormation(g,lineups={},choice,tempo) {
     const formation={flip:false,swapWide:false,empty:false};
     if(!g.seasonYear||g.scenario||g.done||g.pendingKickoff)return formation;
     const a=lineups[g.pos]||{},defense=lineups[other(g)]||{};
     const b=window.Rotation?.preTravel?.(defense)??defense;
-    const {k,feature,chip,matchup,empty}=choice??offensiveCall(g,a,b,playRng(g));
+    choice??=offensiveCall(g,a,b,playRng(g));
+    const {k,feature,chip,matchup,empty}=choice;
+    function finish(){
+      const motion=a.QB&&window.MotionCPU?.choose?.({...g,empty:!!empty,tempo:tempo||autoTempo(g)},choice,formation,a);
+      if(motion)formation.motion=motion;
+      return formation;
+    }
     formation.empty=!!empty;
     if(!canFlip(k))return formation;
     const own=g.pos===g.club&&!g.background;
@@ -24975,7 +25275,7 @@ window.Engine = (function () {
       const {left,right}=protection(g,a,b,k);
       if(left!==right)formation.flip=left<right;
     }
-    if(!canSwapWide(k,g.offPack)||a.X?.pos!=='WR'||a.Z?.pos!=='WR')return formation;
+    if(!canSwapWide(k,g.offPack)||a.X?.pos!=='WR'||a.Z?.pos!=='WR')return finish();
     // The designated player gets the route, not a guaranteed throw. Otherwise
     // the staff can move a second outside option onto a softer corner.
     const focus=own&&g.featureId?window.Formations.focusRole(g,a):feature;
@@ -24986,7 +25286,7 @@ window.Engine = (function () {
       const chance=.30+.014*(scout(a.Z)-scout(a.X))+.16*emphasis+.005*(78-corner);
       formation.swapWide=random(hash(g.seed+':swapWide:'+g.pos+':'+g.log.length))()<clamp(chance,.06,.68);
     }
-    return formation;
+    return finish();
   }
   const cpuFlip=(g,lineups,key)=>cpuFormation(g,lineups,key?{k:key}:undefined).flip;
   const cpuSwapWide=(g,lineups)=>cpuFormation(g,lineups).swapWide;
@@ -25329,7 +25629,7 @@ window.Engine = (function () {
     if(c.wet&&g.down===2)return 'A slick ball makes catches harder. A short throw limits the risk.';
     return '';
   }
-  function runoff(g,call,tempo='normal',unit,record) {
+  function runoff(g,call,tempo='normal',unit,record,motionKey=g.motion) {
     if (!g.running) return 0;
     // 2025 nflverse regular-season gaps average about 38 seconds between
     // live snaps including the previous play, even after first downs.
@@ -25340,7 +25640,13 @@ window.Engine = (function () {
     const extra=window.HurryPersonnel?.delay(g,call,tempo,unit)||0;
     const seconds=Math.min(limit,delay+extra);
     if(record&&seconds>delay)record.substitutionSeconds=seconds-delay;
-    return seconds;
+    // The normal NFL huddle interval above already includes motion.
+    // Only a hurried cadence needs extra time. A null call checks the
+    // fastest possible snap, including the option to skip movement.
+    const motion=call&&tempo==='hurry'&&motionKey&&window.Motion?.pick?.(g,call,motionKey,unit);
+    const cost=motion?Math.min(motion.delay,limit-seconds):0;
+    if(record&&cost)record.motionSeconds=cost;
+    return seconds+cost;
   }
   function nick(p,role){
     const name=p?.name?.trim().replace(/(?:^|,?\s+)(?:[JS]r|II|III|IV|V)\.?$/i,'');
@@ -25605,7 +25911,7 @@ window.Engine = (function () {
     const fitRate=glance?{cover3:.48,quarters:.52,front:.72,tampa:.19,man:.39,blitz:.56,six:.51,one:.48,zero:.98}:
       {cover3:.38,quarters:.35,front:.62,tampa:.42,man:.24,blitz:.99,six:.47,one:.19,zero:.99};
     e.fits=r()<fitRate[e.def]||!!e.pressureCall&&role==='LB'||!!(role==='LB'?e.pressureGap:e.secondGap);
-    e.misread=r()<clamp(.136+(assigned(g,b[role],'runStop',role)-assigned(g,a.QB,'reads','QB'))*.004,.04,.32);
+    e.misread=r()<clamp(.136+(assigned(g,b[role],'runStop',role)-assigned(g,a.QB,'reads','QB')-(e.motion?MotionEffects.read(e):0))*.004,.04,.32);
     const pass=e.fits!==e.misread;
     e.branch=pass?(glance?'slant':'stick'):(glance?'zone':'qbDraw');
     core(g,e,r,a,b,field,assigned);
@@ -25617,7 +25923,7 @@ window.Engine = (function () {
   function core(g,e,r,a,b,field,assigned) {
     // A pre-snap motion read belongs to this QB and this formation only.
     // Apply it once to recognition, never to accuracy or the snap's draw.
-    const motion=g.shiftRead&&e.empty&&!isDesignedRun(e)&&!g.background&&g.pos===g.club?
+    const motion=e.motion?MotionEffects.read(e):g.shiftRead&&e.empty&&!isDesignedRun(e)&&!g.background&&g.pos===g.club?
       window.PreSnapShift?.effect?.(g,e,a)??0:0;
     const off=(k,skill)=>assigned(g,a[k],skill,k)+(k==='QB'&&skill==='reads'?motion:0);
     const def=(k,skill)=>assigned(g,b[k],skill,k);
@@ -25722,7 +26028,8 @@ window.Engine = (function () {
       const plan=window.Staff?.runEdge(g,e,k)??0;
       const kind=e.keep?'keep':pull?'power':draw?'draw':'zone';
       const baseFit=window.RunGame.pressureFit(e,draw,pull);
-      const fit=(window.PressureRun?.fit?.(g,e,a,b,assigned,kind,baseFit)??baseFit)+(window.Fronts?.run?.(e,kind)??0);
+      const fit=(window.PressureRun?.fit?.(g,e,a,b,assigned,kind,baseFit)??baseFit)+(window.Fronts?.run?.(e,kind)??0)
+        +(e.motion?MotionEffects.runFit(e,off,def):0);
       const delayed=e.stuntCheck?(draw?.9:attackedRight===(e.stuntSide==='right')?.48:.07):0;
       const rush=clamp(edge+leverage-damp*8+personnel+keeperEdge+plan+fit+delayed+(window.GoalLine?.runFit(e)||0),-4,4);
       const stopper=e.keep||blitz?'LB':inside;
@@ -25752,8 +26059,10 @@ window.Engine = (function () {
     if(press&&!e.isTry&&(e.look.press||e.look.corners))
       press.resolve(g,e,a,b,random(hash(g.seed+':press:'+e.i)),off,def);
     const shown=role=>press?press.shown(e,role):e.look.press;
-    const technique=press&&(e.presses||e.look.corners);
-    const releaseEdge=role=>technique?press.edge(e,role):0;
+    const technique=press&&(e.presses||e.look.corners||e.motion);
+    // A shift that resets at the installed split still faces the jam.
+    const releaseEdge=role=>e.motion?.moving&&e.motion.role===role?
+      MotionEffects.release(e,role,off,def):technique?press.edge(e,role):0;
     const readOff=technique?(role,skill)=>off(role,skill)+(skill==='route'?releaseEdge(role):0):off;
     const fake=boot||!!passes[k]?.fake;
     const oc=window.Staff?.team(g,e.pos),dc=window.Staff?.team(g,other(g,e.pos));
@@ -25941,7 +26250,8 @@ window.Engine = (function () {
     // Bound the extra hitch to the same quarter-second used by the replay.
     const delay=e.presses&&!screen?Math.min(.24,press.delay(e,t)):0;
     const exposure=(fake?(e.bit?.023:.083+e.fakeRead*.04)+(k==='paYankee'?.029:k==='paLeak'?.019:0):
-      concept?.wait||(screen?-.09:quick?-.055:long?.075:hook?.028:0))+(e.disguiseHitch?.020:0)+delay*.09;
+      concept?.wait||(screen?-.09:quick?-.055:long?.075:hook?.028:0))+(e.disguiseHitch?.020:0)+delay*.09
+      +(e.motion&&!screen?MotionEffects.exposure(e):0);
     const protect=e.pickup?off('RB','pickup'):off('C','passSet');
     const crowd=window.HomeField?.pressure(g)||0;
     const slowCount=silentCount(g);
@@ -27245,7 +27555,11 @@ window.Engine = (function () {
     }
     choices=choices&&human&&!g.background?{...choices,play:e,drive:null}:null;
     const manual=managed&&!g.background&&human;
-    const formation=manual?g:managed&&prepared?prepared:cpuFormation(g,lineups,choice);
+    const formation=manual?g:managed&&prepared?prepared:cpuFormation(g,lineups,choice,tempo);
+    // Pinned calls preserve the saved variant, including a static call.
+    const motionKey=manual||managed&&prepared?formation.motion:formation.motion?.key;
+    const movement=motionKey&&!empty&&(!manual||call===k)&&window.MotionEffects&&
+      window.Motion?.pick?.(g,k,motionKey,a);
     if(!manual||call===k){
       if(formation.flip&&canFlip(k))e.flip=true;
       if(formation.swapWide&&canSwapWide(k,e.offPack))e.swapWide=true;
@@ -27285,7 +27599,7 @@ window.Engine = (function () {
     if(g.running && (!managed||!human) && urgency(g) &&
       (g.time<=18||g.time<=40&&!protectClock||g.time<=64&&k==='fg')) useTimeout(g,t);
     if(!g.scenario&&g.playoff&&e.q>4)e.weatherPlayoff=true;
-    e.runoff=endKick?Math.max(0,g.time-4):runoff(g,k,tempo,a,e);
+    e.runoff=endKick?Math.max(0,g.time-4):runoff(g,k,tempo,a,e,movement?.key||'');
     if(e.substitutionSeconds)g.pending+=t+' changes personnel (+'+e.substitutionSeconds+'s). ';
     g.time-=e.runoff;
     g.stats[t].top+=e.runoff;
@@ -27297,6 +27611,7 @@ window.Engine = (function () {
       const retry=e.noSnap&&e.penalty&&!e.penalty.live&&g.pos===t&&g.drive===e.drive&&!g.done;
       if(g.flip&&!(e.flip&&retry))g.flip=false;
       if(g.swapWide&&!(e.swapWide&&retry))g.swapWide=false;
+      if(e.noSnap)delete e.motion;
       e.out=e.oob;
       e.score={...g.score};
       e.detail=(g.pending+e.detail).trim();
@@ -27340,6 +27655,9 @@ window.Engine = (function () {
     else{
       // Run the original progression with the players actually doing each
       // job. The bracket follows the receiver even if he changed sides.
+      // Static snaps count in scouting. Old saves and non-scrimmage
+      // events have no motion field and stay out of that denominator.
+      if(window.MotionEffects&&canFlip(k))e.motion=movement?motionResponse(g,movement,dc,e.look,a):null;
       const attack=e.swapWide?{...a,X:a.Z,Z:a.X}:a;
       if(e.swapWide&&e.bracket)e.bracket=swapWideRole(e.bracket);
       if(e.flip)e.look=flipLook(e.look);
@@ -27468,7 +27786,7 @@ window.Engine = (function () {
     if(!extendPeriod(g,e))finishSnap(g,e,special,choices,lineups);
     return log();
   }
-  return {create,snap,penaltyChoice,conversionChoice,kickoff,suggest,timeout,film,tip,weatherEffects,fgChance,runoff,fatigue,autoTempo,profile,strategy,look,timingPeriod,clockFoul,
+  return {create,snap,penaltyChoice,conversionChoice,kickoff,suggest,timeout,film,tip,weatherEffects,fgChance,runoff,fatigue,autoTempo,profile,strategy,look,motionLook,timingPeriod,clockFoul,
     isRun,isDesignedRun,runPacks,callPacks,middle,backProtection,twoMinuteDrive,noTimeForScore,stuntAllowed,weekIntent,setWeekIntent,passDepth,
     canFlip,cpuFormation,cpuFlip,flipRole,flipText,flipEvent,pickupLoss,
     canSwapWide,cpuSwapWide,swapWideRole,swapWideEvent};
@@ -28930,6 +29248,76 @@ window.FieldTurf=(()=>{
  return {paint}
 })()
 
+// Authored field coordinates. The field mirrors the complete track, including
+// the defender's response, only after constructing the play.
+window.MotionField=(()=>{
+ 'use strict'
+ const {abs,min,max}=Math
+ const blend=(a,b,u)=>a+(b-a)*u
+ const clamp=n=>min(1,max(0,n))
+ const ease=u=>u*u*(3-2*u)
+ function build(motion,p,pressureGap){
+   if(!window.Motion?.labels[motion.key]||!p[motion.role])return
+   const path=Motion.path(motion,p)
+   if(!path)return
+   const {duration,from}=path,{role,key,defender,reaction,moving}=motion
+   const trade=key==='trade',shift=key==='shift',sweep=key==='jet'||key==='orbit'
+   const tracker=reaction==='track'&&p[defender]?defender:null
+   // A reset shift starts detached. Mirror the wider split first so the
+   // defender can return to his original shade for the set and release.
+   const anchor=shift?path.snap[1]:from[1]
+   // A trailing defender takes a beat to react and crosses above the box.
+   // On a trade, align him over the original wing before he travels.
+   function at(k,t){
+     t=max(-duration,t)
+     if(k===role)return path.at(t)
+     const [x,y]=p[k]
+     if(k===tracker){
+       const start=trade?from[1]*.9:y
+       const u=ease(clamp((t+duration-.12)/.71))
+       const lateral=path.at(max(-duration,min(0,t-.16)))[1]-anchor
+       const width=start+lateral*.88
+       const depth=trade?7.65:shift?x:
+         blend(x,max(x,6.05),u*clamp(abs(lateral)/6.4))
+       return [depth,width]
+     }
+     if(reaction==='bump'&&(k===defender||k==='LB'||k==='MLB')){
+       // Adjacent zone defenders pass the route across instead of chasing
+       // it. A mugged linebacker or a called pressure lane stays put.
+       if(k!==defender&&(x<2||pressureGap))return p[k]
+       const lateral=path.at(max(-duration,min(0,t-.2)))[1]-anchor
+       const step=2.15*Math.tanh(lateral/4)*(k===defender?1:.64)
+       return [x+abs(step)*.18,y+step]
+     }
+     return p[k]
+   }
+   function alignment(t){
+     const positions={...p}
+     for(const k of [role,defender,'LB','MLB'])if(p[k])positions[k]=at(k,t)
+     return positions
+   }
+   return {role,key,duration,at,alignment,snap:alignment(0),tracker,sweep,moving}
+ }
+ // The runner threatens the far edge as a decoy. Orbit goes behind the
+ // back and quarterback. Jet cuts across the front of the exchange.
+ function sweepRoute(m){
+   return m.key==='orbit'?[[-7.9,4.8],[-5.5,10.5],[-1.6,16]]:
+     [[m.snap[m.role][0],3.6],[-2.5,8.5],[.8,15]]
+ }
+ function preview(g,call,p){
+   const staged=g.motionPreview,chosen=staged?.motion
+   const key=chosen?.key||g.motion
+   if(!key||!window.Motion||g.empty)return
+   const spec=Motion.pick(g,call||null,key)
+   if(!spec)return
+   const motion=build({...chosen,...spec},p)
+   if(!motion)return
+   const t=(clamp(staged?.t??1)-1)*motion.duration
+   return {...motion,positions:motion.alignment(t),time:t}
+ }
+ return {build,preview,sweepRoute}
+})();
+
 /* Tactical broadcast. All tracks use yards from the snap and seconds
    from the snap. Both sides run the same plays, in mirrored coordinates.
    The rules engine supplies the outcome. This renderer never rolls a result. */
@@ -29365,15 +29753,20 @@ window.Field=(()=>{
    return model
  }
  function tracks(e,mirrored=false){
-   const {call:key,def,spot}=e,room=100-spot,p=start(key,def,room,spot,e.offPack,e.defPack,e.look,e.empty,e.bracket,false,false,e.dlFront,e.pressureGap,e.pony)
+   const {call:key,def,spot}=e,room=100-spot,base=start(key,def,room,spot,e.offPack,e.defPack,e.look,e.empty,e.bracket,false,false,e.dlFront,e.pressureGap,e.pony)
    const pony=splitBacks(key,e.offPack,e.pony)
    // The physical nose stays head-up when the drawing is reflected.
-   if(mirrored&&e.dlFront==='nose')window.Fronts.align(p,'nose',true)
+   if(mirrored&&e.dlFront==='nose')window.Fronts.align(base,'nose',true)
+   // Pre-snap movement occupies negative time. The play, the coverage
+   // and the animation all start from the same new alignment at t=0.
+   const motion=e.motion&&window.MotionField?.build(e.motion,base,e.pressureGap),p=motion?.snap||base
    // A throw can travel into the end zone even though the official gain
    // stops at the goal line. Finish the replay at the catch in that case.
    const routeDepth=e.sack||e.scramble||e.air==null?depths[key]:min(room+4,e.air)
    const endZoneCatch=e.complete&&e.td&&e.air>=room
    const routesByRole=routes(key,routeDepth,e.target,room,e)
+   const sweep=motion?.sweep&&e.target!==motion.role
+   if(sweep)routesByRole[motion.role]=MotionField.sweepRoute(motion)
    const duo=key==='duo',trap=key==='trap',outside=key==='outside',backRun=duo||trap||outside
    const power=key==='qbPower',sneak=key==='qbSneak',read=key==='zoneRead',
      glance=key==='glance',stickDraw=key==='stickDraw',option=glance||stickDraw,
@@ -29398,10 +29791,11 @@ window.Field=(()=>{
    const seamSafety=k=>e.seamCarry&&k==='SS'
    const rotating=k=>e.look?.show==='split'&&(def==='cover3'||def==='one')&&(k==='SS'||k==='FS')
    const rushJob=k=>e.pressureGap&&(k==='LB'?e.pressureGap:k==='MLB'&&def==='zero'?e.secondGap||window.PressurePath.complement(e.pressureGap):null)
-   const tracking=k=>detached(k)||rushJob(k)||bailCorner(k)||seamSafety(k)||e.invert&&backs.includes(k)||
+   const moving=k=>motion?.moving&&motion.role===k
+   const tracking=k=>moving(k)||detached(k)||rushJob(k)||bailCorner(k)||seamSafety(k)||e.invert&&backs.includes(k)||
      rotating(k)
    let beforeReturn,returnStart
-   const at=(k,t)=>curve(beforeReturn&&t<returnStart?beforeReturn[k]:P[k],t,!run&&!mobile&&!kill&&(recs.includes(k)||backs.includes(k)),
+   const at=(k,t)=>t<0&&motion?motion.at(k,t):curve(beforeReturn&&t<returnStart?beforeReturn[k]:P[k],t,!run&&!mobile&&!kill&&(recs.includes(k)||backs.includes(k)),
      pass?(routeEnd[k]??release):Infinity,tracking(k))
    let catches=routesByRole[target]?.slice(0,screen?2:undefined)||[]
    // A second break can move the catch toward the QB's new lane, but
@@ -29411,8 +29805,12 @@ window.Field=(()=>{
    const late=e.oob||e.out===true, length=(from,path)=>path.reduce((n,to,i)=>n+dist(i?path[i-1]:from,to),0)
    const wide=k=>isWide(k,e.offPack)&&!bubble
    const disruption=pass?min(.24,e.presses?.[target]?.delay||0):0
+   // Continue a live release through the snap. Allow the receiver enough
+   // time to plant and get back to his original route and catch point.
+   const movingTime=(k,path)=>.35+length(motion.at(k,.35),path)/8.25
    const stem=length(p[target],catches)
-   const catchTime=wide(target)||key==='mesh'&&target==='TE'?stemTime(stem)+.11:stem/8.95+.16
+   const catchTime=moving(target)?movingTime(target,catches):
+     wide(target)||key==='mesh'&&target==='TE'?stemTime(stem)+.11:stem/8.95+.16
    const snap=kill||sneak?.18:.31, held=key==='power'?.68:draw?1.38:sneak?.23:power?.54:read||glance?.78:.7,
      firstFlight=e.groundingDepth?.32:screen?.62:cap(Math.hypot(depth+6,windowPoint[1])/24,.43,2.25),
      drop=e.groundingDepth?max(2.2,e.groundingDepth/5.1):kill?.68:run?held:keeper?1.12:e.scramble?(boot?2.37:quick?1.75:e.pressure?2.12:2.79):e.sack?(e.edge||e.leftEdge?2.93:2.32):max(
@@ -29472,7 +29870,13 @@ window.Field=(()=>{
    const zero=def==='zero',tight=def==='man'||def==='blitz'||def==='one'||zero,finish=end-(e.fumble?.27:0)
    const advance=(k,path,tm,delay=0)=>{
      let loc=p[k],distance=length(loc,path),t=delay
-     if(delay)add(k,delay,...loc)
+     if(moving(k)){
+       // Supply an incoming tangent so the interpolator carries the
+       // runner's lateral speed through t=0 instead of restarting him.
+       P[k].unshift([-.12,...motion.at(k,-.12)])
+       for(const t of [.12,.24,.35])add(k,t,...motion.at(k,t))
+       loc=motion.at(k,.35);distance=length(loc,path);t=delay=.35
+     }else if(delay)add(k,delay,...loc)
      for(const step of path){
        t+=(tm-delay)*dist(loc,step)/max(.01,distance);add(k,t,...step);loc=step
      }
@@ -29480,7 +29884,7 @@ window.Field=(()=>{
    // The route's landmarks and the recorded catch point stay fixed. A jam
    // costs the runner his first steps, a reroute bends the initial stem.
    function releaseRoute(k,path,tm,delay){
-     if(!wide(k))return advance(k,path,tm,delay)
+     if(moving(k)||!wide(k))return advance(k,path,tm,delay)
      const contest=e.presses?.[k],distance=length(p[k],path),lost=contest?.delay||0
      const stride=(tm-delay-lost)/max(.01,stemTime(distance))
      let loc=p[k],yards=0
@@ -29573,7 +29977,9 @@ window.Field=(()=>{
        }else if(fake){
          add('RB',.76,-4.25,pony?1.25:-1.15);add('RB',1.42,-2.6,-3.2)
          add('RB',2.8,yankee?-2.75:.35,-5.6)
-         if(yankee){
+         if(yankee&&moving('S')&&!sweep){
+           advance('S',[[-1.26,-6.42],[-2.24,-7.28],[-3.57,-7.86]],2.3)
+         }else if(yankee&&!sweep){
            add('S',.72,-1.26,-6.42);add('S',1.51,-2.24,-7.28);add('S',3,-3.57,-7.86)
          }
        }
@@ -29607,9 +30013,20 @@ window.Field=(()=>{
      }
      // Receiver breaks, throwing window and yards after the catch.
      for(const k of recs){
+       if(sweep&&k===motion.role){
+         const path=routesByRole[k]
+         advance(k,path,movingTime(k,path))
+         continue
+       }
        if(run){
          if(P[k].length>1)continue
-         if(outside&&k==='TE'){
+         if(moving(k)){
+           // The wing seals the edge. A receiver starting farther out
+           // works upfield to the second level instead.
+           const wing=!glance&&(k==='TE'||['12','13'].includes(e.offPack))
+           const path=glance&&routesByRole[k]||[[wing?1.2:3.6,motion.at(k,.35)[1]*.93]]
+           advance(k,path,wing?1.12:movingTime(k,path))
+         }else if(outside&&k==='TE'){
            add(k,.64,.32,10.28);add(k,1.9,2.65,12.38)
          }else if(pony&&k==='S'&&routesByRole.S){
            const path=routesByRole.S,delay=draw?.57:.08
@@ -29625,7 +30042,7 @@ window.Field=(()=>{
        }else if(routesByRole[k]&&P[k].length===1){
          const mark=k===target&&!e.sack,path=mark?catches:routesByRole[k]
          const delay=pop&&k==='TE'?.46:verts&&k==='RB'&&!e.empty?.83:yankee&&k==='TE'?.87:key==='paLeak'&&k==='TE'?.35:.11
-         const reachTime=mark?arrival:delay+(wide(k)?stemTime(length(p[k],path))+(e.presses?.[k]?.delay||0):
+         const reachTime=mark?arrival:moving(k)?movingTime(k,path):delay+(wide(k)?stemTime(length(p[k],path))+(e.presses?.[k]?.delay||0):
            length(p[k],path)/(k==='TE'?7.1:8.5))
          routeEnd[k]=max(release,reachTime)
          if(move&&mark){
@@ -30074,6 +30491,18 @@ window.Field=(()=>{
          rushGap(k,assigned)
          continue
        }
+       if(sweep&&motion.tracker===k&&k!==e.defender&&k!==ballKey&&k!==e.conflict&&k!==lead){
+         // Carry the fake across the formation before redirecting toward
+         // the actual play. Don't divert a recorded rusher or tackler.
+         let point=p[k],time=0
+         for(const t of [.45,.95,1.45,2.1]){
+           if(t>=release+.83)break
+           point=toward(point,[max(2.3,x-.9),at(motion.role,t-.17)[1]],(t-time)*7.6)
+           add(k,t,...point);time=t
+         }
+         add(k,finish,...toward(point,[gain+1.2,finalY+2.1],max(0,finish-time)*7.35))
+         continue
+       }
        if(k===lead&&k!==(e.defender||tackler)){
          meetLead(k)
          continue
@@ -30476,9 +30905,13 @@ window.Field=(()=>{
       breakup?[depth+.4,side-Math.sign(side||1)*.85]:bad?[depth+2.5,side+(side<0?3.75:-3.75)]:run?contact:reach
    const launch=at(qb,release)
    function ball(t){
-     if(t<snap)return [...lerp([-.04,0],at(qb,snap),t/snap),0,'C']
+     if(t<snap)return [...lerp([-.04,0],at(qb,snap),max(0,t)/snap),0,'C']
      if(e.fumble&&t>=returnStart)return [...at(e.defender,t),0,e.defender]
      if(e.fumble&&t>finish)return [...lerp([gain,e.sack?drift:finalY],loose,cap((t-finish)/.26,0,1)),0,null]
+     // The crossing slot sells the fake. Move the ball from the QB's
+     // hands into the actual back's belly over the final exchange step.
+     if(motion&&run&&!qbRun&&t>release-.16&&t<release)
+       return [...lerp(at(qb,t),at(target,t),1-(release-t)/.16),0,qb]
      if(t<release||e.sack||kill||mobile){
        if(key==='spike'&&t>release)return [0,0,0,null]
        return [...at(qb,t),0,qb]
@@ -30492,7 +30925,7 @@ window.Field=(()=>{
      if(e.pick)return [...(pickYds?at(e.defender,t):dest),0,e.defender]
      return [...at(target,t),0,target]
    }
-   return {p,at,ball,end,run:run||mobile,target,snap,release,arrival,finish:pickYds?end:finish,routesByRole,breakup,bad}
+   return {p,at,ball,end,motionDuration:motion?.duration||0,run:run||mobile,target,snap,release,arrival,finish:pickYds?end:finish,routesByRole,breakup,bad}
  }
  function surface(canvas,small){
    let w=canvas.clientWidth,h=canvas.clientHeight
@@ -30590,7 +31023,37 @@ window.Field=(()=>{
    else stroke('#062134b5',weight+1.9)
    stroke(s.snow?accent||'#153553':normal,weight)
  }
- function trace(s,key,p,d,protect,empty=false,plan={}){
+ // Dashed amber separates movement before the snap from a route or block.
+ // The replay reveals the trail only as the player covers that ground.
+ function motionTrail(s,at,start,end,opacity=1){
+   if(end<=start||opacity<=0)return
+   const points=[],width=s.small?1.45*s.scale:cap(s.w/330,1.65,2.8)
+   for(let i=0;i<=36;i++){
+     const [x,y]=at(mix(start,end,i/36))
+     points.push([s.X(x),s.Y(y)])
+   }
+   s.ctx.save()
+   s.ctx.globalAlpha=opacity
+   fieldStroke(s,points,width,sun,sun,null,[width*2,width*1.5])
+   s.dot(...points[0],width*1.4,night)
+   s.dot(...points[0],width,sun)
+   s.ctx.restore()
+ }
+ // On a phone the receiver's marker can hide the entire short motion.
+ // Put a direction cue just behind him, clear of his route and label.
+ function motionCue(s,m,x,y,r){
+   if(!['short','return','shift'].includes(m.key))return
+   const d=Math.sign(s.Y(m.at(m.role,0)[1])-s.Y(m.at(m.role,m.moving?-.1:-m.duration)[1]))
+   const size=r*(s.small?1.3:.85),a=x-r-size*.98
+   // Keep the cue out of the halfback's marker in a crowded backfield.
+   if(!s.small&&m.key!=='return')y-=size*d
+   const b=y+size*d
+   // A flat cap marks where a receiver stops and sets before the snap.
+   const end=m.moving?[[a-size*.55,y+size*d*.28],[a,b],[a+size*.55,y+size*d*.28]]:
+     [[a-size*.63,b],[a+size*.63,b]]
+   fieldStroke(s,[[a,y-size*d],[a,b]],s.small?1.4*s.scale:2.3,sun,sun,end)
+ }
+ function trace(s,key,p,d,protect,empty=false,plan={},motion){
    const {ctx,w,h,X,Y,sign,sy,sx,path,dot,line,small,room}=s
    const lineW=small?1.23*s.scale:cap(w/290,1.55,3),bold=small?1.92*s.scale:lineW*1.25
    const A=small?3.9*s.scale:cap(sy*.95,4,9)
@@ -30754,6 +31217,7 @@ window.Field=(()=>{
    if(key==='goalPop'){r.QB=[[-4.22,.2],[-6.4,.35]];r.RB=[[-4.25,-1.15],[-2.6,-3.2],[.35,-5.6]]}
    if(pony&&(concepts[key]?.fake||key==='boot'))r.RB[0]=[-4.25,1.25]
    if(pony&&key==='paYankee')r.S=[[-1.26,-6.42],[-2.24,-7.28],[-3.57,-7.86]]
+   if(motion?.sweep)r[motion.role]=MotionField.sweepRoute(motion)
    if(key==='screen'){r.RG=[[-1.4,4],[1.4,12],[5.8,17]];r.C=[[-1.4,1],[1.3,8],[5.6,11]]}
    if(key==='tunnel')r.X.push([min(room+1,6),-11.7])
    if(key==='bubble'&&r.S)r.S.push([min(room+1,6),-17.26])
@@ -30781,7 +31245,18 @@ window.Field=(()=>{
    }
  }
  const lead=.185,hold=.68
- const duration=e=>!e||e.noSnap||!primary[e.call]?0:Math.round((lead+build(e).end+hold)*919)
+ const leadTime=m=>lead+(m.motionDuration||0)
+ const playable=e=>e&&!e.noSnap&&primary[e.call]
+ function duration(e){
+   if(!playable(e))return 0
+   const m=build(e)
+   return Math.round((leadTime(m)+m.end+hold)*919)
+ }
+ function snapPoint(e){
+   if(!playable(e))return null
+   const m=build(e)
+   return leadTime(m)/(leadTime(m)+m.end+hold)
+ }
  // Draw coverage in the installed coordinates. Attach the defensive
  // double to the selected receiver, even when he trades places.
  function coveragePlan(plan){
@@ -30794,7 +31269,7 @@ window.Field=(()=>{
  function releasePoint(e){
    if(!e||e.noSnap||e.scramble||e.sack||!primary[e.call]||specialKick(e.call)||['kneel','spike','kick'].includes(e.call))return null
    const m=build(e)
-   return m.run?null:(lead+m.release)/(lead+m.end+hold)
+   return m.run?null:(leadTime(m)+m.release)/(leadTime(m)+m.end+hold)
  }
  // Blend the start and stop of the tracking pan over six yards. It follows
  // only the current ball position, so a replay scrub has no camera history.
@@ -30836,10 +31311,13 @@ window.Field=(()=>{
      g.opponentSwap&&(!key||defense.includes(key)))
    const front=!e&&window.Fronts?.forPlay(g,{call:key,def,look})
    const pony=e?e.pony:sign===1&&g.pony
-   const alignment=model?.p||start(key,def,room,spot,b.offPack,b.defPack,look,b.empty,def==='bracket'?plan.bracket||'X':null,false,false,front,selectedGap(key,plan),pony)
+   const installed=key||g.motionPreview?.call
+   const alignment=model?.p||start(installed,def,room,spot,b.offPack,b.defPack,look,b.empty,def==='bracket'?plan.bracket||'X':null,false,false,front,selectedGap(key,plan),pony)
    const shift=!e&&!preview&&g.empty&&g.shiftMotion
-   const p=shift?shiftToEmpty(start(null,null,room,spot,shift.offPack||b.offPack,b.defPack,authoredLook(shift.look,flip),false),alignment,shift.t):alignment
-   const now=model?t*(model.end+lead+hold)-lead:0,clock=model?cap(now,0,model.end):0
+   const motion=!e&&sign===1&&window.MotionField?.preview(g,installed,alignment)
+   const p=shift?shiftToEmpty(start(null,null,room,spot,shift.offPack||b.offPack,b.defPack,authoredLook(shift.look,flip),false),alignment,shift.t):motion?.positions||alignment
+   const now=model?t*(model.end+leadTime(model)+hold)-leadTime(model):0,clock=model?cap(now,0,model.end):0
+   const playerTime=model?.motionDuration&&now<0?max(-model.motionDuration,now):clock
    const {w,h,ctx,line,dot,rect,type,path}=surface(canvas,false)
    const sideline=8.5,playHeight=h-2*sideline
    const sy=playHeight/53.333,phone=w<=500
@@ -30866,7 +31344,7 @@ window.Field=(()=>{
    const aligned=swapped?exchangeWide(p):p
    const spots=flip?reflectRoles(aligned,reflect):aligned
    const role=model?.role||names(key,b.offPack,b.defPack,pony),players=circles.map((k,i)=>{
-     const [x,y]=model?model.at(k,clock):spots[k]
+     const [x,y]=model?model.at(k,playerTime):spots[k]
      return {k,x:X(x),y:Y(y),sea:(i<11)===(sign===1)}
    })
    // Project the ball and its trail with the same elevation. Keep a small
@@ -30882,6 +31360,8 @@ window.Field=(()=>{
      if(thrown&&u<model.arrival){
        const a=cap(min(u-model.snap+.1,model.release+.1-u)/.1,0,1)
        offset=a*a*(3-2*a)
+     }else if(model?.motionDuration&&model.run&&u<model.snap){
+       offset=cap((u-model.snap+.1)/.1,0,1)
      }
      // Taper the broadcast lift at the end line so a ball between the
      // uprights never looks wide. The inset retains true flight height.
@@ -30933,7 +31413,11 @@ window.Field=(()=>{
    gameMarkers(s,g,e)
    // Only project the route art. Labels, grades and selectable dots use
    // physical positions, just as they do once the ball is snapped.
-   if(!e&&preview)trace(flip?{...s,Y:y=>Y(-y)}:s,preview,p,undefined,g.protect,g.empty,plan)
+   const art=flip?{...s,Y:y=>Y(-y)}:s
+   if(!e&&preview)trace(art,preview,motion?.snap||p,undefined,g.protect,g.empty,plan,motion)
+   if(motion)motionTrail(art,t=>motion.at(motion.role,t),-motion.duration,motion.time)
+   if(model?.motionDuration&&now<.6)
+     motionTrail(s,t=>model.at(e.motion.role,t),-model.motionDuration,min(now,0),min(1,1-now/.6))
    if(model&&clock>0){
      if(e.stunt||e.exchange){
        // Short fading traces show the paths already taken. No future
@@ -31006,6 +31490,10 @@ window.Field=(()=>{
      if(i>=0)players.push(...players.splice(i,1))
    }
    const markerRadius=r
+   if(motion&&motion.time===0){
+     const receiver=players.find(a=>a.k===motion.role)
+     motionCue(art,motion,receiver.x,receiver.y,r)
+   }
    for(const a of players){
      const {x,y,k,sea}=a,focus=focusRole===k,code=role[k]||k
      if(x<-markerRadius||x>w+markerRadius)continue
@@ -31132,7 +31620,8 @@ window.Field=(()=>{
      mug=key==='fireTwo'?{shell:'split',mug:true,press:true}:key==='simPressure'||key==='fireZone'?{shell:'single',mug:true}:null,
      look=plan.look?.show||plan.look?.corners||key==='invert'?authoredLook(plan.look,plan.opponentFlip):mug,
      front=def&&window.Fronts?.forPlay(plan,{call:key,def:key,look}),
-     p=start(kickPreview[key]||key,key,100,50,offPack,defPack,look,plan.empty,key==='bracket'?plan.bracket||'X':null,false,false,front,selectedGap(key,plan),!def&&plan.pony)
+     base=start(kickPreview[key]||key,key,100,50,offPack,defPack,look,plan.empty,key==='bracket'?plan.bracket||'X':null,false,false,front,selectedGap(key,plan),!def&&plan.pony),
+     motion=!def&&window.MotionField?.preview({...plan,offPack},key,base),p=motion?.snap||base
    // The call sheet is always read from behind the offense. Keep the same
    // yard coordinates as the live field, rotating only the diagram surface.
    const kick=kickPreview[key]||key,football=kick==='punt'||kick==='fg'
@@ -31146,8 +31635,14 @@ window.Field=(()=>{
    ctx.save()
    ctx.translate(0,h);ctx.rotate(-Math.PI/2)
    s.line(X(0),3,X(0),w-3,'#91d4ffa1',1.2)
-   trace({...s,sx,sy,X,Y,room:100,scale,sign:1},key,p,undefined,plan.protect,plan.empty,{...plan,offPack})
+   const art={...s,sx,sy,X,Y,room:100,scale,sign:1}
+   trace(art,key,p,undefined,plan.protect,plan.empty,{...plan,offPack},motion)
+   if(motion)motionTrail(art,t=>motion.at(motion.role,t),-motion.duration,0)
    const r=2.24*scale
+   if(motion){
+     const [x,y]=p[motion.role]
+     motionCue(art,motion,X(x),Y(y),r)
+   }
    circles.slice(def?11:0,def?22:11).forEach(k=>{
      const [x,y]=p[k]
      dot(X(x),Y(y),r+.79*scale,'#071824')
@@ -31165,7 +31660,7 @@ window.Field=(()=>{
  }
  // Field-space paths are useful for coverage diagnostics without a canvas.
  const geometry=Object.freeze({build,start,names,routes,canChip})
- return {draw,duration,diagram,releasePoint,geometry}
+ return {draw,duration,diagram,snapPoint,releasePoint,geometry}
 })();
 
 // Short, locally synthesized stadium cues. Nothing here drives the simulation
@@ -31291,7 +31786,11 @@ window.StadiumSound=(()=>{
  function ambience(speed,resuming=false){
   const sound=stage(),offset=((playback.e.i||0)*.73)%3.7;
   sound('crowd',.14,.14,45,.45,0,offset);
-  if(!resuming)sound('snap',.30,.001,.125,.04,.17/Math.max(.5,speed),0,.96+offset*.022);
+  if(!resuming){
+   const e=playback.e;
+   const delay=e.motion&&window.Field?.snapPoint?window.Field.snapPoint(e)*window.Field.duration(e)/1000:.17;
+   sound('snap',.30,.001,.125,.04,delay/Math.max(.5,speed),0,.96+offset*.022);
+  }
  }
  function play(e,speed=1,home=''){
   stop();
@@ -32442,7 +32941,8 @@ function routeDescription(key,swap){
 function snapTitle(e){
  const aim=runAim[e.call];
  const route=e.swapWide&&outsideRoute[e.call]?' · '+wideLabel(e.call,true):'';
- return calls[e.call][0]+route+(aim?' · '+oriented(aim,e.flip):e.flip?' · Flipped':'');
+ const movement=window.Motion?.labels[e.motion?.key];
+ return calls[e.call][0]+(movement?' · '+movement:'')+route+(aim?' · '+oriented(aim,e.flip):e.flip?' · Flipped':'');
 }
 function flipButton(book=false){
  const active=book?!!ui.bookFlip:!!sheetFlip();
@@ -33003,14 +33503,21 @@ const awardArt=(()=>{
 // Otherwise the coordinator can huddle a different group for a saved call.
 function staffPersonnel(key){
  const set=plannedBackfield(key),swap=!!g.weeklySwaps?.[key];
- const legal=routePersonnel(key,swap);
- if(g.empty&&!Formations.available(key))return 'Empty formation';
- if(legal.includes(g.offPack)&&(!set||set===backfield21(g)))return '';
+ const motion=savedMotion(key),legal=pinPacks(key,swap,'',motion);
+ if(g.empty&&(motion||!Formations.available(key)))return 'Empty formation';
+ // Staff must run the saved variant with the actual receiver. A live
+ // motion override belongs only to the manager's next manual call.
+ if(legal.includes(g.offPack)&&(!set||set===backfield21(g))&&
+    (!motion||Motion.pick(g,key,motion,withPackage(g.pos,g.offPack))))return '';
  if(ui.pack||Object.keys(ui.solo).length||g.empty||g.shiftRead)return 'Personnel already set';
  if(set&&(!Object.hasOwn(backfieldNames,set)||!legal.includes('21')))return 'Backfield unavailable';
  const pony=set==='pony'||set==='ponySwap';
- const pack=set?'21':legal.find(p=>previewPackage(club(),p));
- if(!pack||set&&!previewPackage(club(),pony?'pony':'21',set==='ponySwap'))return 'Personnel unavailable';
+ const available=offPack=>{
+  const unit=previewPackage(club(),pony?'pony':offPack,set==='ponySwap');
+  return unit&&(!motion||Motion.pick({offPack},key,motion,unit));
+ };
+ const pack=set?'21':legal.find(available);
+ if(!pack||set&&!available(pack))return motion?'Motion unavailable':'Personnel unavailable';
  g.offPack=pack;
  if(pony){
   g.pony=true;
@@ -33161,6 +33668,7 @@ function pickPackages(){
  }
  // Use precisely the personnel that will take this snap, including one-play
  // substitutions. The offense sees only the disguised pre-snap look.
+ if(typeof validateLiveMotion==='function')validateLiveMotion();
  g.look=E.look(g,undefined,units(false));
 }
 const pack=()=>ourBall()?g.offPack:g.defPack;
@@ -33550,7 +34058,8 @@ function compatible(k){
 const tempo=()=>ui.tempo==='auto'?E.autoTempo(g):ui.tempo;
 // Include one-player substitutions when quoting time before a manual snap.
 const snapDelay=(k,v=tempo())=>E.runoff(g,k,v,
- v==='hurry'&&g.running?withPackage(g.pos,g.offPack):undefined);
+ v==='hurry'&&g.running?withPackage(g.pos,g.offPack):undefined,
+ undefined,ourBall()?plannedMotion(k):'');
 function recs(){
  let all=E.suggest(g).filter(compatible),pick=all.slice(0,3);
  // Offer a changeup after repeated quick throws. Keep the first two
@@ -33591,11 +34100,12 @@ function recs(){
 // Share the staff's real concept menu. A featured call adds one option
 // without displacing the top recommendation or a clock decision.
 function coachPicks(){
- const keys=recs();
+ const keys=typeof motionPicks==='function'?motionPicks(recs()):recs();
  if(!g.featureId||!ourBall()||g.down===4||g.done||E.strategy(g)||
     E.twoMinuteDrive(g)&&g.time<=45)return {keys};
  const team=units()[club()];
- const options=Formations.featureOptions(g,'stick',team,k=>compatible(k)&&Concepts.onSheet(prefs.plan,k));
+ const options=Formations.featureOptions(g,'stick',team,k=>compatible(k)&&Concepts.onSheet(prefs.plan,k)&&
+  (!g.motion||plannedMotion(k)));
  if(!options.length)return {keys};
  let call=keys.find(k=>options.includes(k));
  if(!call){
@@ -33639,14 +34149,14 @@ function attachUnits(e,lineup,reports){
 function resolveSnap(k=null,decision='auto',lineup=null,choices){
  if(g.pendingKickoff||g.pendingFlag||g.pendingConversion)return;
  const plan=k==null&&g.callSheet&&window.Situations?staffPlanCall():null;
- if(plan?.used)choices={staffCall:{key:plan.key,flip:!!g.weeklyCalls[plan.key],swapWide:!!g.weeklySwaps?.[plan.key]}};
+ if(plan?.used)choices={staffCall:{key:plan.key,flip:!!g.weeklyCalls[plan.key],swapWide:!!g.weeklySwaps?.[plan.key],motion:g.weeklyMotion?.[plan.key]||''}};
  if(k==null&&ourBall()&&ui.tempo==='hurry')(choices??={}).hurry=true;
  lineup??=units(false);
  const oldPos=g.pos;
  const reports=dotReports(lineup);
  const e=E.snap(g,k,lineup,tempo(),Returns.lineups(f,g),decision,choices);
  if(!e)return;
- delete g.shiftRead;
+ delete g.shiftRead;delete g.motion;
  if(e.shadow)Rotation.recordShadow(lineup,e,reports);
  e.manual=k!=null;
  if(!e.noSnap&&Object.keys(ui.solo).length)e.oneSnap=true;
@@ -33882,6 +34392,135 @@ function shiftFormation(value){
   if(shiftMotion===motion)motion.frame=requestAnimationFrame(step);
  }
  step(start);
+}
+
+// Selection belongs to this snap. Keep the animation and diagnosis out of
+// the save. The field draws the same public reaction at rest and in motion.
+let liveMotion=null;
+function stopMotion(){
+ if(liveMotion?.frame!=null)cancelAnimationFrame(liveMotion.frame);
+ liveMotion=null;
+}
+function validateLiveMotion(){
+ if(g.motion===undefined||g.pendingFlag||g.pendingConversion)return;
+ if(!ourBall()||g.done||g.empty||g.motion&&!Motion.pick(g,null,g.motion,withPackage(club(),g.offPack)))
+  delete g.motion;
+}
+function motionControls(){
+ if(!window.Motion)return '';
+ const allowEmpty=Formations.canEmpty(g.offPack);
+ const available=Motion.options({...g,empty:false},null,units(false)[club()]);
+ const plan=ui.tab==='plan'&&weeklyKeys().some(k=>g.weeklyMotion?.[k]);
+ const current=g.empty?'':g.motion??(plan?'plan':'');
+ const choices=(plan?opt('plan','Use plan',current):'')+opt('',g.empty?'RB split out':'No motion',current)+
+  available.map(key=>opt(key,Motion.labels[key],current)).join('')+
+  (available.includes('jet')?'':'<option disabled>Jet, Orbit and Return need 10 or 11</option>');
+ const shift=allowEmpty?btn('shape',g.empty?'Back in':'Empty 3×2','small',g.empty?'base':'empty',
+  'aria-pressed="'+!!g.empty+'" title="'+(g.empty?'Return the back to the backfield':'Shift the back out wide to read the defense')+'"'):'';
+ const menu=available.length?sel('motion',choices,'Motion for the next snap'):
+  btn('personnel','Use 11 personnel for motion','small');
+ return `<div class="motion-controls${g.motion?' selected':''}">
+  <label><span>${ico('swap',15)} Motion</span>${menu}</label>${shift}</div>`;
+}
+
+// Preserve clock and kicking calls. On ordinary downs keep compatible
+// recommendations first and fill any holes from the current playbook.
+function motionPicks(keys){
+ if(!g.motion||!ourBall()||g.empty||E.strategy(g)||g.down>=4)return keys;
+ const unit=units(false)[club()];
+ const fallback=E.twoMinuteDrive(g)||g.down===3&&g.toGo>=6?
+  ['stick','mesh','texas','screen','hbChoice']:['zone','outside','screen','stick','mesh','power'];
+ const options=[...new Set([...keys,...fallback,...offKeys])];
+ const matching=options.filter(k=>compatible(k)&&Motion.pick(g,k,g.motion,unit));
+ return matching.length?matching.slice(0,3):keys;
+}
+function motionTempoCall(){
+ return liveMotion?.call||'stick';
+}
+function motionReadout(){
+ if(g.empty)return shiftReadout();
+ if(!g.motion&&!(ui.tab==='plan'&&g.weeklyMotion))return '';
+ const lineup=units(false),unit=lineup[club()];
+ const matching=actionKeys.filter(k=>plannedMotion(k));
+ const call=matching.includes(preview)?preview:matching[0];
+ if(!call){
+  const alternative=g.motion&&offKeys.find(k=>compatible(k)&&Motion.pick(g,k,g.motion,unit));
+  if(!alternative)return '';
+  return `<div class="motion-missing" role="status"><span>These plays don’t support ${esc(Motion.labels[g.motion])}.</span>
+   ${btn('motion-show','Preview '+esc(calls[alternative][0]),'small',alternative)}</div>`;
+ }
+ const key=plannedMotion(call);
+ const motion=E.motionLook(g,call,lineup,key);
+ if(!motion)return '';
+ liveMotion={call,motion,t:1};
+ const player=unit[motion.role];
+ const route={jet:'Sprints across the formation.',orbit:'Loops behind the backfield.',
+  return:'Starts across and turns back.',short:player.pos+' takes a few steps inside, still moving at the snap.',
+  shift:player.pos+' shifts in from wide and sets for one second.',trade:'Changes sides and sets for one second.'};
+ const defender={NB:'Nickel',SS:'Strong safety',LB:'Linebacker'}[roleName(motion.defender,g.defPack)]||'A defender';
+ const reaction=motion.reaction==='track'?defender+' followed.':
+  motion.reaction==='bump'?'Defenders bumped over.':'The defense held its shape.';
+ const lean=motion.lean==='man'?' Possible man.':motion.lean==='zone'?' Possible zone.':'';
+ const timing={};
+ E.runoff(g,call,tempo(),unit,timing,key);
+ const cost=timing.motionSeconds?' · +'+timing.motionSeconds+'s':'';
+ const mixed=actionKeys.some(k=>plannedMotion(k)!==key);
+ const qualifier=mixed?' Only cards marked '+Motion.labels[key]+' use this motion.':'';
+ const name=(player.num==null?'':'#'+player.num+' ')+scoreboardSurname(player);
+ return `<div class="intel motion-read" role="status"><div>${ico('swap',14)}
+   ${esc(Motion.labels[key]+' · '+name+cost)}</div>
+  ${esc(route[key]+' '+reaction+lean+qualifier)}</div>`;
+}
+function showMotionCalls(){
+ if(!g.motion||!ourBall()||g.done||g.empty||ui.page!=='game'||panel.open||anim||watchMode)return;
+ const unit=units(false)[club()];
+ const key=offKeys.find(k=>compatible(k)&&Motion.pick(g,k,g.motion,unit));
+ if(key)previewSidelineCall(key);
+}
+function setLiveMotion(key){
+ if(ui.page!=='game'||!ourBall()||g.done||g.pendingKickoff||g.pendingConversion||g.pendingFlag||
+    panel.open||watchMode||anim)return;
+ if(key==='plan'){
+  if(ui.tab!=='plan'||!g.weeklyMotion)return;
+  g.empty=false;delete g.motion;
+ }else if(key){
+  if(!Motion.options({...g,empty:false},null,units(false)[club()]).includes(key))return;
+  if(g.empty)g.empty=false;
+  g.motion=key;
+ }else if(ui.tab==='plan'&&g.weeklyMotion)g.motion='';
+ else delete g.motion;
+ // Preserve a staged route when it can carry the new motion. When it
+ // cannot, show a legal alternative instead of animating the wrong card.
+ const keep=preview&&ui.tab!=='coach'&&compatible(preview)&&
+  (ui.tab!=='plan'||planFits(preview))&&(!g.motion||plannedMotion(preview));
+ render(false,keep?preview:'');save();
+ $('[data-change="motion"]')?.focus?.({preventScroll:true});
+ const staged=liveMotion;
+ if(!staged||!$('#field')||!window.requestAnimationFrame||
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+ const start=performance.now();
+ function step(now){
+  if(staged!==liveMotion||anim)return;
+  staged.t=Math.min(1,Math.max(0,(now-start)*Math.min(1.5,prefs.speed)/(1000*staged.motion.duration)));
+  draw();
+  staged.frame=staged.t<1?requestAnimationFrame(step):null;
+ }
+ step(start);
+}
+function showMotion(visual,key){
+ if(!liveMotion&&!g.motion&&!(ui.tab==='plan'&&g.weeklyMotion))return;
+ const call=key||liveMotion?.call;
+ if(liveMotion&&liveMotion.call===call){
+  if(!key)visual.flip=plannedFlip(call);
+  visual.motion=liveMotion.motion.key;
+  visual.motionPreview={call,motion:liveMotion.motion,t:liveMotion.t};
+  return;
+ }
+ const chosen=call&&plannedMotion(call);
+ if(!chosen){delete visual.motion;return}
+ const motion=E.motionLook(g,call,units(false),chosen);
+ visual.motion=chosen;
+ if(motion)visual.motionPreview={call,motion,t:1};
 }
 
 // Theme the whole document, including the dialog outside the game root.
@@ -34498,7 +35137,7 @@ function adjustmentChoices(last){
  // snap can all differ. Don't advertise a version that won't be shown.
  if(weeklyKeys().includes(k)&&compatible(k)&&planFits(k)&&!planEdit(k)){
   const swap=!!g.weeklySwaps?.[k],role=swap?'Z':'X';
-  const label=callLabel(k,!!g.weeklyCalls[k],swap,plannedBackfield(k));
+  const label=savedCallLabel(k);
   let note='Return to your game plan for this snap.';
   if(E.canSwapWide(k,g.offPack)){
    const player=units()[club()][role],route=outsideRoute[k].toLowerCase();
@@ -34713,7 +35352,7 @@ function audibleOption(){
  const look=g.look,read=g.empty&&PreSnapShift.current(g,units(false));
  if(!look)return;
  function offer(reason,keys){
-  const key=keys.find(k=>!actionKeys.includes(k)&&compatible(k));
+  const key=keys.find(k=>!actionKeys.includes(k)&&compatible(k)&&(!g.motion||plannedMotion(k)));
   if(key)return {reason,key};
  }
  if(read?.hot||look.shell==='none')return offer('No deep safety',['dragon','slant','stick','choice','spacing']);
@@ -34877,7 +35516,8 @@ function playButton(k,i=0,mini=false,focus=null){
  if(wide&&focus&&focus.id===alternate.id)focus=null;
  const direction=aim||(ui.tab==='plan'&&callFlip?' · Flipped':'');
  const assignment=wide?wideLabel(k,swap):focus?'Featured '+focus.pos:type;
- const tag=fg?prob+'% estimate':k==='spike'?'Save time':assignment+direction+(g.protect&&chipKeys.includes(k)?' + chip':'');
+ const movement=ourBall()&&plannedMotion(k);
+ const tag=fg?prob+'% estimate':k==='spike'?'Save time':(movement?Motion.labels[movement]+' · ':'')+assignment+direction+(g.protect&&chipKeys.includes(k)?' + chip':'');
  const title=k==='bracket'&&g.bracket?'Double · '+roleName(g.bracket,g.offPack):fg?name+' · '+(117-g.spot)+' yd':variant?.[0]||playTitle(k);
  const runner=assigned||focus||(k==='choice'?units()[g.pos].S:null);
  const text=variant?.[1]||(k==='simPressure'?(flip?'LE':'RE')+' drops · rush four':
@@ -35032,23 +35672,19 @@ function sideline(){
  const report=t&&(t===read?.[ours?'def':'off']||t.startsWith(unit+'. '));
  const source=film?(club()==='SEA'?'Macdonald':'Staff')+' · Film read':tendency?'Matchup update':
   scout?'Scouting tip':report?unit:'Sideline';
- const shape=ours&&Formations.canEmpty(p);
- const readout=shape&&g.empty?shiftReadout():'';
- const adjustments=shape?`<div class="formation-controls"><div class="shape-switch">
-   <span title="Select Empty 3×2 to shift the back out and read the defense.">${g.empty?'5 out · 5 protect':'Shift RB out'}</span>
-   ${tabs('shape',[['base','Standard'],['empty','Empty 3×2']],g.empty?'empty':'base')}
-  </div>${slotMenu()}</div>`:ours?slotMenu():cornerControls()+defenseLookControls();
+ const adjustments=ours?slotMenu():cornerControls()+defenseLookControls();
  return `<aside class="sideline call-sheet" aria-label="${title}">
  <div class="spread call-heading"><h2>${title}${ui.tab==='coach'&&!played()?'<span class="snap-invite">Tap to snap</span>':''}</h2><div class="row call-tools">${ours?flipButton():''}${subs}</div></div>
  <div class="matchup"><div>${matchup}</div><span>${opponent}</span></div>
+ ${ours?motionControls():''}
  <div class="tabs" role="group" aria-label="Play lists">${menu}</div>
  ${playList()}
- ${readout||(t&&ui.tab==='coach'?`<div class="intel"><div>${ico('bolt',16)} ${source}</div>${esc(source===unit&&t.startsWith(unit+'. ')?t.slice(unit.length+2):t)}</div>`:'')}
+ ${(ours&&motionReadout())||(t&&ui.tab==='coach'?`<div class="intel"><div>${ico('bolt',16)} ${source}</div>${esc(source===unit&&t.startsWith(unit+'. ')?t.slice(unit.length+2):t)}</div>`:'')}
  ${typeof audibleCue==='function'?audibleCue():''}
  <div class="snap-settings" role="group" aria-label="Pre-snap adjustments">
  ${adjustments}
  ${hurryNote?`<small>${hurryNote}</small>`:''}
- <div class="gamecontrols">${ours?sel('tempo',['auto','normal','hurry','chew'].map((v,i)=>opt(v,['Auto tempo','Huddle','Hurry up','Use clock'][i]+(g.running?' · '+snapDelay('stick',v==='auto'?E.autoTempo(g):v)+'s':''),ui.tempo)).join(''),'Tempo'):btn('personnel',ico('users')+' Subs','small')}${btn('timeout',ico('clock',15)+' Timeout · '+g.timeouts[club()],'small timebutton','',g.running&&g.timeouts[club()]?'':'disabled title="The clock must be running and you need a timeout"')}</div>
+ <div class="gamecontrols">${ours?sel('tempo',['auto','normal','hurry','chew'].map((v,i)=>opt(v,['Auto tempo','Huddle','Hurry up','Use clock'][i]+(g.running?' · '+snapDelay(motionTempoCall(),v==='auto'?E.autoTempo(g):v)+'s':''),ui.tempo)).join(''),'Tempo'):btn('personnel',ico('users')+' Subs','small')}${btn('timeout',ico('clock',15)+' Timeout · '+g.timeouts[club()],'small timebutton','',g.running&&g.timeouts[club()]?'':'disabled title="The clock must be running and you need a timeout"')}</div>
  </div></aside>`
 }
 function bracketReceiver(e){
@@ -35155,6 +35791,7 @@ function draw(){
   }
   else if(key)Object.assign(visual,{flip:plannedFlip(key),swapWide:plannedSwap(key)});
   else if(ui.tab==='plan')Object.assign(visual,{flip:!!sheetFlip(),swapWide:false});
+  if(ourBall())showMotion(visual,key);
  }
  Field.draw($('#field'),visual,anim?.e||null,anim?.t||0,anim?null:hover||preview||kickLook()||null,anim?null:fieldReports(),prefs.dotLabels)
 }
@@ -35164,12 +35801,15 @@ function diagrams(){
  for(const el of $$('[data-draw]')){
   const key=el.dataset.draw,live=ui.page==='game';
   const flip=el.dataset.planFlip!=null?el.dataset.planFlip==='1':live?plannedFlip(key):!!ui.bookFlip&&E.canFlip(key);
-  Field.diagram(el,key,live?g.offPack:key==='qbSneak'?'22':'11',live?g.defPack:'nickel',live?{...g,flip,opponentFlip,opponentSwap,pressUnit,empty:ourBall()?g.empty:opponentEmpty,swapWide:plannedSwap(key)}:
-    {flip,swapWide:ui.page==='book'&&bookSwap(key)});
+  const book=ui.page==='book',swapWide=live?plannedSwap(key):book&&bookSwap(key);
+  const motion=live&&ourBall()?plannedMotion(key):book?bookMotion(key):'';
+  const pack=live?g.offPack:motion?pinPacks(key,swapWide,'',motion)[0]:key==='qbSneak'?'22':'11';
+  const sheet=live?{...g,opponentFlip,opponentSwap,pressUnit,empty:ourBall()?g.empty:opponentEmpty}:{};
+  Field.diagram(el,key,pack,live?g.defPack:'nickel',{...sheet,flip,swapWide,motion});
  }
 }
 function render(deferNotices=false,stagedPlay=''){
- stopShift();
+ stopMotion();stopShift();
  applyClubTheme(ui.page==='landing'?'':club());
  if(ui.page==='landing'){root.innerHTML=landingPage();return}
  if(!['depth','roster'].includes(ui.page))delete ui.planReturn;
@@ -35293,10 +35933,11 @@ function bookCard(k,side){
    `title="Exchange X and Z assignments" aria-pressed="${swap}" aria-label="${calls[k][0]} · ${wideLabel(k,swap)} · Swap X and Z"`):'';
  const flip=ui.bookFlip&&E.canFlip(k),aim=runAim[k]?' · '+oriented(runAim[k],flip):'';
  const footer=source||film?`<div class="coachlinks">${film?ext('https://www.youtube.com/watch?v='+film[0]+'&t='+film[1]+'s','QB School · '+clock(film[1])):''}${source?ext(source[1],esc(source[0])):''}</div>`:'';
- const packages=routePersonnel(k,swap);
- const use=side&&!g.pendingKickoff&&ourBall()&&!g.done&&f.phase!=='offseason'&&compatible(k)&&packages.includes(g.offPack)||!side&&compatible(k)&&!ourBall()&&!kickLook()&&!g.done&&f.phase!=='offseason';
+ const movement=side&&bookMotion(k);
+ const packages=pinPacks(k,swap,'',movement);
+ const use=side&&!g.pendingKickoff&&ourBall()&&!g.done&&f.phase!=='offseason'&&compatible(k)&&packages.includes(g.offPack)&&(!movement||!g.empty)||!side&&compatible(k)&&!ourBall()&&!kickLook()&&!g.done&&f.phase!=='offseason';
  const expanded=ui.bookExpanded===k,star=prefs.stars.includes(k);
- const name=calls[k][0]+aim,family=side?playFamily(k):calls[k][4];
+ const name=calls[k][0]+aim+(movement?' · '+Motion.labels[movement]:''),family=side?playFamily(k):calls[k][4];
  const personnel=side?packages.length===6?'All personnel':'Personnel · '+packages.join(' · '):'All fronts';
  const diagram=`<canvas class="plan" data-draw="${k}" aria-label="${name} diagram${flip?', flipped':''}${wide?' · '+wideLabel(k,swap):''}"></canvas>`;
  const read=btn('book-detail',diagram+'<span>'+ico('down',14)+'</span>','book-diagram',k,
@@ -35308,6 +35949,7 @@ function bookCard(k,side){
  ${read}
  <div class="book-actions">${assign||`<button class="book-notes" data-a="book-detail" data-v="${k}" aria-expanded="${expanded}" aria-label="Coaching notes for ${name}">Notes</button>`}${canPlan()?weeklyPin(k,flip,'book',swap):''}${stage}</div>
  <div class="book-coaching" ${expanded?'':'hidden'}><small>${personnel}${window.GoalLine?.goalCall(k)?' · At the 10 and in':''}</small>
+ ${expanded&&side&&canPlan()?pinMotionSelect(k,'book'):''}
  <strong>${oriented(calls[k][2],flip)}</strong><p>${oriented(routeDescription(k,swap),flip)}</p>${footer}</div></article>`
 
 }
@@ -35334,6 +35976,7 @@ function snap(k,force=false){
  return dialog('The clock will expire',`<div class="stack"><p>${clock(g.time)} remains. This call uses all of it before the snap.</p>${g.timeouts[club()]?btn('timeout','Call timeout','primary'):''}${btn('close','Choose another play')}${btn('force','Let time expire','quiet',k)}</div>`,'Game clock')
  }
  const mirror=g.flip;
+ if(ourBall())g.motion=plannedMotion(k);
  if(ourBall()&&E.canSwapWide(k,g.offPack))g.swapWide=plannedSwap(k);
  if(ourBall()&&ui.tab==='plan')g.flip=plannedFlip(k);
  const lineup=units(),choice=E.penaltyChoice(g,k,lineup,tempo(),Returns.lineups(f,g));
@@ -42175,27 +42818,48 @@ const canPlan=()=>!!g&&!g.done&&f.phase!=='offseason';
 const backfieldNames={'21':'21 · Fullback',pony:'21 Pony',ponySwap:'21 Pony · Swapped'};
 const backfield21=play=>play.offPack!=='21'?'':!play.pony?'21':play.ponySwap?'ponySwap':'pony';
 const plannedBackfield=key=>g.weekly21?.[key]||'';
-function callLabel(key,flip=false,swap=false,set=''){
+const savedMotion=key=>g.weeklyMotion?.[key]||'';
+const bookMotion=key=>ui.bookMotion?.[key]??savedMotion(key);
+function pinPacks(key,swap,set='',motion=''){
+ const packs=routePersonnel(key,swap);
+ if(!set&&!motion)return packs;
+ return packs.filter(offPack=>(!set||offPack==='21')&&(!motion||Motion.pick({offPack},key,motion)));
+}
+// An explicit stationary override belongs to this snap. Unset restores
+// the weekly default on the Game plan tab only.
+function requestedMotion(key,plan){
+ if(!offKeys.includes(key))return '';
+ return g.motion??(plan?savedMotion(key):'');
+}
+function plannedMotion(key){
+ const motion=requestedMotion(key,ui.tab==='plan');
+ return motion&&Motion.pick(g,key,motion)?motion:'';
+}
+function callLabel(key,flip=false,swap=false,set='',motion=''){
  const name=calls[key][0],aim=runAim[key];
  return name+(swap?' · '+wideLabel(key,true):'')+(aim?' · '+oriented(aim,flip):flip?' · Flipped':'')+
-  (set?' · '+backfieldNames[set]:'');
+  (set?' · '+backfieldNames[set]:'')+(motion?' · '+Motion.labels[motion]:'');
 }
-function pinVersion(key,flip,swap,set=''){
+function pinVersion(key,flip,swap,set='',motion=''){
  const planned=g.weeklyCalls||{},has=Object.hasOwn(planned,key);
  flip=!!(flip&&E.canFlip(key));
  swap=!!(swap&&E.canSwapWide(key));
- const on=has&&planned[key]===flip&&!!g.weeklySwaps?.[key]===swap&&plannedBackfield(key)===set;
+ const on=has&&planned[key]===flip&&!!g.weeklySwaps?.[key]===swap&&plannedBackfield(key)===set&&savedMotion(key)===motion;
  const parts=[key,Number(flip)];
- if(swap||set)parts.push(swap?'Z':'');
- if(set)parts.push(set);
+ if(swap||set||motion)parts.push(swap?'Z':'');
+ if(set||motion)parts.push(set);
+ if(motion)parts.push(motion);
  const value=parts.join('|');
  return {has,on,flip,swap,value};
 }
-function weeklyPin(key,flip=false,where='sheet',swap=false,set=''){
- if(where==='live'&&offKeys.includes(key))set=backfield21(g);
- const {has,on,value}=pinVersion(key,flip,swap,set);
+function weeklyPin(key,flip=false,where='sheet',swap=false,set='',motion=''){
+ if(where==='live'&&offKeys.includes(key)){
+  set=backfield21(g);
+  motion=plannedMotion(key);
+ }else if(where==='book')motion=bookMotion(key);
+ const {has,on,value}=pinVersion(key,flip,swap,set,motion);
  const style='small wp-pin'+(on?' pinned':'');
- const name=esc(callLabel(key,flip,swap,set));
+ const name=esc(callLabel(key,flip,swap,set,motion));
  if(where==='live'){
   const title=on?'Remove '+name+' from game plan':has?'Update '+name+' in game plan':'Add '+name+' to game plan';
   return btn('pinCall',on?'In plan':has?'Update':'+ Plan',style,value,
@@ -42218,8 +42882,12 @@ function plannedFlip(key){
  return ui.tab==='plan'?!!g.weeklyCalls?.[key]!==!!planEdit(key)?.flip:!!g.flip;
 }
 const needsWide=key=>!!(g.weeklySwaps?.[key]||planEdit(key)?.swap);
-const planFits=key=>(!needsWide(key)||E.canSwapWide(key,g.offPack))&&
- (!plannedBackfield(key)||plannedBackfield(key)===backfield21(g));
+function planFits(key){
+ if(needsWide(key)&&!E.canSwapWide(key,g.offPack))return false;
+ const set=plannedBackfield(key),motion=requestedMotion(key,true);
+ if(set&&set!==backfield21(g))return false;
+ return !motion||!!Motion.pick(g,key,motion,withPackage(g.pos,g.offPack));
+}
 // Headers and substitution controls describe the whole call sheet. A
 // mixed plan has no single left/right direction until a play is chosen.
 function sheetFlip(){
@@ -42278,10 +42946,11 @@ function planActions(a,v){
   return true;
  }
  if(a==='pinCall'){
-  const [key,side,route,set='']=v.split('|');
+  const [key,side,route,set='',motion='']=v.split('|');
   if(!offKeys.includes(key)&&!defKeys.includes(key))return true;
   if(set&&(!Object.hasOwn(backfieldNames,set)||!offKeys.includes(key)||!routePersonnel(key,route==='Z').includes('21')))return true;
-  const {flip,swap,on:remove}=pinVersion(key,side==='1',route==='Z',set);
+  const {flip,swap,on:remove}=pinVersion(key,side==='1',route==='Z',set,motion);
+  if(motion&&(!offKeys.includes(key)||!pinPacks(key,swap,set,motion).length))return true;
   const live=ui.page==='game'&&!g.pendingKickoff;
   if(live&&swap&&!E.canSwapWide(key,g.offPack))return true;
   keepEditedPin(key);
@@ -42294,6 +42963,12 @@ function planActions(a,v){
   else if(g.weeklySwaps)delete g.weeklySwaps[key];
   if(set&&!remove)(g.weekly21??={})[key]=set;
   else if(g.weekly21)delete g.weekly21[key];
+  if(motion&&!remove)(g.weeklyMotion??={})[key]=motion;
+  else if(g.weeklyMotion){
+   delete g.weeklyMotion[key];
+   if(!Object.keys(g.weeklyMotion).length)delete g.weeklyMotion;
+  }
+  if(ui.bookMotion)delete ui.bookMotion[key];
   if(g.routeChoices?.plan)delete g.routeChoices.plan[key];
   if(live){refreshCallSheet('pinCall',key);return true}
   ui.reusePins=!!$('.sw-reuse')?.open;
@@ -42352,9 +43027,9 @@ function bestPair(pairs){
 function previousPins(){
  const list=g.weekResult?.box?.review?.pins;
  if(!list?.length)return '';
- const rows=list.filter(p=>offKeys.includes(p.key)||defKeys.includes(p.key)).map(({key,flip,swap,backfield,n,yards})=>{
+ const rows=list.filter(p=>offKeys.includes(p.key)||defKeys.includes(p.key)).map(({key,flip,swap,backfield,motion,n,yards})=>{
   const note=!n?'Unused':n+' call'+(n===1?'':'s')+' · '+yards+' yd'+(defKeys.includes(key)?' allowed':'');
-  return `<div><div><b>${esc(callLabel(key,flip,swap,backfield))}</b><span>${note}</span></div>${weeklyPin(key,flip,'sheet',swap,backfield)}</div>`;
+  return `<div><div><b>${esc(callLabel(key,flip,swap,backfield,motion))}</b><span>${note}</span></div>${weeklyPin(key,flip,'sheet',swap,backfield,motion)}</div>`;
  });
  return `<details class="sw-reuse"${ui.reusePins?' open':''}>
   <summary>Last week’s saved plays · ${rows.length}</summary>
@@ -42583,8 +43258,8 @@ function applyTravel(clear){
  $('[data-change="travelCorner"]')?.focus?.({preventScroll:true});
 }
 // A situation points at the weekly pin, including later edits to its
-// direction, receiver and 21 personnel. Never copy a one-snap override.
-const savedCallLabel=k=>callLabel(k,g.weeklyCalls[k],g.weeklySwaps?.[k],plannedBackfield(k));
+// direction, receiver, backfield and motion. Never copy a one-snap override.
+const savedCallLabel=k=>callLabel(k,g.weeklyCalls[k],g.weeklySwaps?.[k],plannedBackfield(k),savedMotion(k));
 const sheetUnit=()=>ui.planSide==='defend'?'defense':'offense';
 function focusSituations(){
  const target=$('.wp-situations')||$('.wp-sheet');
@@ -42673,13 +43348,51 @@ function situationEditor(side,keys){
   ${rows}
  </section>`;
 }
+// The book previews a version until it is pinned. On the weekly sheet
+// a change updates that pin and keeps its situation assignments.
+function pinMotionSelect(key,where){
+ if(!offKeys.includes(key)||!window.Motion)return '';
+ const book=where==='book',action=book?'bookMotion':'planMotion';
+ const swap=book?bookSwap(key):g.weeklySwaps?.[key],set=book?'':plannedBackfield(key);
+ const current=book?bookMotion(key):savedMotion(key);
+ const options=Object.entries(Motion.labels).map(([motion,label])=>{
+  const packs=pinPacks(key,swap,set,motion);
+  return packs.length?opt(motion,label+' · '+packs.sort().join('/'),current):'';
+ }).join('');
+ if(!options)return '';
+ const name=esc(calls[key][0]);
+ return `<label class="wp-motion"><span>${book?'Motion':name}</span>
+  <select data-change="${action}" data-play="${key}" aria-label="Motion for ${name}">
+  ${opt('','No motion',current)}${options}</select></label>`;
+}
+function changePinMotion(action,key,motion){
+ const book=action==='bookMotion';
+ if(!offKeys.includes(key)||ui.page!==(book?'book':'gamePlan'))return;
+ if(book?ui.book!=='off':!canPlan()||!weeklyKeys().includes(key))return;
+ const swap=book?bookSwap(key):g.weeklySwaps?.[key],set=book?'':plannedBackfield(key);
+ if(!pinPacks(key,swap,set,motion).length)return;
+ if(book){
+  (ui.bookMotion??={})[key]=motion;
+  const top=window.scrollY;
+  render();
+  if(Number.isFinite(top))window.scrollTo(0,top);
+ }else{
+  const pin=pinVersion(key,g.weeklyCalls[key],swap,set,motion);
+  if(pin.on)return;
+  planActions('pinCall',pin.value);
+  const panel=$('.wp-motion-list');
+  if(panel)panel.open=true;
+ }
+ $('[data-change="'+action+'"][data-play="'+key+'"]')?.focus?.({preventScroll:true});
+}
 function planSheet(side,pairs){
  const attack=side==='attack',keys=weeklyKeys(attack);
  const tags=keys.map(k=>{
   const flip=g.weeklyCalls[k],swap=g.weeklySwaps?.[k],set=plannedBackfield(k);
   const label=esc(savedCallLabel(k));
-  return btn('pinCall',label+' ×','small',pinVersion(k,flip,swap,set).value,'aria-label="Remove '+label+'"');
+  return btn('pinCall',label+' ×','small',pinVersion(k,flip,swap,set,savedMotion(k)).value,'aria-label="Remove '+label+'"');
  }).join('');
+ const motions=attack?keys.map(k=>pinMotionSelect(k,'plan')).join(''):'';
  // Permanent favorites have no direction. Leave existing flipped or swapped
  // calls alone, even if their base concept is also a favorite.
  const favorites=prefs.stars.filter(k=>(attack?offKeys:defKeys).includes(k)&&!keys.includes(k)).map(k=>{
@@ -42690,6 +43403,9 @@ function planSheet(side,pairs){
   <div class="spread"><h3 aria-live="polite">${attack?'Offense':'Defense'} · ${keys.length} saved</h3>
    ${btn('planBook','Browse playbook '+ico('next',14),'quiet small',side)}</div>
   ${tags?'<div class="wp-tags">'+tags+'</div>':''}
+  ${motions?`<details class="wp-motion-list"><summary>Motion by play</summary>
+   <p>Numbers show eligible personnel. <b>Short</b> and <b>Wide shift</b> move a slot receiver in 10 or 11 and a tight end in 12, 13 or 21.${g.scenario?'':' Staff run the saved version, including <b>No motion</b>.'}</p>
+   ${motions}</details>`:''}
   ${staffPreview(attack?'offense':'defense',pairs||weeklyMatchups()[side])}
   ${g.scenario?'<p>Saved plays appear in <b>Game plan</b> for this game only.</p>':situationEditor(attack?'offense':'defense',keys)}
   ${favorites?`<div class="wp-favorites"><small>${ico('star',14)} Add from favorites</small><div>${favorites}</div></div>`:''}
@@ -42774,17 +43490,19 @@ function planCalls(all){
  if(actionKeys.length===1)preview=actionKeys[0];
  const switches=keys.filter(k=>!actionKeys.includes(k)).map(k=>{
   if(window.GoalLine?.goalCall(k)&&!GoalLine.available(g))return `<p>${esc(calls[k][0])} · At the 10 and in</p>`;
-  const set=plannedBackfield(k);
+  const set=plannedBackfield(k),motion=requestedMotion(k,true);
+  const packages=pinPacks(k,needsWide(k),set,motion);
+  const name=calls[k][0]+(motion?' · '+Motion.labels[motion]:'');
+  if(motion&&!packages.length)return `<p>${esc(name)} unavailable. Change motion for this snap.</p>`;
   if(set&&set!==backfield21(g)){
    const unit=previewPackage(club(),set==='21'?'21':'pony',set==='ponySwap');
-   return unit?btn('shiftPack',calls[k][0]+' · switch to '+backfieldNames[set],'small switchcall',set):
-    `<p>${esc(calls[k][0])} · ${backfieldNames[set]} unavailable</p>`;
+   return unit?btn('shiftPack',name+' · switch to '+backfieldNames[set],'small switchcall',set):
+    `<p>${esc(name)} · ${backfieldNames[set]} unavailable</p>`;
   }
-  const packages=routePersonnel(k,needsWide(k));
+  if(g.empty&&(motion||!Formations.available(k)))return btn('shape',name+' · exit Empty','small switchcall','base');
   const alt=packages.find(p=>packageStarters(club(),p));
-  if(g.empty&&!Formations.available(k))return btn('shape',calls[k][0]+' · exit Empty','small switchcall','base');
-  if(alt&&!packages.includes(g.offPack))return btn('shiftPack',calls[k][0]+' · switch to '+alt,'small switchcall',alt);
-  return `<p>${esc(calls[k][0])} · Unavailable on this down</p>`;
+  if(alt&&!packages.includes(g.offPack))return btn('shiftPack',name+' · switch to '+alt,'small switchcall',alt);
+  return `<p>${esc(name)} · ${motion?'Motion unavailable with this lineup':'Unavailable on this down'}</p>`;
  }).join('');
  const side=ourBall()?'attack':'defend';
  const staff=!g.scenario&&keys.length?btn('gamePlan','Staff calls','quiet small',side+'|situations'):'';
@@ -43159,12 +43877,13 @@ function buildWeekReview(){
  // pinned. Keep no extra plays in a save beyond the two clips above.
  const pins=[...weeklyKeys(),...weeklyKeys(false)].map(key=>{
   const flip=!!g.weeklyCalls[key],swap=!!g.weeklySwaps?.[key];
-  const off=offKeys.includes(key),backfield=plannedBackfield(key);
+  const off=offKeys.includes(key),backfield=plannedBackfield(key),motion=g.weeklyMotion?.[key]||'';
   const rows=scrimmage.filter(e=>off?
-    e.pos===club()&&e.call===key&&!!e.flip===flip&&!!e.swapWide===swap&&(!backfield||backfield===backfield21(e)):
+    e.pos===club()&&e.call===key&&!!e.flip===flip&&!!e.swapWide===swap&&(e.motion?.key||'')===motion&&(!backfield||backfield===backfield21(e)):
     e.pos!==club()&&CallAudit.defense(e)===key);
   const pin={key,flip,swap,n:rows.length,yards:rows.reduce((n,e)=>n+(e.pick?0:e.gain),0)};
   if(backfield)pin.backfield=backfield;
+  if(motion)pin.motion=motion;
   return pin;
  });
  return {offense:unit('offense'),defense:unit('defense'),...ChampionshipHighlights.replayContext(f,g),slot:g.weekSlot,pins,
@@ -43367,7 +44086,15 @@ function mixSplit(team,m,key,detail){
  return `<div class="cm-split"><div>${end(left,x,rounded)}${end(right,y,100-rounded)}</div>
   <div class="cm-track" aria-hidden="true"><i style="width:${share.toFixed(2)}%"></i></div></div>`;
 }
-function mixUnit(team,m,side,detail=false){
+function mixMotion(team,m,snaps){
+ if(!m.snaps)return '<span>Motion untracked</span>';
+ const types=Object.entries(Motion.labels).map(([k,label])=>label+' '+m[k]).join(' · ');
+ const note=`${team} · ${m.snaps} charted ${m.snaps===1?'snap':'snaps'} · ${m.moving} moving · ${m.set} shifted and set · ${types}`;
+ const sample=m.snaps<snaps?` (${m.snaps} charted)`:'';
+ const set=m.moving+m.set===m.snaps?100-Math.round(100*m.moving/m.snaps):undefined;
+ return `<span title="${note}" aria-label="${note}">Motion at snap <b>${mixPercent(m.moving,m.snaps)}</b> · Shifted and set <b>${mixPercent(m.set,m.snaps,set)}</b>${sample}</span>`;
+}
+function mixUnit(team,{calls:m,motion},side,detail=false){
  const offense=side==='offense',n=m[side],name=offense?'Offense':'Defense';
  const heading=`<div class="cm-head">${teamMark(team)}<h4>${team} ${name}</h4>
   <span>${n?n+(n===1?' snap':' snaps'):'No snaps'}</span></div>`;
@@ -43378,13 +44105,13 @@ function mixUnit(team,m,side,detail=false){
   '<span>No dropbacks yet</span>';
  return `<div class="cm-unit">${heading}
   ${n?mixSplit(team,m,offense?'run':'man',detail)+(detail&&!offense?mixSplit(team,m,'shell',true):'')+
-   `<div class="cm-context">${stat}</div>`:
+   `<div class="cm-context">${stat}${offense?mixMotion(team,motion,n):''}</div>`:
    `<p class="cm-unseen">No ${side} snaps recorded yet.</p>`}
  </div>`;
 }
 function weekTendencies(){
- const teams=[club(),g.opp],rows=teams.map(team=>Tendencies.mix(f,team,g));
- if(!rows.some(m=>m.offense||m.defense))return '';
+ const teams=[club(),g.opp],rows=teams.map(team=>Tendencies.breakdown(f,team,g));
+ if(!rows.some(({calls:m})=>m.offense||m.defense))return '';
  const matchup=(i,j)=>`<div class="cm-week-row">
    ${mixUnit(teams[i],rows[i],'offense')}<span class="cm-vs">vs</span>${mixUnit(teams[j],rows[j],'defense')}
   </div>`;
@@ -43394,12 +44121,12 @@ function weekTendencies(){
  </section>`;
 }
 function mixComparison(teams,scope){
- const rows=teams.map(team=>Tendencies.mix(f,team,g,scope));
+ const rows=teams.map(team=>Tendencies.breakdown(f,team,g,scope));
  const compare=side=>`<div class="cm-compare">${teams.map((team,i)=>mixUnit(team,rows[i],side,true)).join('')}</div>`;
  const empty=`<div class="cm-empty">${teamMark(teams[0])} ${teams[0]} vs ${teams[1]} ${teamMark(teams[1])}</div>
    <p>No snaps recorded yet. ${scope==='game'?'Play a snap to see both teams’ calls.':'Play or simulate a game to build a season report.'}</p>`;
  return `<div class="cm-board" aria-live="polite">
-  ${rows.some(m=>m.offense||m.defense)?compare('offense')+compare('defense'):empty}
+  ${rows.some(({calls:m})=>m.offense||m.defense)?compare('offense')+compare('defense'):empty}
  </div>`;
 }
 // The game log holds only completed fixtures charted on this version.
@@ -45072,7 +45799,8 @@ function showModal(){
      <p>Choose <b>Kick off</b> to call plays or <b>Sim</b> to delegate. Try <b>Next key moment</b> to make the big decisions. At halftime, replay the evidence and adjust or keep your plan. Choose <b>Take over</b> to call plays yourself.</p>`,landing||g.pendingKickoff)}
     ${chapter('field','Call a play and manage the clock',`
      <p>On a phone, use <b>Preview</b> in the playbook to see a call on the field. On a computer, hover or focus to preview a call. Select the play card to snap the ball. Your team attacks to the right. Use <kbd>1</kbd>–<kbd>3</kbd> for the first three calls or <kbd>F</kbd> to flip the offense.</p>
-     <p>Try Outside zone toward your stronger tackle. Use <b>+ Plan</b> to save the direction and receiver assignment for this game. Star the play to keep it in <b>Favorites</b> across weeks.</p>
+     <p>Try <b>Motion → Jet</b> in 11 personnel. Watch for a defender following the slot or the defense sliding across. The quarterback’s read is a clue. Choose a card marked <b>Jet</b> to run it with motion.</p>
+     <p>Try Outside zone toward your stronger tackle. Use <b>+ Plan</b> to save the motion, direction and receiver assignment for this game. Star the play to keep it in <b>Favorites</b> across weeks.</p>
      <p>The clock waits for your decision. When running, it advances by the tempo delay before the next snap. Use a timeout to stop the runoff or spike the ball. In hurry-up, substitutions take extra time. Move the same players into a new formation to save seconds. A hurried field goal takes 17 seconds to line up.</p>`,live)}
     ${chapter('play','Read the field and replay a snap',`
      <p>Deeper colors mean higher scout grades. Your dots range from light lime to dark green. Opposing dots range from light blue to deep blue. On phones, open <b>Dots</b>. Select <b>Scout</b> for the numbers.</p>
@@ -45322,6 +46050,7 @@ function act(a,v=''){
  if(a.startsWith('deadline'))return DeadlineUI.action(a,v);
  if(a==='retainCoordinator')return retainCoordinator(v);
  if(a.startsWith('sideline-'))return sidelineAction(a,v);
+ if(a==='motion-show')return showMotionCalls();
  if(planActions(a,v))return;
  switch(a){
  case 'close':return closePanel();
@@ -45467,6 +46196,7 @@ function act(a,v=''){
   if(g.pendingKickoff)return;
   if(ourBall()){
    g.flip=ui.bookFlip&&E.canFlip(v);
+   if(bookMotion(v))g.motion=bookMotion(v);else delete g.motion;
    if(E.canSwapWide(v,g.offPack))(g.routeChoices??={})[v]=bookSwap(v);
    save();
   }
@@ -45656,6 +46386,8 @@ document.addEventListener('change',e=>{
  if(a==='chemQB')return unitChemistry('pass',v);
  if(a==='family'||a==='bookFamily'){ui[a]=v;render()}
  else if(a==='plan'){prefs.plan=v;render();save()}
+ else if(a==='planMotion'||a==='bookMotion')return changePinMotion(a,el.dataset.play,v);
+ else if(a==='motion')return setLiveMotion(v);
  else if(a==='tempo'){ui.tempo=v;save();render()}
  else if(['opponent','site','month','weather'].includes(a)){
    ui[a]=v;ui.customGame=true;
