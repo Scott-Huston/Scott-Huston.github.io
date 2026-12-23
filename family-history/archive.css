@@ -96,6 +96,8 @@ footer a:last-child,.text-link,.external {text-decoration:underline; text-decora
 .pic-filters {--y:33%}
 .pic-crose,.pic-fred,.pic-smith {--w:184%; --x:20%; --y:25%}
 .pic-children,.pic-charles {--w:130%; --y:52%}
+.pic-karlsruhe {background:#e7dfce}
+.pic-karlsruhe img {width:465%; --x:25%}
 .pic-line,.pic-farm,.pic-theater,.pic-marquette {--y:12%}
 .card .pic-house,.card .pic-dewey,.card .pic-guards,figure .pic-house,figure .pic-guards {background:#e9dfc8}
 .shelf {margin-top:clamp(44px,4.35vw,64px)}
@@ -157,10 +159,15 @@ figcaption {font-size:15px; color:var(--body); margin-top:12px}
 .tier.separate:before {display:none}
 .separate .pair {gap:5%; margin-top:12px}
 .siblings>small {grid-column:1/-1; text-align:center; padding:6px}
+.tier.match {text-align:center}
+.tier+.match:before {width:0; height:23px; background:none; border-left:2px dashed var(--warm)}
+.tier.match>small {color:var(--warm); font-weight:550; margin:5px 0 12px}
 .tree aside {position:sticky; top:14px; padding-top:12px; scroll-margin-bottom:20px}
 .tree aside h2 {margin:15px 0; font-size:36px}
 .tree p {font-size:17px; line-height:1.62}
-.evidence {gap:16px; font-weight:500; margin:26px 0 20px; padding-block:16px; border-block:1px solid var(--rule)}
+.evidence-list {margin:22px 0 20px; border-top:1px solid var(--rule)}
+.evidence {gap:16px; font-weight:500; padding-block:12px; border-bottom:1px solid var(--rule)}
+.evidence:hover {color:var(--warm)}
 .evidence .crop {width:86px; flex-shrink:0; aspect-ratio:1.55}
 .evidence .icon {margin-left:auto}
 .context {margin-top:32px; max-width:780px}
@@ -182,12 +189,30 @@ dialog::backdrop {background:#12221cd4}
 #viewer {width:min(94vw,1350px); height:90dvh; overflow:hidden}
 #viewer[open] {display:flex; flex-direction:column}
 .viewer-body {display:grid; grid-template-columns:minmax(0,1fr) minmax(290px,31%); min-height:0; flex:1; grid-template-rows:100%; border-top:1px solid var(--rule)}
-.viewer-body aside {padding:30px; overflow:auto}
+.viewer-body aside {padding:26px; overflow:auto; overscroll-behavior:contain}
 .record-top {display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:9px}
 .record-top a {font-size:14px}
-.viewer-body p {margin:15px 0 26px; font-size:17px}
-.viewer-body small {display:block; margin-bottom:10px; color:var(--body)}
-.viewer-body .back {margin-top:26px; padding-top:20px; border-top:1px solid var(--rule)}
+.viewer-body p {margin:15px 0 19px; font-size:17px}
+.viewer-body small {display:block; color:var(--body)}
+.viewer-body .back {margin-top:17px; padding-top:17px; border-top:1px solid var(--rule)}
+.family-panel {border-block:1px solid var(--rule); margin-bottom:18px; padding:17px 0}
+.tree-link {font-size:16px; font-weight:600; display:flex; align-items:center; gap:9px; width:fit-content; text-decoration:underline; text-underline-offset:4px; text-decoration-color:#899581; margin-bottom:13px}
+.tree-link:hover,.member-list a:hover {color:var(--warm)}
+.member-list a {display:flex; justify-content:space-between; gap:10px; font-weight:500; font-size:15px; align-items:baseline; padding:7px 0}
+.member-list small {text-align:right; font-weight:400}
+.member-list a+a {border-top:1px dotted var(--rule)}
+.mini-tree {text-align:center; padding:4px 0}
+.mini-tree a {display:block; position:relative; border:1px solid #cbcaba; background:#f7f4eb; padding:10px 2px 7px; border-radius:5px; font:500 18px/1.1 var(--serif); letter-spacing:-.02em}
+.mini-tree small {margin-top:3px; font:400 14px/1.25 'DM Sans',sans-serif}
+.mini-tree>a {width:fit-content; margin-inline:auto; padding-inline:16px}
+.mini-children {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding-top:28px; position:relative}
+.mini-children:before,.mini-children a:before,.mini-tree>a:after {content:''; position:absolute; background:#88917c; pointer-events:none}
+.mini-children:before {inset:14px calc((100% - 16px) / 6) auto; height:1px}
+.mini-tree>a:after,.mini-children a:before {left:50%; width:1px; height:15px}
+.mini-tree>a:after {top:calc(100% + 1px)}
+.mini-children a:before {bottom:calc(100% + 1px)}
+.mini-tree a:hover,.mini-tree a:focus-visible {border-color:var(--green); background:#e9ebdf}
+.member-list a:focus-visible,.mini-tree a:focus-visible {z-index:1}
 .desk {position:relative; min-height:0; background:#222b26}
 .canvas {overflow:auto; height:100%; overscroll-behavior:contain; cursor:zoom-in; user-select:none; -webkit-user-select:none}
 .canvas.zoomed {cursor:grab}
@@ -239,10 +264,16 @@ dialog::backdrop {background:#12221cd4}
   .tree aside h2 {font-size:31px}
   .tier+.tier:before {height:26px}
   .pair a {width:45%}
-  .viewer-body {grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) minmax(0,32%)}
+  .viewer-body {grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) minmax(0,44%)}
+  .viewer-body:has(.mini-tree) {grid-template-rows:minmax(0,1fr) minmax(0,51%)}
   .viewer-body aside {padding:16px 22px}
   .viewer-body p {font-size:16px; margin:8px 0 15px}
   .viewer-body .back {margin-top:15px; padding-top:14px}
+  .family-panel {margin-bottom:12px; padding:12px 0}
+  .tree-link {margin-bottom:9px}
+  .mini-tree a {padding-block:8px 6px; font-size:17px}
+  .siblings.trio {grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px}
+  .trio a {padding-inline:2px; overflow-wrap:anywhere}
 }
 @media (max-width:670px) {
   .mast {height:auto; flex-wrap:wrap; padding-top:14px; gap:0}
@@ -284,17 +315,95 @@ dialog::backdrop {background:#12221cd4}
   #results a {grid-template-columns:62px auto}
 }
 @media (max-width:370px) {
+  .trio a {font-size:16px}
+  .trio a small {font-size:12px}
+  .viewer-body aside {padding:13px}
+  .mini-children a {font-size:16px}
   .actions .icon {display:none}
   .actions .button {padding:12px 9px}
   .actions {gap:6px}
   .section-title {gap:5px}
   .records .meta {font-size:12px; gap:4px; letter-spacing:0}
 }
+@media (max-width:345px) {
+  .trio a {font-size:15px}
+  .trio a small {font-size:12px; text-wrap:balance}
+}
 @media (max-height:550px) and (orientation:landscape) {
-  .viewer-body {grid-template-columns:1fr 35%; grid-template-rows:100%}
+  .viewer-body,.viewer-body:has(.mini-tree) {grid-template-columns:1fr max(260px,35%); grid-template-rows:100%}
   .bar {padding:4px 18px}
   .bar h2 {font-size:24px}
 }
 @media (prefers-reduced-motion:reduce) {
   * {transition:none !important}
+}
+
+/* Scott’s parents and their parents. Each column stays together at phone widths. */
+.tree-page .branches {margin:20px 0 22px}
+.subpages {display:flex; gap:10px 26px; flex-wrap:wrap; font-size:15px; border-bottom:1px solid var(--rule)}
+.subpages a {padding:3px 0 10px}
+.subpages a[aria-current] {border-bottom:2px solid var(--green); margin-bottom:-1px; font-weight:600}
+.tree-page .intro {margin:18px 0 24px; font-size:17px; text-wrap:pretty}
+.pedigree {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:4%; --stem:#939985}
+.pedigree a {position:relative; display:flex; justify-content:center; align-items:center; flex-direction:column; overflow-wrap:anywhere; text-wrap:balance; min-height:78px; padding:14px 5px; font-size:20px}
+.elders {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-items:stretch; flex:1; position:relative}
+.elders a {font-size:19px; line-height:1.16}
+.elders small {font-size:13px}
+.family-side {display:flex; flex-direction:column; position:relative; padding-bottom:24px}
+.family-side>a,.origin a {width:78%; margin:42px auto 0}
+.elders:after,.elders a:after,.family-side>a:before,.family-side>a:after,.origin a:before,.origin:before {content:''; position:absolute; background:var(--stem); width:1px; height:22px; left:50%; pointer-events:none}
+.elders a:after,.family-side>a:after {top:calc(100% + 1px)}
+.elders:after {width:calc(50% + 5px); height:1px; left:calc(25% - 2.5px); top:calc(100% + 21px)}
+.family-side>a:before,.origin a:before {bottom:calc(100% + 1px)}
+.family-side>a:after {height:24px}
+.origin {position:relative; grid-column:1/-1}
+.origin:before {width:52%; left:24%; height:1px; top:0}
+.origin a {width:38%; margin-top:22px}
+.generations {margin:22px 0; border-top:1px solid var(--rule)}
+.generations a {display:flex; align-items:center; gap:16px; font-weight:600; padding:15px 0; border-bottom:1px solid var(--rule)}
+.generations small {display:block; font-weight:400; color:var(--body); margin-top:2px}
+.generations a:hover,.subpages a:hover {color:var(--warm)}
+.return-family {margin:18px 0}
+@media(max-width:1110px) {
+  .elders {grid-template-columns:1fr; gap:7px}
+  .elders a:after,.elders:after {display:none}
+  .pedigree a {min-height:68px; padding:10px 6px}
+  .family-side>a {width:95%; margin-top:23px}
+  .origin a {width:46%}
+}
+@media (max-width:670px) {
+  .tree-page .branches {gap:6px 7px; margin:12px 0 17px}
+  .branches a {padding:7px 11px}
+  .subpages {font-size:14px; gap:5px 13px}
+  .tree-page .intro {margin:14px 0 18px; font-size:16px}
+  .pedigree a {font-size:18px; padding:9px 4px}
+  .family-side>a {width:100%}
+  .origin a {width:58%}
+  .chart:has(.pedigree) {padding-block:18px}
+  .pedigree small {margin-top:4px}
+}
+@media (max-width:390px) {
+  .subpages {gap:4px 9px; font-size:13px}
+  .pedigree a {font-size:17px}
+}
+
+.descendants {text-align:center}
+.descendants:before {display:block; content:''; height:22px; margin:0 auto; width:1px; background:#8a927d}
+.descendants>small {color:var(--body); font-size:13px}
+.descendants>div {display:flex; align-items:center; justify-content:center; gap:24px; margin-top:9px}
+.descendants a {font-weight:550; font-size:15px; position:relative}
+.descendants a small {display:block; font-size:13px; font-weight:400; color:var(--body)}
+.descendants a+a:before {position:absolute; content:''; width:14px; height:1px; left:-19px; top:50%; background:#8a927d}
+.descendants a:hover {color:var(--warm)}
+.family-panel .lead-note {color:var(--warm); margin-top:8px}
+@media(max-width:670px) {
+  .descendants>div {gap:10px; align-items:flex-start}
+  .descendants a {flex:1; font-size:14px; text-wrap:balance}
+  .descendants a+a:before {width:8px; left:-9px}
+  .elders {grid-template-rows:1fr 1fr}
+  .tree-page {margin-top:23px}
+  .tree-page .intro {margin-block:11px 15px; font-size:15px}
+  .tree-page .branches {margin-bottom:12px}
+  .pedigree a {min-height:61px; padding-block:7px}
+  .family-side>a {flex-shrink:0}
 }
