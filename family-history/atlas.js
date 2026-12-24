@@ -1,7 +1,8 @@
 // Coordinates are modern reference points. Group the McHenry County records
 // together so nearby townships and a county-only index don't imply an address.
 // Source: 2024 Census Gazetteer (places, counties and minor civil divisions),
-// GeoNames 1795578 and 1674246. Years come from the same sources as the viewer.
+// GeoNames (links under Map sources). The year of a lead dates the indexed
+// event, not the profile linked as a starting point for that research.
 const places={
   mchenry:['McHenry Co.','North Dakota',-100.633267,48.233842],
   manhattan:['Manhattan','Kansas',-96.605864,39.188307],
@@ -12,6 +13,8 @@ const places={
   oak:['Oak Park','Illinois',-87.78994,41.887164],
   shenzhou:['Shenzhou','Hebei, China',115.55626,38.00512],
   huwei:['Huwei','Taiwan',120.43333,23.71667],
+  alsace:['Eberbach-Seltz','Alsace, France',8.06826,48.92611],
+  gueterberg:['Güterberg','Brandenburg, Germany',13.76048,53.46999],
   smith:['Smith Center','Kansas',-98.783474,39.773939],
   prairie:['Prairie Ronde','Michigan',-85.700458,42.116943],
   fayetteville:['Fayetteville','Arkansas',-94.166564,36.071455],
@@ -23,7 +26,9 @@ const mappedRecords={
     manhattan:['guards','dewey','theater','club','college'],
     norman:['kick'],
     ward:['wedding'],
-    marquette:['marquette']
+    marquette:['marquette'],
+    alsace:['feist'],
+    gueterberg:['franz']
   },
   caitlin:{
     huwei:['huwei'],
@@ -39,6 +44,20 @@ const mappedRecords={
   }
 }
 const linkedRecords={
+  feist:{title:'Nicolaus Feist & Margaretha Schall',type:'Parish register',year:1804,people:['barbara'],
+    source:['Feist study · p. 5','https://www.blackseagr.org/pdfs/feist-strasburg.pdf#page=5'],
+    lead:'Family trees suggest that Eva Feist was Barbara Bachmeier’s mother. The line from Eva back to the Feists of Alsace still needs checking.',
+    note:'On 6 February 1804, Nicolaus Feist of Kaidenbourg married Margaretha Schall in nearby Eberbach-Seltz. Researcher Ludwig H. Feist checked two Alsatian villages called Eberbach before finding the marriage here.',
+    reference:'Archives d’Alsace, Bas-Rhin · 3 E 112/5. Eberbach-Seltz Catholic marriages, 1788–1843, page 11 as cited by Ludwig H. Feist.',
+    archive:['Find the register','https://archives67.alsace.eu/registres-paroissiaux-et-documents-d-etat-civil/'],
+    pedigree:['Proposed Feist family','https://www.geocities.ws/EdGravley/Odyssey/html/dat84.htm']},
+  franz:{title:'A possible match for Charles and Minnie',type:'Marriage index',year:1890,people:['charles','minnie'],
+    source:['Marriage index','https://www.trauregister.eu/?char=K&sname=Kriedemann'],
+    lead:'The date fits the North Dakota couple. The groom’s father has a different first name in a family tree, so the match is still open.',
+    note:'On 26 May 1890, Carl Friedrich Wilhelm Kriedemann married Wilhelmine Caroline Ernestine Franz in Güterberg. The index places the groom in Strasburg. In 1910, Charles and Minnie reported 19 years of marriage in North Dakota.',
+    reference:'Güterberg Protestant parish, marriages, 26 May 1890. The church books are held at the parish office in Hetzdorf.',
+    archive:['Register inventory','https://www.trauregister.eu/erfassung.php?gebiet=Uckermark&ort=G%C3%BCterberg'],
+    pedigree:['Compare family profile','https://ancestors.familysearch.org/en/GF5M-1NM/carl-frederick-kriedemann-1867-1920']},
   college:{title:'Dan & Harriette in the front row',type:'Yearbook',year:1949,source:collegeGroup,
     note:'The two students sit side by side in the lower photograph, tenth and eleventh from the left.',people:['dan','harriette']},
   wedding:{title:'Carl and Terry’s marriage',type:'Marriage index',year:1953,source:marriageIndex,
@@ -59,6 +78,8 @@ const placeNotes={
   feather:'This heading marks the Blue Feather Guards. Xu Yongqi of Shenzhou appears on the following spread.'
 }
 const mapGroup=sheet=>['scott','caitlin'].includes(sheet)?sheet:'leads'
+const regionNames={america:'U.S.',europe:'Europe',asia:'East Asia'}
+const regionOf=place=>({huwei:'asia',shenzhou:'asia',alsace:'europe',gueterberg:'europe'}[place]||'america')
 const sheetFor=id=>paths[chartOf(id)].anchor||chartOf(id)
 const mapMemory=new Map()
 function mapLink(sheet,id) {
@@ -76,7 +97,7 @@ function mapItems(group) {
     const f=recordFamilies[key]
     const people=(r.people || (f.members?Object.keys(f.members):[f.focus]))
       .filter(id=>mapGroup(sheetFor(id))===group)
-    return {key,place,r,people,region:places[place][2]>0?'asia':'america'}
+    return {key,place,r,people,region:regionOf(place)}
   })).sort((a,b)=>a.r.year-b.r.year)
 }
 function recordMapLink(key,id=ownerOf(key)) {
@@ -93,34 +114,42 @@ function placeTrail(id) {
     seen.add(key)
     return true
   })
-  return `<section class="place-trail"><h3>${icon('pin')}Places in the records</h3>
-    ${stops.map(({place,r,key})=>`<a href="${recordMapLink(key,id)}"><time>${r.year}</time>${places[place][0]}, ${places[place][1]}${icon('next')}</a>`).join('')}
-  </section>`
+  return [false,true].map(lead=>{
+    const rows=stops.filter(({r})=>!!r.lead===lead)
+    return rows.length?`<section class="place-trail"><h3>${icon('pin')}${lead?'Possible family origins':'Places in the records'}</h3>
+      ${rows.map(({place,r,key})=>`<a href="${recordMapLink(key,id)}"><time>${r.year}</time>${places[place][0]}, ${places[place][1]}${icon('next')}</a>`).join('')}
+    </section>`:''
+  }).join('')
 }
 function atlas(key) {
   const group=has(mappedRecords,key)?key:'scott'
   const sheet=group==='leads'?'smith':group
+  const regions=[...new Set(Object.keys(mappedRecords[group]).map(regionOf))]
   return `<div class="scrapbook atlas" data-group="${group}">
     ${albumHeader(sheet,true)}
     <div class="atlas-pages">
       <div class="atlas-chart">
         <div class="map geography" tabindex="0" role="region" aria-label="Map of family records. Drag to pan and scroll to zoom.">
-          <img draggable="false" alt="" class="basemap">
+          <img draggable="false" alt="" class="basemap" src="maps/world.svg">
           <div class="place-names" aria-hidden="true"></div>
           <div class="pins"></div>
         </div>
-        ${group==='caitlin'?`<div class="region-choice" role="group" aria-label="Map region">
-          <button data-region="asia">East Asia</button><button data-region="america">Midwest</button></div>`:''}
+        <div class="region-choice" role="group" aria-label="Map region">
+          <button data-region="world">World</button>
+          ${regions.map(region=>`<button data-region="${region}">${region==='europe'?'Alsace & Germany':regionNames[region]}</button>`).join('')}
+        </div>
         <div class="atlas-zoom">
           ${control('in','plus','Zoom in')+control('out','minus','Zoom out')+control('fit','fit','Fit places')+control('expand','expand','Expand view')}
         </div>
         <button class="sources-toggle" aria-expanded="false" aria-controls="map-sources">Map sources</button>
         <div id="map-sources" hidden>
-          <p>Dates refer to the records. A pin marks a place mentioned in a source, sometimes a whole county. Modern boundaries provide context.</p>
+          <p>Pins mark places in the records, sometimes a whole county. Dates refer to records or indexed events. Family links under investigation are labeled. Borders show modern geography.</p>
           <a href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.2024.html" target="_blank" rel="noopener">U.S. Census Gazetteer · 2024</a>
           <a href="https://www.geonames.org/1795578/shenzhou.html" target="_blank" rel="noopener">GeoNames · Shenzhou</a>
           <a href="https://www.geonames.org/1674246/huwei.html" target="_blank" rel="noopener">GeoNames · Huwei Township</a>
-          <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth · Countries and lakes</a>
+          <a href="https://www.geonames.org/3020578/eberbach-seltz.html" target="_blank" rel="noopener">GeoNames · Eberbach-Seltz</a>
+          <a href="https://www.geonames.org/2913378/gueterberg.html" target="_blank" rel="noopener">GeoNames · Güterberg</a>
+          <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth · Countries, lakes and rivers</a>
           <a href="maps/LICENSE.txt" target="_blank" rel="noopener">U.S. Census states · 2017 · Atlas license</a>
         </div>
       </div>
@@ -149,39 +178,58 @@ function mountAtlas(wide) {
   const panel=get('.place-page')
   const map=get('.geography')
   const buttons=Object.fromEntries([...root.querySelectorAll('[data-action]')].map(btn=>[btn.dataset.action,btn]))
-  // #map/group/selected person/tree sheet/record/through year
-  const [,,key,branch,record,year]=location.hash.split('/')
+  // #map/group/selected person/tree sheet/record/through year[/world]
+  // Shortcuts include #map/scott/world and #map/scott/europe.
+  const [,,key,branch,record,year,view]=location.hash.split('/')
+  let world=key==='world'||view==='world'
   const home=group==='leads'?'smith':group
   let id=person(key) && mapGroup(sheetFor(key))===group?key:undefined
   let sheet=id?sheetFor(id):has(sheets,branch)&&mapGroup(branch)===group?branch:home
   let through=+year>=first && +year<=last?+year:last
-  const matches=items.filter(item=>item.people.includes(id))
+  const matches=items.filter(item=>item.people.includes(id)).sort((a,b)=>!!a.r.lead-!!b.r.lead)
   const initial={scott:'guards',caitlin:'huwei',smith:'smith',harrison:'crose',otwell:'invention',neighbor:'fred'}
   const preferred=matches.find(item=>item.key===({dewey:'guards',yongqi:'register'}[id]||person(id)?.record)) || matches[0]
   let active=items.find(item=>item.key===record && item.r.year<=through)
+    || items.find(item=>item.region===key || item.place===key)
     || preferred || items.find(item=>item.key===initial[sheet]) || items[0]
   const byRegion=new Map()
   through=Math.max(through,active.r.year)
-  const canvas=placeCanvas(root,map,group,items,choosePlace)
+  const canvas=placeCanvas(root,map,group,items,choosePlace,chooseRegion,overview=>{
+    if(world===overview)return
+    world=overview
+    remember()
+  })
   slider.min=first
   slider.max=last
   get('.ticks').innerHTML=years.map(y=>`<span style="left:${100*(y-first)/(last-first)}%">${y}</span>`).join('')
 
   function visible() {return items.filter(item=>item.r.year<=through)}
   function remember() {
-    const path=['#map',group,id||'',sheet,active.key,through].join('/')
+    const path=['#map',group,id||'',sheet,active.key,through].join('/')+(world?'/world':'')
     mapMemory.set(group,{sheet,id,path})
     if(location.hash!==path){
       history.replaceState(null,'',path)
       lastPage=path
     }
   }
-  function select(item) {
+  function select(item,refit=false) {
     active=item
     id=item.people.includes(id)?id:item.people[0]
     sheet=sheetFor(id)
     remember()
-    update()
+    update(refit)
+  }
+  function chooseRegion(region) {
+    world=region==='world'
+    if(world){
+      canvas.fit(true)
+      remember()
+      return
+    }
+    const previous=byRegion.get(region)
+    const available=visible()
+    const next=available.includes(previous)?previous:available.find(row=>row.region===region)
+    if(next)select(next,true)
   }
   function choosePlace(place) {
     const at=visible().filter(item=>item.place===place)
@@ -206,7 +254,7 @@ function mountAtlas(wide) {
     buttons.prev.disabled=through===first
     buttons.next.disabled=through===last
   }
-  function update(){
+  function update(refit=false){
     byRegion.set(active.region,active)
     const available=visible()
     const at=available.filter(item=>item.place===active.place)
@@ -220,30 +268,32 @@ function mountAtlas(wide) {
     get('[data-tree-view]').href=id?pathTo(id):sheets[sheet].hash
     updateTime(available)
     for(const button of root.querySelectorAll('[data-region]')){
-      button.disabled=!available.some(item=>item.region===button.dataset.region)
-      button.setAttribute('aria-pressed',button.dataset.region===active.region)
+      button.disabled=button.dataset.region!=='world'&&!available.some(item=>item.region===button.dataset.region)
     }
-    canvas.paint(available,active)
+    canvas.paint(available,active,world,refit)
     const note=group==='leads'?concerns[sheetFor(focus)]:
       id && !direct?`No mapped record for ${person(id).name}. Showing the family’s places.`:''
     const links=people.map(p=>`<a href="${pathTo(p)}">${person(p).name}</a>`).join(' · ')
     const oldFocus=panel.querySelector('button:focus')?.dataset.item
-    panel.innerHTML=`<div class="place-title" aria-live="polite">
+    panel.innerHTML=`<div class="place-title ${r.lead?'origin':''}" aria-live="polite">
       <div class="meta">${where[1]}<i></i>${r.year} · ${r.type==='Pictures'?'Photo':r.type}</div>
       <h2>${where[0].replace(' Co.',' County')}</h2></div>
       ${note?`<div class="place-caution">${note}</div>`:''}
+      ${r.lead?`<div class="place-caution origin"><strong>Research lead</strong> ${r.lead}</div>`:''}
       <div class="place-feature">
         ${linkedRecords[key]?'':`<a class="keepsake" aria-label="Open ${r.title}" aria-haspopup="dialog" href="#record/${key}">${crop(key,false)}</a>`}
         <h3>${r.title}</h3>
-        <div class="place-people">${family?.context?'Related story · ':''}${links}</div>
+        <div class="place-people">${r.lead?'Follow this lead from · ':family?.context?'Related story · ':''}${links}</div>
         ${relationshipTrail(focus)}
       </div>
       <p>${title}</p>
       <div class="place-links">
-        ${linkedRecords[key]?external('View original',r.source[1]):`<a href="#record/${key}" aria-haspopup="dialog">${icon('zoom')}Open record</a>`}
+        ${linkedRecords[key]?external(r.lead?r.source[0]:'View original',r.source[1]):`<a href="#record/${key}" aria-haspopup="dialog">${icon('zoom')}Open record</a>`}
         ${story?`<a href="#story/${story}">${icon('book')}Read story</a>`:''}
         <a href="${pathTo(focus)}">${icon('tree')}View in tree</a>
       </div>
+      ${r.reference?`<div class="place-reference"><p>${r.reference}</p>
+        ${external(...r.archive)}${external(...r.pedigree)}</div>`:''}
       ${at.length>1?`<div class="nearby">
         <h3>Records here <small>${at.length}</small></h3>
         ${at.map(item=>`<button data-item="${item.key}" aria-pressed="${item===active}"><span>${item.r.year}</span>${item.r.title}${icon('next')}</button>`).join('')}
@@ -277,7 +327,7 @@ function mountAtlas(wide) {
     },2800)
   }
   const actions={play,
-    in:()=>canvas.zoom(1.35),out:()=>canvas.zoom(1/1.35),fit:canvas.fit,expand,
+    in:()=>canvas.zoom(1.5),out:()=>canvas.zoom(1/1.5),fit:()=>canvas.fit(false),expand,
     prev:()=>setYear(years.findLast(y=>y<through)??first),
     next:()=>setYear(years.find(y=>y>through)??last)
   }
@@ -291,10 +341,7 @@ function mountAtlas(wide) {
     if(!button)return
     const {action,region,item}=button.dataset
     if(action) actions[action]()
-    if(region && region!==active.region) {
-      const previous=byRegion.get(region)
-      select(visible().includes(previous)?previous:visible().find(row=>row.region===region))
-    }
+    if(region)chooseRegion(region)
     if(item) select(items.find(row=>row.key===item))
     const sources=get('#map-sources')
     sources.hidden=!button.matches('.sources-toggle')||!sources.hidden
@@ -319,12 +366,11 @@ function mountAtlas(wide) {
   }}
 }
 
-// The map images are generated offline by _tools/maps.mjs. Labels and buttons
+// The map is generated offline by _tools/maps.mjs. Labels and buttons
 // stay at screen size while the geography underneath them moves.
-function project(lon,lat,region) {
-  const [west,north]=region==='asia'?[118,31]:[-94,41]
-  const merc=y=>Math.log(Math.tan(Math.PI*(90+y)/360))
-  return {x:1200+1800*(lon-west)*Math.PI/180,y:850+1800*(merc(north)-merc(lat))}
+const mapWidth=11310,mapHeight=7000
+function project(lon,lat) {
+  return {x:5655+1800*lon*Math.PI/180,y:4500-1800*Math.log(Math.tan(Math.PI*(90+lat)/360))}
 }
 const cartography={
   america:[
@@ -335,63 +381,91 @@ const cartography={
     ['MICHIGAN',-84.9,43.6],['ARKANSAS',-92.4,34.9],['COLORADO',-105.6,39],['TEXAS',-100.6,32.6],
     ['WYOMING',-107.6,43.1],['KENTUCKY',-84.6,37.5],['CANADA',-95.4,51.2]
   ],
-  asia:[['CHINA',112.8,32.25],['TAIWAN',121,23.8],['SOUTH KOREA',127.75,36.2],['JAPAN',135.1,35.5],['East China Sea',124,28]]
+  asia:[['CHINA',112.8,32.25],['TAIWAN',121,23.8],['SOUTH KOREA',127.75,36.2],['JAPAN',135.1,35.5],['East China Sea',124,28]],
+  europe:[
+    ['GERMANY',10.1,51.2],['FRANCE',4.6,48.3],['POLAND',17.6,52.2],['CZECHIA',15.6,49.8],
+    ['AUSTRIA',14.2,47.55],['SWITZERLAND',8.1,46.8],['NETHERLANDS',5.55,52.2],
+    ['BELGIUM',4.4,50.7],['DENMARK',9.6,56.15],['North Sea',4.9,55.0],['Baltic Sea',16.1,55.3],
+    ['ALSACE',7.22,48.23,1.7],['BADEN',8.47,48.35,1.7],['BRANDENBURG',13.25,52.44,1.7]
+  ]
 }
-function placeCanvas(root,map,group,items,choosePlace) {
+function placeCanvas(root,map,group,items,choosePlace,chooseRegion,onOverview) {
   const img=map.querySelector('.basemap')
   const names=map.querySelector('.place-names')
   const pins=map.querySelector('.pins')
   const tools=root.querySelector('.atlas-zoom')
+  const shortcuts=root.querySelector('.region-choice')
   const limit=(x,min,max)=>Math.max(min,Math.min(x,max))
-  let region,active,points,base,scale,cx,cy,width,height
-  function regionSetup() {
-    region=active.region
-    img.src=`maps/${region}.svg`
-    const locations=[...new Set(items.filter(row=>row.region===region).map(row=>row.place))]
-    pins.replaceChildren()
-    names.replaceChildren()
-    points=locations.map(place=>{
-      const [name,state,lon,lat]=places[place]
-      const btn=document.createElement('button')
-      btn.className='place-pin'
-      btn.dataset.place=place
-      btn.innerHTML=`<i></i><span>${name} <b></b></span>`
-      btn.onclick=()=>choosePlace(place)
-      pins.append(btn)
-      return {...project(lon,lat,region),btn,place,label:name+', '+state}
-    })
-    for(const [text,lon,lat] of cartography[region]){
-      const el=document.createElement('span')
-      const pt=project(lon,lat,region)
-      el.textContent=text
-      el.dataset.x=pt.x
-      el.dataset.y=pt.y
-      names.append(el)
-    }
+  let active,minimum,scale,cx,cy,width,height
+  const maximum=7
+  function marker(name) {
+    const btn=document.createElement('button')
+    btn.className='place-pin'
+    btn.innerHTML=`<i></i><span>${name} <b></b></span>`
+    pins.append(btn)
+    return btn
   }
-  function fit() {
+  const points=[...new Set(items.map(item=>item.place))].map(place=>{
+    const [name,state,lon,lat]=places[place]
+    const btn=marker(name)
+    btn.dataset.place=place
+    btn.onclick=()=>choosePlace(place)
+    return {...project(lon,lat),btn,place,region:regionOf(place),label:name+', '+state}
+  })
+  // At small scales one regional button replaces overlapping pins. Tapping
+  // it returns to the same record if the user has already visited the region.
+  const groups=[...new Set(items.map(item=>item.region))].map(region=>{
+    const members=points.filter(p=>p.region===region)
+    const btn=marker(regionNames[region])
+    btn.dataset.cluster=region
+    btn.onclick=()=>chooseRegion(region)
+    const xs=members.map(p=>p.x),ys=members.map(p=>p.y)
+    const x1=Math.min(...xs),x2=Math.max(...xs),y1=Math.min(...ys),y2=Math.max(...ys)
+    return {region,btn,members,label:regionNames[region],x:(x1+x2)/2,y:(y1+y2)/2,dx:x2-x1,dy:y2-y1}
+  })
+  for(const [text,lon,lat,min=.49] of Object.values(cartography).flat()){
+    const el=document.createElement('span')
+    const pt=project(lon,lat)
+    el.textContent=text
+    el.dataset.x=pt.x
+    el.dataset.y=pt.y
+    el.dataset.min=min
+    names.append(el)
+  }
+  function fit(world=false) {
     width=map.clientWidth
     height=map.clientHeight
-    const xs=points.map(p=>p.x),ys=points.map(p=>p.y)
-    const x1=Math.min(...xs),x2=Math.max(...xs),y1=Math.min(...ys),y2=Math.max(...ys)
-    const inset=group==='caitlin'?42:0
-    base=Math.max(width/2400,height/1700,Math.min(
-      Math.max(width-175,width*.47)/(x2-x1), Math.max(height-inset-133,height*.44)/(y2-y1),
-      group==='caitlin'&&region==='america'?3.4:1.65))
-    scale=base
-    // Leave room west of Smith Center for its label on narrow screens.
-    cx=(x1+x2)/2-(group==='leads'&&width<470?22/scale:0)
-    cy=(y1+y2)/2-(inset/2-8)/scale
+    if(!width||!height)return
+    minimum=Math.min(width/mapWidth,height/mapHeight)
+    const top=shortcuts.offsetTop+shortcuts.offsetHeight
+    const bottom=tools.offsetTop
+    const target=groups.find(p=>p.region===active.region)
+    for(const g of groups){
+      g.base=Math.min(Math.max(width-175,width*.47)/g.dx,Math.max(bottom-top-64,height*.41)/g.dy,
+        group==='caitlin'&&g.region==='america'?3.4:1.65)
+    }
+    scale=world?minimum:target.base
+    cx=world?mapWidth/2:target.x-(group==='leads'&&width<470?22/scale:0)
+    cy=world?mapHeight/2:target.y+(height-top-bottom)/2/scale
     draw()
   }
   function draw() {
-    cx=limit(cx,width/2/scale,2400-width/2/scale)
-    cy=limit(cy,height/2/scale,1700-height/2/scale)
+    // At world scale one axis can be smaller than the available screen.
+    cx=width>=mapWidth*scale?mapWidth/2:limit(cx,width/2/scale,mapWidth-width/2/scale)
+    cy=height>=mapHeight*scale?mapHeight/2:limit(cy,height/2/scale,mapHeight-height/2/scale)
     const tx=width/2-cx*scale,ty=height/2-cy*scale
     img.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`
-    const occupied=[[0,tools.offsetTop,width,height]]
-    if(group==='caitlin')occupied.push([width/2-100,0,width/2+100,53])
-    const visible=points.filter(p=>!p.btn.hidden)
+    const occupied=[[0,tools.offsetTop,width,height],
+      [(width-shortcuts.offsetWidth)/2,0,(width+shortcuts.offsetWidth)/2,shortcuts.offsetTop+shortcuts.offsetHeight+3]]
+    const visible=[]
+    for(const g of groups){
+      const cluster=scale<Math.min(.48,g.base*.93)
+      for(const p of [g,...g.members]){
+        const x=p.x*scale+tx, y=p.y*scale+ty
+        p.btn.hidden=!p.hits||cluster!==(p===g)||x<0||x>width||y<0||y>height
+        if(!p.btn.hidden)visible.push(p)
+      }
+    }
     // Place the two southern labels first in the compact view. Otherwise
     // Smith Center's leader can cross the Prairie Ronde label.
     if(group==='leads' && width<470){
@@ -405,15 +479,16 @@ function placeCanvas(root,map,group,items,choosePlace) {
     for(const p of visible){
       const x=p.x*scale+tx, y=p.y*scale+ty
       const row=p.btn.querySelector('span')
-      const w=row.offsetWidth
+      const w=row.offsetWidth, half=row.offsetHeight/2+2
       const sides=x>width/2||p.place==='ward'||p.place==='smith'?[-1,1]:[1,-1]
       // Keep dots geographic. Move just the labels and their leader lines.
       let best
-      for(const dy of [0,26,-26,48,-48,72,-72])for(const side of sides){
-        const l=x+(side<0?-w-14:14), t=y+dy-22, r=l+w, b=t+44
+      placeLabel: for(const dy of [0,-8,8,-14,14,-20,20,-24,24,-30,30,-36,36,-48,48,-60,60,-72,72,-88,88])for(const side of sides){
+        const l=x+(side<0?-w-14:14), t=y+dy-half, r=l+w, b=y+dy+half
         const collisions=occupied.filter(([x1,y1,x2,y2])=>l<x2&&t<y2&&r>x1&&b>y1).length
         const cost=collisions*200+Math.abs(dy)+(l<4||r>width-4||t<0||b>height-44?500:0)
         if(!best||cost<best.cost)best={l,t,r,b,side,dy,cost}
+        if(!cost)break placeLabel
       }
       const {l,t,r,b,side,dy}=best
       p.btn.style.left=x+'px'
@@ -428,35 +503,37 @@ function placeCanvas(root,map,group,items,choosePlace) {
       const x=el.dataset.x*scale+tx, y=el.dataset.y*scale+ty
       const pad=el.textContent.length*4+3
       const busy=occupied.some(([l,t,r,b])=>x+pad>l&&x-pad<r&&y>t&&y<b)
-      el.hidden=busy||x<pad||x>width-pad||y<15||y>height-18||scale<.5
+      el.hidden=busy||x<pad||x>width-pad||y<15||y>height-18||scale<+el.dataset.min
       if(!el.hidden) {
         el.style.left=x+'px'
         el.style.top=y+'px'
         occupied.push([x-pad,y-18,x+pad,y+18])
       }
     }
-    root.querySelector('[data-action=out]').disabled=scale<=base+.001
-    root.querySelector('[data-action=in]').disabled=scale>=base*4-.001
+    const world=scale===minimum
+    const current=world?'world':visible.find(p=>p.place)?.region
+    for(const button of shortcuts.children)button.setAttribute('aria-pressed',button.dataset.region===current)
+    root.querySelector('[data-action=out]').disabled=world
+    root.querySelector('[data-action=in]').disabled=scale===maximum
+    onOverview(world)
   }
-  function paint(rows,row) {
+  function paint(rows,row,world,refit) {
+    const changed=row.region!==active?.region
     active=row
-    const changed=region!==active.region
-    if(changed) regionSetup()
-    for(const p of points) {
-      const hits=rows.filter(item=>item.place===p.place)
-      p.btn.hidden=!hits.length
-      p.btn.setAttribute('aria-pressed',p.place===active.place)
-      p.btn.setAttribute('aria-label',p.label+', '+hits.length+(hits.length===1?' record':' records'))
-      p.btn.querySelector('b').textContent=hits.length>1?hits.length:''
+    for(const p of [...points,...groups]) {
+      const hits=rows.filter(item=>p.place?item.place===p.place:item.region===p.region)
+      p.hits=hits.length
+      p.btn.setAttribute('aria-pressed',hits.includes(active))
+      p.btn.setAttribute('aria-label',(p.place?'':'Zoom to ')+p.label+', '+hits.length+(hits.length===1?' record':' records'))
+      p.btn.querySelector('b').textContent=hits.length>1||!p.place?hits.length:''
     }
     const spot=points.find(p=>p.place===active.place)
-    if(changed || Math.abs(spot.x-cx)*scale>width/2-25 || Math.abs(spot.y-cy)*scale>height/2-48) fit()
+    if(changed || refit || (!world && (Math.abs(spot.x-cx)*scale>width/2-25 || Math.abs(spot.y-cy)*scale>height/2-48))) fit(world)
     else draw()
   }
   function zoom(factor,x=width/2,y=height/2){
     const before=scale
-    scale=limit(before*factor,base,base*4)
-    if(scale===base) return fit()
+    scale=limit(before*factor,minimum,maximum)
     cx+=(x-width/2)*(1/before-1/scale)
     cy+=(y-height/2)*(1/before-1/scale)
     draw()
@@ -476,7 +553,7 @@ function placeCanvas(root,map,group,items,choosePlace) {
       ArrowLeft:()=>pan(-n,0),ArrowRight:()=>pan(n,0),ArrowDown:()=>pan(0,n),ArrowUp:()=>pan(0,-n)}
     if(has(keys,e.key)){e.preventDefault();keys[e.key]()}
   }
-  const observer=new ResizeObserver(fit)
+  const observer=new ResizeObserver(()=>fit(scale===minimum))
   observer.observe(map)
   return {paint,fit,zoom,destroy:()=>observer.disconnect()}
 }
