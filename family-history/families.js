@@ -17,7 +17,7 @@ const person = id => personById.get(id)
 const pathTo = id => person(id).href
 
 // The steps run from a child to a parent. Only documented or family-reported
-// relationships get a solid connector. Possible matches stay in separate charts.
+// relationships get a solid connector. Possible matches have a labeled gap.
 const parents = {
   scott:['ron','dorinda'], ron:['dan','harriette'], dorinda:['carl-k','terry'],
   dan:['dewey','velma'], 'carl-k':['fredrick','barbara'],
@@ -59,7 +59,15 @@ const relations = {
   allen:'Possibly Greig’s father',guangqin:'Possibly Caitlin’s great-grandfather'
 }
 const relation = id => relations[id] || person(id).label
-const years = {dewey:'1898–1929',velma:'1903–1995',greig:'Born 1938',terry:'1933–2024',fredrick:'1903–1936'}
+// Birth years come from the family archive. A recorded age or event keeps its own label.
+const years = {
+  dewey:'1898–1929', velma:'1903–1995', greig:'Born 1938', terry:'1933–2024',
+  dan:'1928–2013', harriette:'Age 20 in 1950', 'carl-k':'Married 1953',
+  fredrick:'1903–1936', barbara:'1911–2004', charles:'1867–1920', minnie:'1870–1918',
+  'older-fred':'1875–1926', martha:'Died 1926', john:'Born 1789',
+  margie:'Born 1887', paul:'Born 1891', herbert:'Born 1893', 'young-howard':'Born 1894'
+}
+const dateFor = p=>years[p.id] || (/^(Born|Died|Married|Age |Line |Generation )/.test(p.label) ? p.label : '')
 const concerns = {
   north:'Fred C. on the census card is probably the adult Fredrick. We still need a record naming Fredrick’s parents.',
   gowdy:'The 1919 book ends with James Allen. His identification as Greig’s father is still open.',
@@ -70,7 +78,10 @@ const concerns = {
 }
 const birthNotice = ['Greig’s birth announcement · 1938, p. 344','https://wiki.kkg.org/images/3/36/THE_KEY_VOL_55_NO_3_OCT_1938.pdf#page=96']
 const citations = {
-  ...grandparentsSources,greig:birthNotice,'mary-g':birthNotice,'james-g':birthNotice,
+  ...grandparentsSources,
+  charles:['Charles F. Kredrman · North Dakota death index','https://statemuseum.nd.gov/deaths/details?UNIQUE%20ID=8046e4fdfd2e11f19bbb00224843a3b6'],
+  minnie:['Minnie Kredeman · North Dakota death index','https://statemuseum.nd.gov/deaths/details?UNIQUE%20ID=80205b0efd2e11f19bbb00224843a3b6'],
+  greig:birthNotice,'mary-g':birthNotice,'james-g':birthNotice,
   fredrick:['Fredrick Kreidman · North Dakota death index','https://statemuseum.nd.gov/deaths/details?UNIQUE%20ID=81095b1cfd2e11f19bbb00224843a3b6'],
   barbara:['Marriage index · Listed as Backmeier','https://statemuseum.nd.gov/marriages/details?UNIQUE%20ID=8571a3fdfd2f11f19bbb00224843a3b6']
 }
@@ -116,103 +127,67 @@ function nextBranch(id) {
     case 'caitlin': return via('james-g','Greig’s parents','James Gowdy and Mary Greig')+via('guangqin','The earlier Hsu line','Possible connection to Xu Guangqin')
     case 'pete': case 'greig': return via('james-g','Greig’s parents','James Gowdy and Mary Greig')
     case 'adelina': case 'wei': case 'mingtan': return via('guangqin','The earlier Hsu line','Connection unconfirmed')
+    case 'harriette':return via('harry','Harry Otwell','Shared surname · Connection unconfirmed')
+    case 'harry':return via('harriette','Harriette in Scott’s family','Connection unconfirmed')
+    case 'mary-g':return via('almira','The Harrison and Crose families','Connection unconfirmed')
+    case 'almira': case 'john-crose':return via('mary-g','Mary Greig in Caitlin’s family','Connection unconfirmed')
+    case 'howard':return via('dewey','Dewey in Manhattan','Connection unconfirmed')
+    case 'fred':return via('fredrick','Fredrick in 1930','Possible match')+via('older-fred','The other Fred in 1910','Neighboring household')
+    case 'older-fred':return via('fred','The younger Fred','Neighboring household')
     case 'james-g': return via('allen','James Allen in 1919','Possible match')
     case 'allen': return via('james-g','James in 1938','Possible match')
     case 'yongtu':return via('yongqi','Xu Yongtu’s brother','Xu Yongqi · 徐永祺')
     default:return ''
   }
 }
+// Outside archives keep the full images. These links count towards the same totals as local scans.
+const portraitsAtSource = {
+  dan:[['Senior portrait · 1951, middle row, fifth from left','https://archive.org/details/royalpurple1951unse/page/n82/mode/1up']],
+  harriette:[['Upper right · 1950 yearbook, p. 88','https://archive.org/details/royalpurple1950unse/page/n91/mode/1up']],
+  velma:[['Extension Club · 1950, second photograph, back row, fifth from left','https://archive.org/details/royalpurple1950unse/page/n177/mode/1up']],
+  'mary-g':[['Duke portrait · 1933, third row, second from left','https://archive.org/download/chanticleerseria1933duke/chanticleerseria1933duke.pdf#page=133']]
+}
+const mediaLabels = {picture:'Photos',document:'Documents',book:'Stories'}
+function mediaFor(p) {
+  const files = {picture:[],document:[],book:[]}
+  const reading = new Set()
+  for (const [id,r] of Object.entries(records)) {
+    const f = recordFamilies[id]
+    if (!f.members?.[p.id] && f.focus!==p.id && p.record!==id) continue
+    const category = r.type==='Pictures'?'picture':'document'
+    files[category].push({id})
+    const story = storyFor(id)
+    if (story) reading.add(story)
+  }
+  const source=citations[p.id]
+  if(source) files[source===collegeGroup?'picture':'document'].push({source})
+  for(const source of portraitsAtSource[p.id]||[]) files.picture.push({source})
+  if(p.id==='harriette') files.document.push({source:['1950 census · Manhattan, sheet 29, line 9','https://nara-1950-census.s3.us-east-2.amazonaws.com/1950census/43290879-Kansas/43290879-Kansas-048098/43290879-Kansas-048098-0030.jpg']})
+  if(p.story) reading.add(p.story)
+  files.book=Array.from(reading, id=>({id}))
+  return Object.entries(files).filter(([,items])=>items.length)
+}
 function profile(p) {
   const id=p.id
-  const related = Object.keys(records).filter(r=> recordFamilies[r].members?.[id] || recordFamilies[r].focus===id || p.record===r)
-  const reading = [...new Set(related.map(storyFor).filter(Boolean))]
-  const source = citations[id]
-  const chart = chartOf(id)
-  const caution = !ancestry.has(id) && concerns[chart]
-  return `<aside class="profile" aria-label="Selected person" aria-live="polite" tabindex="-1">
-    <div class="identity">${portrait(p)}<div><div class="meta">${relation(id)}</div>
-      <h2>${full(p)}</h2>${years[id] ? `<small>${years[id]}</small>`:''}</div></div>
+  const caution = !ancestry.has(id) && concerns[chartOf(id)]
+  const date = dateFor(p)
+  const context = {neighbor:'Neighboring household',harrison:'Harrison research',smith:'Smith Center household',gowdy:'Gowdy family history',lineage:'Hsu family history'}
+  const role = date===relation(id) ? context[chartOf(id)]||relation(id) : relation(id)
+  const material=mediaFor(p).sort(([a],[b])=>Number(b==='book')-Number(a==='book')).map(([type,items])=>`<section tabindex="-1" data-media="${type}"><h3>${icon(type)}${mediaLabels[type]} <span>${items.length}</span></h3>
+    ${items.map(item=>{
+      if(item.source) return external(...item.source)
+      if(type==='book') return `<a href="#story/${item.id}" class="read">${stories[item.id].title}${icon('next')}</a>`
+      return evidenceLink(item.id)
+    }).join('')}</section>`)
+  return `<aside class="profile" aria-label="Selected person" tabindex="-1">
+    <button type="button" class="close" data-action="close" aria-label="Close profile">${icon('close')}</button>
+    <div class="identity">${portrait(p)}<div><div class="meta">${role}</div>
+      <h2>${full(p)}</h2>${date && date!==role?`<small>${date}</small>`:''}</div></div>
     ${routeLine(id)}
     <p>${p.bio}</p>
     ${caution?`<p class="research">${caution}</p>`:''}
+    ${material.join('')}
     ${nextBranch(id)}
-    ${source?external(...source):''}
-    ${reading.map(k=>`<a href="#story/${k}" class="read">${icon('book')}${stories[k].title}${icon('next')}</a>`).join('')}
-    ${related.length?`<h3>Related records</h3>${related.map(evidenceLink).join('')}`:''}
-    <button class="to-chart" type="button">${icon('tree')}Back to tree</button>
+    <button class="to-chart" data-action="close" type="button">${icon('tree')}Back to tree</button>
   </aside>`
-}
-function recentChart(root,node) {
-  const left=root==='scott'?['dewey','Huston ancestors']:['james-g','Gowdy ancestors']
-  const right=root==='scott'?['fredrick','Kriedeman ancestors']:['guangqin','Earlier Hsu line']
-  return `<div class="pedigree">
-    ${parents[root].map((id,i)=>{
-      const [link,label]=i?right:left
-      return `<div class="family-side"><a class="earlier" href="${pathTo(link)}">${icon('back')}${label}</a>
-        <div class="elders">${parents[id].map((grand,n)=>node(grand,n?'Grandmother':'Grandfather')).join('')}</div>
-        ${node(id,i?'Mother':'Father')}
-      </div>`
-    }).join('')}
-    <div class="origin">${node(root,'Starting person')}</div>
-  </div>`
-}
-function chartBody(chart, selected) {
-  function node(id,label) {
-    const p=person(id)
-    return `<a class="node" href="${p.href}" ${id===selected?'aria-current="true"':''}>
-      ${portrait(p)}<span>${full(p)}<small>${label || p.label}</small>${id===selected?'<span class="detail-hint">View profile</span>':''}</span></a>`
-  }
-  const row=(ids,caption='')=>`<div class="tier">${caption?`<small>${caption}</small>`:''}<div class="pair">${ids.map(id=>node(id)).join('<b>&amp;</b>')}</div></div>`
-  const sourceRow=({pair,siblings,label})=>pair?row(pair.map(a=>a[0])):
-    `<div class="tier"><small>${label||'Children listed in the census'}</small><div class="siblings">${siblings.map(([id])=>node(id)).join('')}</div></div>`
-  const gap=(id,text)=>`<div class="gap">${via(id,text,'Connection unconfirmed')}</div>`
-  switch(chart) {
-    case 'scott': case 'caitlin':return recentChart(chart,node)
-    case 'dan':case 'greig':{
-      const [parent,root]=chart==='dan'?['ron','scott']:['pete','caitlin']
-      return row(parents[chart])+row([chart])+row([parent])+row([root])+
-        (chart==='dan'?gap('howard','The Smith Center household, 1900'):gap('allen','James Allen in the Gowdy family book'))
-    }
-    case 'north':return branches.kriedeman.rows.slice(0,2).map(sourceRow).join('')+
-      `<div class="match">Fred C. and Fredrick may be the same person</div>`+row(['fredrick','barbara'])+row(['carl-k'])+
-      via('dorinda','Back to Scott’s family')+via('older-fred','The other Fred in 1910','Neighboring household')
-    case 'lineage':return via('adelina','Caitlin’s family','The connection to this line is uncertain')+
-      `<div class="lineage">${hsuLine.slice(4).map(([id])=>{
-        if(id==='yongtu') return `<div class="brothers">${node(id)}${node('yongqi','Brother of Xu Yongtu')}</div>`
-        return (id==='zhenhai'?'<small>Qingjie was Zhenhai’s adopted heir</small>':'')+node(id)
-      }).join('')}</div>`
-    case 'neighbor':return row(['older-fred','martha'])+via('fred','Compare the younger Fred','Charles’s household')
-    case 'smith':return branches.huston.rows.map(sourceRow).join('')+gap('dewey','Dewey Huston in Manhattan')
-    case 'gowdy':return branches.gowdy.rows.map(sourceRow).join('')+gap('james-g','Greig’s father in the birth announcement')
-    case 'harrison':return branches.harrison.rows.map(sourceRow).join('')+via('mary-g','Why the Greig branch matters','Mary’s possible connection through the Crose family')
-    case 'otwell':return row(['harry'])+gap('harriette','Harriette Otwell in Scott’s family')
-  }
-}
-function tree(family, selected) {
-  // Preserve both links from the original tree, where identifiers were local to each branch.
-  if (family==='harrison' && selected==='martha') selected='martha-s'
-  const p = selected && person(selected)?.family===family ? person(selected) : person(Object.hasOwn(start,family) ? start[family] : 'scott')
-  const chart=chartOf(p.id)
-  const group=paths[chart].anchor
-  const targets = [['scott','Scott’s family','scott'],['caitlin','Caitlin’s family','caitlin'],['harry','Research leads',undefined]]
-  const choices=Object.values(paths).filter(o=>o.anchor===group)
-  const note= chart==='north'?branches.kriedeman.note: chart==='harrison'?branches.harrison.note:''
-  return `<div class="wrap page tree-page">
-    <div class="page-top"><h1>Family tree</h1><a class="text-link" href="#people">${icon('user')}All people ${icon('right')}</a></div>
-    <div class="tree-tabs">${targets.map(([id,title,side])=>`<a href="${pathTo(id)}" ${group===side?'aria-current="page"':''}>${title}</a>`).join('')}</div>
-    <div class="tree">
-      <div class="tree-left"><div class="chart-top">
-        <label class="select"><select aria-label="Choose a branch" data-nav>
-          ${choices.map(choice=>`<option value="${pathTo(choice.keys[0])}" ${paths[chart]===choice?'selected':''}>${['scott','caitlin'].includes(choice.keys[0])?'Parents & grandparents':choice.label}</option>`).join('')}
-        </select>${icon('down')}</label>
-        <button data-find>${icon('search')}Find a person</button>
-      </div>
-      ${concerns[chart]?`<p class="caution">${concerns[chart]}</p>`:''}
-      <section class="chart" aria-label="${paths[chart].label}">${chartBody(chart,p.id)}</section>
-      ${note?`<p class="context">${note}</p>`:''}
-      <div class="other-views">${choices.filter(c=>c!==paths[chart]).map(c=>via(c.keys[0],c.label)).join('')}</div>
-      </div>
-      ${profile(p)}
-    </div>
-  </div>`
 }

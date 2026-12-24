@@ -1,0 +1,257 @@
+/* A single, pannable spread. Keep the controls and the time axis off the moving paper. */
+body:has(.scrapbook) {height:100dvh; display:flex; flex-direction:column; overflow:hidden}
+body:has(.scrapbook) footer,body:has(.expanded) header {display:none}
+main:has(.scrapbook),.album-body,.map {flex:1; min-height:0; min-width:0}
+.scrapbook {height:100%; display:flex; flex-direction:column; --page-pad:clamp(20px,4vw,80px)}
+.album-head,.album-foot {display:grid; grid-template-columns:1fr auto 1fr; gap:18px; align-items:center; padding-inline:var(--page-pad); background:#fffcf6}
+.album-head {min-height:79px; border-bottom:1px solid #c6beab}
+.album-head h1 {font-size:36px; padding-top:5px}
+.tree-tabs,.tree-actions,.tree-actions>*,.key,.key span,.magnification,.travel,.album-foot button,.lead-switch {display:flex; align-items:center}
+.tree-tabs {padding:4px; gap:3px; background:#f2eee5; border-radius:9px; height:auto; align-self:center; border:1px solid #e1dbce}
+.tree-tabs a {font-size:14px; padding:8px 18px; line-height:1.5; border-radius:6px; font-weight:550; color:var(--body)}
+.tree-tabs a[aria-current] {background:var(--green); color:white; box-shadow:0 1px 3px #49391521}
+.tree-tabs a[aria-current]:after {display:none}
+.tree-tabs a:hover:not([aria-current]),.tree-actions>*:hover,.album-foot button:enabled:hover {background:#e8e5d9; color:var(--ink)}
+.tree-actions {justify-self:end; gap:10px}
+.tree-actions>* {border:1px solid var(--rule); border-radius:7px; height:40px; padding:0 14px; gap:9px; font-size:14px; font-weight:550}
+.tree-actions .directory-link {padding:0; width:41px; justify-content:center}
+.lead-switch {gap:18px; padding:11px var(--page-pad); border-bottom:1px solid var(--rule); color:var(--warm); font-size:14px}
+.lead-switch .select {flex:none}
+.album-body {position:relative; display:flex; isolation:isolate}
+.map {position:relative; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; overscroll-behavior:none; overflow:clip; background-color:#eee8da; background-image:var(--paper),radial-gradient(#857b5c2e .8px,transparent .98px),radial-gradient(ellipse at 48% 40%,#f6f2e7 10%,#efe9db 80%,#e6dece); background-size:168px 168px,24px 24px,100% 100%; background-position:0 0,var(--ox) var(--oy),0 0; box-shadow:inset 0 2px 14px #785b2c0b; outline:none}
+.map:focus-visible {outline:2px solid #a97340; outline-offset:-3px}
+.map.panning,.map.panning a {cursor:grabbing}
+.map img {-webkit-user-drag:none}
+.ruler {pointer-events:none; position:absolute; inset:0 0 auto; z-index:3; overflow:hidden; height:56px; background:linear-gradient(#eee8da, #efe9dcf0 54%, transparent); mask-image:linear-gradient(90deg,transparent,black 4% 96%,transparent)}
+.ruler:before {position:absolute; content:''; left:0; right:0; top:27px; height:1px; background:#a0937559}
+.ruler span {position:absolute; top:27px; transform:translate(-50%,-50%); font-size:12px; line-height:18px; color:#6e674e; letter-spacing:.125em; text-transform:uppercase; font-weight:650; white-space:nowrap; background:#efeadd; padding:0 17px}
+.ruler span:before,.ruler span:after {content:''; position:absolute; width:5px; height:5px; background:#a99674; transform:rotate(45deg); top:6px; left:0}
+.ruler span:after {left:auto; right:0}
+.paper {position:absolute; top:0; left:0; transform-origin:0 0; width:0; height:0; will-change:transform}
+.connections {position:absolute; top:0; left:0; overflow:visible; pointer-events:none; fill:none; stroke:#7e8974; stroke-width:2}
+.connections path.active {stroke:#a25c33; stroke-width:3.6}
+.node,.keepsake,.jot,.missing {position:absolute; transform:translate(-50%,-50%)}
+.node {width:248px; --accent:#5c7661; --wash:#e3eadf; --page-edge:#cec7b6; cursor:pointer; z-index:1}
+.tone-kriedeman {--accent:#a36946; --wash:#efe2d1}
+.tone-hsu {--accent:#9d5843; --wash:#f1ded4}
+.tone-gowdy {--accent:#4d7375; --wash:#dde9e9}
+.tone-otwell,.tone-harrison {--accent:#7d6370; --wash:#ebe1e6}
+.slip {position:relative; display:flex; align-items:center; gap:14px; padding:17px 14px 16px 17px; background:linear-gradient(104deg,#fffdf8fc,#fdfaf2f7),var(--paper); min-height:100px; border:1px solid var(--page-edge); border-left:4px solid var(--accent); border-radius:3px; box-shadow:0 2px 2px #5534040f,1px 5px 11px #54381716; transform:rotate(var(--tilt)); transition:transform .17s ease,box-shadow .17s ease}
+.has-media .slip {min-height:124px}
+.slip .monogram {width:55px; height:55px; font:italic 500 23px/1 var(--serif); border:1px solid #3326060e; background-color:var(--wash); color:var(--accent); box-shadow:inset 0 0 0 3px var(--wash),inset 0 0 0 4px #8c846940}
+.slip .monogram:has(.crop) {width:65px; height:87px; background:#fff; border:4px solid #fff; box-shadow:0 1px 5px #51433046; transform:rotate(-3deg); border-radius:1px}
+.slip .pic-dewey {--w:916%; --x:54.2%; --y:54.6%}
+.slip .pic-bazel {--w:200%; --y:19%}
+.slip .label {flex:1; display:block; min-width:0}
+.slip strong {display:block; font:510 22px/1.055 var(--serif); letter-spacing:-.028em; text-wrap:balance}
+.slip small {font-size:14px; color:#605c51; display:block; margin-top:5px; line-height:1.25}
+.slip [lang=zh] {display:block; font-size:17px; margin-block:3px}
+.availability {margin-top:9px; display:flex; align-items:center; gap:13px; color:var(--green)}
+.asset {display:flex; align-items:center; gap:4px; font-size:14px; font-weight:600; line-height:1}
+.asset .icon {height:17px; width:17px; stroke-width:1.8}
+.node.root .slip {background:var(--paper),#244535; color:#fffbf1; border:1px solid #244535; box-shadow:0 2px 5px #49331021,1px 8px 17px #3a321e21; padding-block:23px}
+.node.root .monogram {background:transparent; border-color:#cbbf97; color:#f9efcd; box-shadow:inset 0 0 0 3px #305041,inset 0 0 0 4px #bdb68e8c}
+.node.root small {color:#f1e8d8}
+.node.root strong {font-size:24px}
+.node:hover,.node:focus-visible,.node[aria-current] {z-index:2}
+.node:hover .slip,.node:focus-visible .slip {transform:translateY(-3px) rotate(0); box-shadow:0 5px 17px #54412333; border-color:var(--accent)}
+.node[aria-current] .slip {outline:3px solid #ae6237; outline-offset:4px}
+.node:nth-of-type(4n+2) .slip:before,.node:has(.crop) .slip:before,.keepsake:after,.jot:before {content:''; position:absolute; z-index:1; height:20px; width:80px; top:-10px; left:50%; transform:translateX(-50%) rotate(-4deg); background:var(--paper),#d7c79a99; clip-path:polygon(3% 0,98% 2%,100% 10%,97% 25%,100% 42%,98% 55%,100% 75%,97% 100%,0 98%,2% 82%,0 63%,2% 32%,0 17%); pointer-events:none}
+.keepsake {display:block; transform:translate(-50%,-50%) rotate(var(--tilt)); padding:10px 10px 7px; width:237px; text-align:center; background:#fffdf7; box-shadow:0 2px 4px #3a301f24,0 7px 18px #3a301f19; transition:transform .2s; z-index:1}
+.keepsake:hover {transform:translate(-50%,-50%) rotate(0) scale(1.04)}
+.keepsake .crop {aspect-ratio:1.98; background:#e8e0c9}
+.keepsake .pic-karlsruhe {aspect-ratio:2.5}
+.keepsake .pic-guards {--y:12.5%; --w:117%}
+.keepsake .pic-karlsruhe img {width:281%; --x:48%}
+.keepsake em {display:block; margin-top:9px; color:#655640; font:italic 450 18px/1.2 var(--serif)}
+.keepsake:after {width:93px; height:25px; top:-12px; transform:translateX(-50%) rotate(-7deg)}
+.pressed {pointer-events:none; position:absolute; width:135px; max-width:none; left:-210px; top:92px; transform:rotate(-18deg); filter:drop-shadow(2px 4px 3px #57422236); opacity:.9}
+.jot {width:300px; text-align:center; background:var(--paper),#f9efce; padding:21px 15px 16px; color:#604c34; box-shadow:1px 4px 6px #55340414; font-size:16px; line-height:1.4; transform:translate(-50%,-50%) rotate(-1.2deg)}
+.jot b {display:block; font:italic 500 24px/1.2 var(--serif); margin-bottom:5px}
+.missing {width:241px; color:#914e28; border-top:2px dashed #ad845c; text-align:center}
+.missing span {position:absolute; top:0; left:50%; transform:translate(-50%,-50%) rotate(-2deg); font:italic 500 18px/1 var(--serif); background:var(--paper),#f6e5c9; padding:6px 10px; white-space:nowrap}
+.overview .slip strong {font-size:27px}
+.overview .slip .monogram,.overview .slip small,.overview .availability,.overview .slip [lang=zh] {display:none}
+.overview .slip {text-align:center; padding-inline:8px; min-height:100px}
+.overview .node[aria-current] .slip {outline-width:7px}
+.album-foot {min-height:66px; border-top:1px solid #cdc6b4; padding-block:9px}
+.album-foot button {height:39px; min-width:38px; justify-content:center; border-radius:6px; gap:8px; font-weight:550; font-size:14px}
+.magnification {gap:4px}
+.magnification [data-action=reset] {width:61px; font-variant-numeric:tabular-nums}
+.magnification [data-action=fit] {margin-left:12px; position:relative}
+.magnification [data-action=fit]:before {content:''; position:absolute; width:1px; height:24px; left:-9px; background:var(--rule)}
+.key {font-size:14px; gap:24px; color:#4c5549}
+.key span {gap:7px}
+.key .icon {width:18px}
+.travel {justify-self:end; gap:16px}
+.travel button {padding-inline:11px; border:1px solid var(--rule)}
+.travel [data-action=later] {flex-direction:row-reverse}
+#map-guide {position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden}
+.detail:empty {display:none}
+.detail {width:clamp(344px,30vw,440px); position:relative; z-index:4; box-shadow:-6px 0 22px #503a1910}
+.detail .profile {position:absolute; inset:0; border:0; border-radius:0; border-left:1px solid var(--rule); overflow:auto; padding:27px 24px; overscroll-behavior:contain}
+.profile .close {position:absolute; top:8px; right:7px; height:36px; width:36px}
+.profile .identity {padding-right:13px; margin-top:8px}
+.profile .identity h2 {font-size:30px}
+.profile .identity .monogram {width:54px; height:54px; font-size:23px}
+.profile section {margin-bottom:20px}
+.profile section h3,.to-chart {display:flex; gap:9px; align-items:center}
+.profile section h3 span {font:550 13px/1.4 'DM Sans',sans-serif; margin-left:auto}
+.profile .external {line-height:1.65}
+.to-chart {font-size:15px; font-weight:600; border-top:1px solid var(--rule); padding-top:18px; width:100%}
+.to-chart:hover {color:var(--warm)}
+
+@media(max-width:1020px) {
+  .scrapbook {--page-pad:22px}
+  .tree-tabs a {padding-inline:13px}
+  .album-head h1 {font-size:31px}
+  .album-head {min-height:68px}
+  .tree-actions button {width:40px; justify-content:center; padding:0}
+  .tree-actions button span {display:none}
+  .key {gap:12px; font-size:12px}
+  .key span {gap:4px}
+  .travel {gap:6px}
+  .travel button {padding-inline:8px; font-size:13px}
+  .album-foot {min-height:57px}
+}
+@media(max-width:860px) {
+  .key span {flex-direction:column; gap:1px; font-size:11px}
+  .key {gap:14px}
+  .album-head,.album-foot {gap:10px}
+  .tree-tabs a {font-size:13px; padding-inline:11px}
+  .tree-actions {gap:6px}
+  .scrapbook {--page-pad:16px}
+  .album-foot button {font-size:13px}
+}
+@media(max-width:775px) {
+  .tree-tabs {order:0; flex-basis:auto; height:auto; gap:1px; justify-content:center}
+  .tree-tabs a {padding-inline:9px}
+  .album-head h1 {font-size:28px}
+  .album-head {min-height:60px}
+  .album-foot {padding-block:6px}
+  .lead-switch {flex-direction:column; align-items:start; gap:6px; line-height:1.35; font-size:13px; padding-block:8px}
+  .lead-switch .select {width:100%}
+  .lead-switch select {padding-block:6px; width:100%}
+  .lead-switch span {max-height:55px; overflow:auto}
+  .detail {width:300px}
+  .detail .profile {padding:17px}
+  .profile .identity .monogram {width:45px; height:45px; font-size:19px}
+  .profile .identity h2 {font-size:26px}
+  .profile .identity {gap:10px}
+  .profile .identity .meta {font-size:10px}
+  .profile p {font-size:15px; margin:15px 0}
+  .profile .close {top:4px; right:4px}
+  .ruler span {font-size:11px; letter-spacing:.06em; padding-inline:10px}
+  .travel button {border:0; padding-inline:4px}
+}
+@media(max-width:675px) {
+  .album-head {grid-template-columns:1fr auto; padding-block:10px; gap:8px}
+  .album-head h1 {padding-top:4px; font-size:29px}
+  .tree-tabs {grid-column:1/-1; order:3; justify-self:stretch; padding:3px; justify-content:space-between}
+  .tree-tabs a {flex:1; padding:7px 5px; font-size:clamp(12px,3.35vw,14px)}
+  .tree-actions button {width:auto; gap:5px; padding:0 10px; font-size:13px}
+  .tree-actions button span {display:inline}
+  .tree-actions .icon {width:17px}
+  .tree-actions>* {height:35px}
+  .tree-actions .directory-link {width:36px}
+  .key {grid-column:1/-1; justify-content:center; gap:24px; border-bottom:1px solid var(--rule); padding-bottom:6px}
+  .key span {flex-direction:row; gap:5px; font-size:12px}
+  .key .icon {width:15px}
+  .album-foot {grid-template-columns:1fr auto; gap:4px; padding-bottom:max(6px,env(safe-area-inset-bottom))}
+  .magnification {gap:0; justify-self:start}
+  .magnification [data-action=reset] {width:46px}
+  .magnification [data-action=fit] {margin-left:6px}
+  .magnification [data-action=fit]:before {left:-4px}
+  .travel {gap:10px}
+  .travel button {font-size:0; gap:0; border:1px solid var(--rule); border-radius:50%}
+  .album-body {flex-direction:column}
+  .detail {width:100%; height:60%; max-height:calc(100% - 168px); border-top:1px solid #cbbfab; box-shadow:0 -6px 20px #43341d14}
+  .detail .profile {border:0; padding:18px 20px}
+  .profile .identity {margin-top:0; padding-right:30px; gap:14px}
+  .profile .identity h2 {margin-top:4px}
+  .detail .close {right:10px; top:9px}
+  .profile h3 {margin-top:16px}
+  .profile section {margin-bottom:15px}
+  .trail {padding-top:10px}
+  .profile .external {margin-block:10px}
+  .album-body:has(.profile) .ruler {display:none}
+  .album-body:has(.profile) .map {min-height:110px}
+  .scrapbook:has(.profile) .key {display:none}
+}
+@media(max-width:370px) {
+  .scrapbook {--page-pad:10px}
+  .travel {gap:4px}
+  .album-foot button {min-width:34px; height:36px}
+  .tree-tabs a {padding-inline:2px}
+  .tree-actions button span {display:none}
+  .key {gap:16px}
+}
+@media(max-height:640px) {
+  .scrapbook:has(.profile) .lead-switch,.scrapbook:has(.profile) .ruler {display:none}
+  .scrapbook:has(.profile) .key {display:none}
+  .scrapbook:has(.profile) .magnification {grid-column:2}
+  .scrapbook:has(.profile) .travel {grid-column:3}
+  .album-head {min-height:48px; padding-block:5px}
+  .tree-tabs {padding:2px}
+  .tree-tabs a {padding-block:5px}
+  .album-foot {min-height:45px; padding-block:3px}
+  .album-foot button {height:34px}
+  .lead-switch span {display:none}
+  .lead-switch {padding-block:4px}
+  .scrapbook.expanded .album-head {display:none}
+}
+@media(max-height:640px) and (max-width:675px) {
+  .scrapbook:has(.profile) .album-foot {display:none}
+  .scrapbook:has(.profile) .album-head {display:none}
+  .detail {max-height:calc(100% - 112px)}
+  .tree-tabs {width:100%}
+}
+
+/* The person's name covers the slip. The three resource links sit above it. */
+.person-link:after {content:''; position:absolute; inset:0; z-index:1}
+.node:focus-within .slip {border-color:var(--accent)}
+.person-link:focus-visible {outline:none}
+.person-link:focus-visible:after {outline:3px solid #91512c; outline-offset:3px}
+.asset {position:relative; z-index:2; padding:5px 2px; margin:-5px -2px; border-radius:3px}
+.asset:hover,.asset:focus-visible {background:#e0e8db; box-shadow:0 0 0 3px #e0e8db; color:#163a26}
+.married {position:absolute; transform:translate(-50%,-50%); color:#8b7356; font:italic 500 23px/1 var(--serif)}
+.profile [data-media]:focus {outline:none}
+.profile [data-media]:focus h3 {color:#945333}
+.profile .close {position:sticky; top:0; z-index:1; float:right; margin:-15px -12px -21px 0; background:#fffefa; box-shadow:0 0 0 1px #d8d6c8}
+.profile .close:hover {background:var(--sand)}
+@media (max-width:675px) {
+  .slip strong {font-size:24px}
+  .slip small,.asset {font-size:16px}
+  .slip {padding:13px 10px 12px 12px; gap:11px}
+  .slip .monogram {width:46px; height:46px; font-size:22px}
+  .asset .icon {width:20px; height:20px}
+  .profile .close {margin:-8px -9px -20px 0}
+}
+
+.hint {font-size:13px; white-space:nowrap; color:#68685c}
+.edge .missing span {display:none}
+.jumps {display:none}
+.overview .jumps {display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px; position:absolute; bottom:8%; width:100%; padding:0 8px; text-align:center; font-size:14px}
+.jumps span {width:100%; font:italic 450 21px/1.4 var(--serif)}
+.jumps button {border:1px solid #c6bfaf; border-radius:5px; padding:8px 13px; background:var(--page)}
+.jumps button:hover {background:var(--green); color:white}
+.tiny .connections {stroke-width:5px}
+.tiny .slip strong {font-size:34px}
+.tiny .slip {border-width:3px; border-left-width:10px}
+.tiny .root strong {font-size:34px}
+.tiny .ruler span {font-size:10px}
+@media(max-width:1230px) {
+  .hint {display:none}
+}
+@media(max-width:675px) {
+  .jumps button {font-size:12px; padding:9px 7px}
+  .overview .jumps {bottom:5%}
+  .ruler span {font-size:10px}
+  .map:not(.overview) .asset {padding:9px 5px; margin:-8px -5px}
+  .slip .availability {margin-top:10px}
+  .slip .label strong {font-size:23px}
+  .slip .monogram:has(.crop) {width:57px}
+}
+@media(max-height:680px) {
+  .overview:not(.tiny) .jumps {display:none}
+}
