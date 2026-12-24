@@ -38,7 +38,7 @@ const entries = Object.entries
 const has = (list, id) => Object.hasOwn(list, id)
 const recordMembers = ({members = {}}) => entries(members).map(([key, role]) =>
   ({key, name:person(key).name, role, href:pathTo(key)}))
-const small = ['huwei','register','feather','imperial','dewey','line','farm','guards','kick','theater','club','marquette','bazel','crose','smith','fred']
+const small = [...Object.keys(studyPages),'huwei','register','feather','imperial','dewey','line','farm','guards','kick','theater','club','marquette','bazel','crose','smith','fred']
 const imagePath = (id, preview = false) => id === 'huwei' && !preview ? 'images/huwei.jpg' : `images/${id}${preview && small.includes(id) ? '-small' : ''}.webp`
 function crop(id, lazy = true) {
   return `<span class="crop pic-${id}"><img src="${imagePath(id, true)}" alt="" ${lazy ? 'loading="lazy"' : ''}></span>`
@@ -88,9 +88,12 @@ function home() {
         ${icon('right')}<span class="print">${crop(img)}</span></a>`).join('')}</div>
     </section>
     <section class="shelf">${heading('Featured stories','stories','All stories')}
-      ${storyCards(['velma','kick','huwei'])}</section>
+      <p class="new-research">Follow the Hustons and Bruners back from Smith Center. Their connection to Scott is still an open question.
+        <a class="text-link" href="#tree/huston/leads">Explore the tree ${icon('tree')}</a>
+        <a class="text-link" href="#map/leads">Map the records ${icon('pin')}</a></p>
+      ${storyCards(['west','salem','license'])}</section>
     <section class="shelf">${heading('From the records','records','All records')}
-      ${recordCards(['charles','feather','kick','invention'])}</section>
+      ${recordCards(['charles','feather','harford','pacific-directory'])}</section>
   </div>`
 }
 function heading(title, path, label) {
@@ -161,7 +164,7 @@ function timeline(family) {
         <a class="companion" href="#story/${s}">${icon('book')}${stories[s].title}</a></div></li>`
     }).join('')}</ol></div>`
 }
-const aliases = {mingtan:'徐铭谭 Hsu Ming-tan',yongqi:'徐永琪 Hsu Yung-chi',guangqin:'徐廣勤',
+const aliases = {tarra:'Tara',mingtan:'徐铭谭 Hsu Ming-tan',yongqi:'徐永琪 Hsu Yung-chi',guangqin:'徐廣勤',
   harriette:'Harriette Irene Otwell Ree Huston',terry:'Theresa Dosch Sibela Faller'}
 const personTerms = p=>[p.name,p.han,aliases[p.id],dateFor(p),p.side,relation(p.id),p.label].join(' ')
 const termsFor = value=>value.trim().toLowerCase().split(/\s+/)
@@ -300,6 +303,10 @@ function familyPanel(id) {
 
 // Coordinates are percentages of the full, uncropped scan.
 const highlights = {
+  boarding:[9,18.5,68,18.4],pacific:[11,34.7,72,8.5],wayne:[8.4,75.7,58,12.9],
+  milton:[10,73.8,54,4.7],'west-salem':[12,84.2,67,5.5],'west-children':[12,20.8,66,6.9],
+  bruner:[10,86.85,56,1.9],'sarah-bruner':[10,23.4,56,13],harford:[55,52.9,36,18],
+  'austin-will':[6,30,79,20],'austin-license':[18,67.5,79,2.5],'hughston-license':[17,58.95,79,1.95],
   exam:[28,67.65,9.86,31.6], imperial:[42,21.82,3.84,11.57],
   feather:[59.79,19.07,3.34,11.5], register:[5.41,19.3,2.96,24.05],
   dewey:[48.2,48.9,11.3,12.16], charles:[4,51,89,21]

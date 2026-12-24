@@ -4,6 +4,20 @@
 // GeoNames (links under Map sources). The year of a lead dates the indexed
 // event, not the profile linked as a starting point for that research.
 const places={
+  sf:['San Francisco','California',-122.41942,37.77493],
+  cincinnati:['Cincinnati','Ohio',-84.505829,39.140183],
+  wayne:['Wayne Twp.','Indiana',-84.876039,39.841058],
+  milton:['Milton','Indiana',-85.156199,39.786503],
+  westSalem:['West Salem','Illinois',-88.0093,38.520096],
+  harford:['Harford Co.','Maryland',-76.299789,39.537429],
+  evesham:['Evesham','New Jersey',-74.90081,39.856677],
+  burlington:['Burlington Co.','New Jersey',-74.663006,39.875786],
+  gloucester:['Gloucester Co.','New Jersey',-75.145679,39.722875],
+  baltimore:['Baltimore','Maryland',-76.610476,39.300032],
+  hope:['Hope','Indiana',-85.765976,39.299263],
+  waterford:['Waterford','New Jersey',-74.820861,39.743214],
+  salemNC:['Salem','North Carolina',-80.260829,36.102863],
+  bartholomew:['Bartholomew Co.','Indiana',-85.897999,39.205843],
   mchenry:['McHenry Co.','North Dakota',-100.633267,48.233842],
   manhattan:['Manhattan','Kansas',-96.605864,39.188307],
   norman:['Norman','Oklahoma',-97.345299,35.240569],
@@ -44,12 +58,32 @@ const mappedRecords={
   },
   leads:{
     prairie:['crose','bazel'],
+    waterford:['probate'],
+    salemNC:['diary'],
+    hope:['migration'],
+    bartholomew:['bruner-marriage'],
     smith:['smith','howard','children'],
     lake:['fred'],
     fayetteville:['invention','filters']
   }
 }
+for(const [key,{place}] of Object.entries(studyPages)){
+  const pages=mappedRecords.leads[place]??=[]
+  pages.push(key)
+}
 const linkedRecords={
+  probate:{title:'Eight children in John’s will',type:'Probate abstract',year:1811,people:['waterford','jane','paul-sr'],
+    note:'John Huston’s 1808 will names Jane as his wife and lists Paul among his eight children. It leaves the names of John’s parents unknown.',
+    source:historicLinks.waterford,reference:'Proved in January 1811. The pin marks modern Waterford Township. Its boundaries have changed.'},
+  diary:{title:'A prayer before the journey',type:'Church diary',year:1829,people:['martin','susanna','mary-ann'],
+    note:'At Salem, the congregation prayed for Martin and Susanna Hauser and their four children before their planned departure for Indiana. The diary names Mary Ann.',
+    source:historicLinks.diary,reference:'Salem, now part of Winston-Salem, North Carolina.'},
+  migration:{title:'From Hope to Hope',type:'Church records',year:1839,people:['brunner','rominger'],
+    note:'John Brunner and Anna Catharina left Hope in North Carolina for the Indiana settlement of the same name. We don’t know whether Daniel was their son.',
+    source:historicLinks.migration,reference:'The pin marks their destination. The date refers to their departure.'},
+  'bruner-marriage':{title:'Daniel Bruner and Mary Ann Houser',type:'Marriage index',year:1844,people:['daniel','mary-ann'],
+    note:'The Indiana index pairs Daniel Bruner with Mary Ann under the spelling Houser. In West Salem, Illinois, the census records her as Mary.',
+    source:historicLinks.indiana,reference:'Bartholomew County, Indiana. The pin represents the county.'},
   ...Object.fromEntries(Object.entries(tahoma).map(([id,entry])=>['tahoma-'+id,{
     title:entry.name,type:'Cemetery record',year:Number(entry.death.slice(0,4)),people:[id],
     source:['VA cemetery map',vaMap(entry)],archive:['VA Nationwide Gravesite Locator','https://www.gravelocator.cem.va.gov/ngl/'],
@@ -169,6 +203,7 @@ function atlas(key) {
         <div id="map-sources" hidden>
           <p>Pins mark places in the records, sometimes a whole county or area. Dates refer to records or indexed events. Undated accounts appear at All years. Borders show modern geography.</p>
           <a href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.2024.html" target="_blank" rel="noopener">U.S. Census Gazetteer · 2024</a>
+          <a href="https://www.geonames.org/5391959/san-francisco.html" target="_blank" rel="noopener">GeoNames · San Francisco</a>
           <a href="https://www.geonames.org/5809844/seattle.html" target="_blank" rel="noopener">GeoNames · Seattle</a>
           <a href="https://www.geonames.org/5666639/missoula.html" target="_blank" rel="noopener">GeoNames · Missoula</a>
           <a href="https://www.geonames.org/1795578/shenzhou.html" target="_blank" rel="noopener">GeoNames · Shenzhou</a>
@@ -303,7 +338,7 @@ function mountAtlas(wide) {
       button.disabled=button.dataset.region!=='world'&&!available.some(item=>item.region===button.dataset.region)
     }
     canvas.paint(available,active,world,view)
-    const note=group==='leads'?concerns[sheetFor(focus)]:
+    const note=group==='leads'?(sheetFor(focus)==='smith'?'The link to Scott’s family is unconfirmed.':concerns[sheetFor(focus)]):
       id && !direct?`No mapped record for ${person(id).name}. Showing the family’s places.`:''
     const links=people.map(p=>`<a href="${pathTo(p)}">${person(p).name}</a>`).join(' · ')
     const oldFocus=panel.querySelector('button:focus')?.dataset.item
@@ -483,7 +518,9 @@ function placeCanvas(root,map,group,items,choosePlace,onOverview) {
     img.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`
     const occupied=[[0,tools.offsetTop,width,height],
       [(width-shortcuts.offsetWidth)/2,0,(width+shortcuts.offsetWidth)/2,shortcuts.offsetTop+shortcuts.offsetHeight+3]]
-    const compact=scale<.37, dense=scale<.15
+    const crowded=group==='leads' && width<600 && height<350
+    const compact=scale<.37 || crowded, dense=scale<.15 || crowded
+    pins.classList.toggle('crowded',crowded)
     pins.classList.toggle('compact',compact)
     pins.classList.toggle('dense',dense)
     const gap=dense?6:compact?10:14
@@ -504,6 +541,10 @@ function placeCanvas(root,map,group,items,choosePlace,onOverview) {
     const directions={
       seattle:[-1,-.5],kent:[-1,1],missoula:[-1,2],ward:[-.8,-2],mchenry:[.7,-1.3],
       marquette:[1,0],manhattan:[.8,1],norman:[-.6,2],
+      waterford:[.2,-2.8],burlington:[1,-1.4],evesham:[1,0],gloucester:[1,1.2],
+      harford:[.45,2.6],baltimore:[1,3.8],salemNC:[.6,2.4],
+      wayne:[-.6,-2.6],milton:[-.3,-1.2],cincinnati:[-.2,1.2],hope:[-1,0],
+      bartholomew:[-.7,2.5],westSalem:[-1,-1.4],prairie:[-.7,-2],sf:[-1,0],smith:[-1,1],
       alsace:[1,.7],gueterberg:[1,-.8],lake:[-.5,-1],fayetteville:[-.4,1]
     }
     const order=Object.keys(directions)
@@ -545,7 +586,7 @@ function placeCanvas(root,map,group,items,choosePlace,onOverview) {
       row.style.top=t+h/2-y+'px'
       btn.style.setProperty('--leader',distance+'px')
       btn.style.setProperty('--rotate',Math.atan2(dy,dx)+'rad')
-      const pad=dense?4:5
+      const pad=crowded?3:dense?4:5
       occupied.push([l-pad,t-pad,r+pad,b+pad])
     }
     for(const el of names.children) {

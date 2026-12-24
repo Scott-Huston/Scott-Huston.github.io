@@ -2,13 +2,14 @@
 const people = branch => branch.line ? [...branch.line,branch.sibling] : [
   ...Object.entries(branch.recent || {}).map(([id,values]) => [id,...values]),
   ...branch.rows.flatMap(row => row.pair || row.siblings),
-  ...(branch.separate || [])
+  ...(branch.separate || []),
+  ...(branch===branches.huston?Object.entries(earlier).map(([id,fields])=>[id,...fields]):[])
 ]
 const directoryEntries = Object.entries(branches).flatMap(([family,branch]) =>
   people(branch).map(([id,name,label,bio,detail,story]) => ({
     id, family, name, label, bio,
     // Keep the original URLs while filtering people by the relevant branch.
-    side: ['dorinda','carl-k','terry'].includes(id)?'kriedeman':id==='caitlin'?'gowdy':family,
+    side: ['dorinda','carl-k','terry','deborah','delila','delight','robert','georgeMack','selina','jeff','casey'].includes(id)?'kriedeman':id==='caitlin'?'gowdy':family,
     han:branch.line ? detail : '', record:branch.line ? '' : detail, story,
     href:'#tree/'+family+'/'+id
   })))
@@ -20,7 +21,10 @@ const pathTo = id => person(id).href
 // relationships get a solid connector. Possible matches have a labeled gap.
 const parents = {
   scott:['ron','dorinda'], ron:['dan','harriette'], dorinda:['carl-k','terry'],
-  'terry-huston':['dan','harriette'],
+  'terry-huston':['dan','harriette'], randy:['dan','harriette'], dale:['dan','harriette'],
+  deborah:['carl-k','terry'],delila:['carl-k','terry'],delight:['carl-k','terry'],
+  ...Object.fromEntries(Object.entries(cousinParents).map(([child,parent])=>[child,[parent]])),
+  robert:['barbara','georgeMack'],jim:['greig','cathy'],cathy:['lutes'],
   dan:['dewey','velma'], 'carl-k':['fredrick','barbara'],
   caitlin:['pete','adelina'], pete:['greig','cathy'], adelina:['mingtan','wei'],
   greig:['james-g','mary-g']
@@ -34,14 +38,14 @@ function trace(id, chain = []) {
 trace('scott')
 trace('caitlin')
 const paths = {
-  scott: {label:'Scott’s family', anchor:'scott', keys:['scott','ron','terry-huston','dorinda','dan','harriette','carl-k','terry']},
+  scott: {label:'Scott’s family', anchor:'scott', keys:Object.keys(generations)},
   dan: {label:'Huston · Dan’s parents',anchor:'scott',keys:['dewey','velma']},
   north: {label:'Kriedeman · Carl’s parents', anchor:'scott',keys:['fredrick','barbara','fred','arthur','edward','charles','minnie']},
-  caitlin: {label:'Caitlin’s family',anchor:'caitlin',keys:['caitlin','pete','adelina','greig','cathy','mingtan','wei']},
+  caitlin: {label:'Caitlin’s family',anchor:'caitlin',keys:['caitlin','pete','adelina','greig','cathy','mingtan','wei','jim','lutes']},
   greig: {label:'Gowdy · Greig’s parents',anchor:'caitlin',keys:['james-g','mary-g']},
   gowdy: {label:'Gowdy · Earlier generations',anchor:'caitlin',keys:branches.gowdy.rows.flatMap(row=>row.pair.map(([id])=>id))},
   lineage: {label:'Hsu · The older line',anchor:'caitlin',keys:[...hsuLine.slice(4).map(([id])=>id),'yongqi']},
-  smith: {label:'Huston · Smith Center',keys:branches.huston.rows.flatMap(row=>(row.pair||row.siblings).map(([id])=>id))},
+  smith: {label:'Huston · Smith Center',keys:[...branches.huston.rows.flatMap(row=>(row.pair||row.siblings).map(([id])=>id)),...Object.keys(earlier)]},
   neighbor: {label:'Kriedeman · Neighbors',keys:['older-fred','martha']},
   otwell: {label:'Otwell · Fayetteville',keys:['harry']},
   harrison: {label:'Harrison · Prairie Ronde',keys:['bazel','martha-s','almira','john-crose']}
@@ -63,13 +67,14 @@ const relations = {
 const relation = id => relations[id] || person(id).label
 // Birth years come from the family archive. A recorded age or event keeps its own label.
 const years = {
+  ...earlierYears,
   dewey:'1898–1929', velma:'1903–1995', greig:'Born 1938',
   ...Object.fromEntries(Object.entries(tahoma).map(([id,entry])=>[id,lifeDates(entry,true)])),
   fredrick:'1903–1936', barbara:'1911–2004', charles:'1867–1920', minnie:'1870–1918',
   'older-fred':'1875–1926', martha:'Died 1926', john:'Born 1789',
   margie:'Born 1887', paul:'Born 1891', herbert:'Born 1893', 'young-howard':'Born 1894'
 }
-const dateFor = p=>years[p.id] || (/^(Born|Died|Married|Age |Line |Generation )/.test(p.label) ? p.label : '')
+const dateFor = p=>namesOnly.has(p.id)?'':years[p.id] || (/^(Born|Died|Married|Age |Line |Generation )/.test(p.label) ? p.label : '')
 const concerns = {
   north:'Fred C. on the census card is probably the adult Fredrick. We still need a record naming Fredrick’s parents.',
   gowdy:'The 1919 book ends with James Allen. His identification as Greig’s father is still open.',
@@ -113,7 +118,11 @@ function shortName(id) {
   return nicknames[id] || person(id).name.split(' ')[0]
 }
 function routeLine(id) {
-  const line = id==='terry-huston' ? ['scott','ron',id] : ancestry.get(id)
+  const relative=cousinParents[id]||id
+  const viaRon=['terry-huston','randy','dale'].includes(relative)
+  const viaDorinda=['deborah','delila','delight'].includes(relative)
+  const line = viaRon||viaDorinda ? ['scott',viaRon?'ron':'dorinda',relative,...(relative===id?[]:[id])]
+    : id==='jim'?['caitlin','pete','jim']:id==='robert'?['scott','dorinda','carl-k','robert']:ancestry.get(id)
   if (!line || line.length<2) return ''
   return `<div class="trail" aria-label="Family path">${line.map(key=>
     `<a href="${pathTo(key)}" aria-label="${person(key).name}">${shortName(key)}</a>`).join(icon('next'))}</div>`
@@ -125,10 +134,39 @@ function relationshipTrail(id) {
 function via(id, label, note='') {
   return `<a class="via" href="${pathTo(id)}"><span>${label}${note?`<small>${note}</small>`:''}</span>${icon('right')}</a>`
 }
+function familyLinks(id) {
+  const family=(parents[id]||[]).map(key=>[key,'Parent'])
+  for(const [key,pair] of Object.entries(parents)) {
+    if(pair.includes(id))family.push([key,'Child'])
+    if(key!==id && pair.some(parent=>parents[id]?.includes(parent))) {
+      const half=[id,key].includes('robert')
+      family.push([key,half?'Half-sibling':'Sibling'])
+    }
+  }
+  const household=branches.huston.rows.find(row=>row.siblings).siblings
+  for(const [child] of household){
+    if(id==='howard') family.push([child,'Child in the 1900 census'])
+    if(id===child) family.push(['howard','Father in the 1900 census'])
+  }
+  const evidence={recorded:'Recorded',reported:'Family account',possible:'Possible'}
+  for(const [child,links] of Object.entries(earlierParents)){
+    for(const [parent,kind] of links) {
+      if(child===id)family.push([parent,evidence[kind]+' parent'])
+      if(parent===id)family.push([child,evidence[kind]+' child'])
+    }
+  }
+  for(const [child,pair] of Object.entries(openLinks)){
+    if(id===child)for(const key of pair)family.push([key,'Possible parent'])
+    if(pair.includes(id))family.push([child,'Possible child'])
+  }
+  if(!family.length)return ''
+  return '<section class="relations"><h3>Family connections</h3>'+family.map(([key,label])=>
+    via(key,person(key).name,label)).join('')+'</section>'
+}
 function nextBranch(id) {
   switch(id) {
     case 'scott': return via('dewey','Dan’s parents','Dewey Huston and Velma Good')+via('fredrick','Carl’s parents','Fredrick Kriedeman and Barbara Bachmeier')
-    case 'ron': return via('terry-huston','Ron’s brother','Terry Huston')+via('dewey','Dan’s parents','Dewey Huston and Velma Good')
+    case 'dewey':return via('howard','Earlier Hustons in Smith Center','Research lead · Connection unconfirmed')
     case 'dan': return via('dewey','Dan’s parents','Dewey Huston and Velma Good')
     case 'dorinda': case 'carl-k': return via('fredrick','Carl’s parents','Fredrick Kriedeman and Barbara Bachmeier')
     case 'caitlin': return via('james-g','Greig’s parents','James Gowdy and Mary Greig')+via('guangqin','The earlier Hsu line','Possible connection to Xu Guangqin')
@@ -138,7 +176,7 @@ function nextBranch(id) {
     case 'harry':return via('harriette','Harriette in Scott’s family','Connection unconfirmed')
     case 'mary-g':return via('almira','The Harrison and Crose families','Connection unconfirmed')
     case 'almira': case 'john-crose':return via('mary-g','Mary Greig in Caitlin’s family','Connection unconfirmed')
-    case 'howard':return via('dewey','Dewey in Manhattan','Connection unconfirmed')
+    case 'howard': case 'sarah':return via('dewey','Dewey in Manhattan','Connection unconfirmed')
     case 'fred':return via('fredrick','Fredrick in 1930','Possible match')+via('older-fred','The other Fred in 1910','Neighboring household')
     case 'older-fred':return via('fred','The younger Fred','Neighboring household')
     case 'james-g': return via('allen','James Allen in 1919','Possible match')
@@ -157,6 +195,7 @@ const portraitsAtSource = {
 const mediaLabels = {picture:'Photos',document:'Documents',book:'Stories'}
 function mediaFor(p) {
   const files = {picture:[],document:[],book:[]}
+  if(namesOnly.has(p.id))return []
   const reading = new Set()
   for (const [id,r] of Object.entries(records)) {
     const f = recordFamilies[id]
@@ -168,6 +207,7 @@ function mediaFor(p) {
   }
   const source=citations[p.id]
   if(source) files[source===collegeGroup?'picture':'document'].push({source})
+  for(const key of studySources[p.id]||[])files.document.push({source:historicLinks[key]})
   const burial=tahoma[p.id]
   if(burial) files.document.push({source:['Tahoma National Cemetery · '+burial.plot,vaMap(burial)]})
   for(const source of portraitsAtSource[p.id]||[]) files.picture.push({source})
@@ -178,8 +218,8 @@ function mediaFor(p) {
 }
 function profile(p) {
   const id=p.id
-  const caution = !ancestry.has(id) && concerns[chartOf(id)]
-  const date = tahoma[id]?lifeDates(tahoma[id]):dateFor(p)
+  const caution = !namesOnly.has(id) && !ancestry.has(id) && concerns[chartOf(id)]
+  const date = !namesOnly.has(id) && tahoma[id]?lifeDates(tahoma[id]):dateFor(p)
   const context = {neighbor:'Neighboring household',harrison:'Harrison research',smith:'Smith Center household',gowdy:'Gowdy family history',lineage:'Hsu family history'}
   const role = date===relation(id) ? context[chartOf(id)]||relation(id) : relation(id)
   const material=mediaFor(p).sort(([a],[b])=>Number(b==='book')-Number(a==='book')).map(([type,items])=>`<section tabindex="-1" data-media="${type}"><h3>${icon(type)}${mediaLabels[type]} <span>${items.length}</span></h3>
@@ -196,8 +236,9 @@ function profile(p) {
     <p>${p.bio}</p>
     ${caution?`<p class="research">${caution}</p>`:''}
     ${material.join('')}
-    ${placeTrail(id)}
-    ${nextBranch(id)}
+    ${namesOnly.has(id)?'':placeTrail(id)}
+    ${familyLinks(id)}
+    ${namesOnly.has(id)?'':nextBranch(id)}
     <button class="to-chart" data-action="close" type="button">${icon('tree')}Back to tree</button>
   </aside>`
 }

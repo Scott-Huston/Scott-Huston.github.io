@@ -4,7 +4,7 @@ const stepX=340
 const sheets={
   scott:{hash:'#tree', title:'Scott’s family'},
   caitlin:{hash:'#tree/hsu', title:'Caitlin’s family'},
-  smith:{hash:'#tree/huston/leads',title:'Huston · Smith Center'},
+  smith:{hash:'#tree/huston/leads',title:'Earlier Hustons & Bruners'},
   neighbor:{hash:'#tree/kriedeman/leads',title:'Kriedeman · Neighbors'},
   otwell:{hash:'#tree/otwell',title:'Otwell · Fayetteville'},
   harrison:{hash:'#tree/harrison',title:'Harrison · Prairie Ronde'}
@@ -23,7 +23,7 @@ function layoutFor(sheet) {
   const cards=new Map(), lines=[], couples=[], axis=[], scraps=[], notes=[], gaps=[]
   const place=(id,x,y,caption='')=>cards.set(id,{x,y,caption})
   const stack=(ids,x,center,gap=160)=>ids.forEach((id,i)=>place(id,x,center+(i-(ids.length-1)/2)*gap))
-  const connect=(from,to)=>lines.push([from,to])
+  const connect=(from,to,kind='recorded')=>lines.push([from,to,kind])
   const print=(id,x,y,angle,caption)=>scraps.push({id,x,y,angle,caption})
   // Keep each print beside its source's person even when the tree is rearranged.
   function beside(id,dx,dy,angle,caption) {
@@ -35,36 +35,46 @@ function layoutFor(sheet) {
   const gap=(x,y,text)=>gaps.push({x,y,text})
   const recent=sheet==='scott' || sheet==='caitlin'
   if(recent) {
-    const [dad,mom]=parents[sheet]
-    place(sheet,0,0,'Starting person')
-    for(const [i,parent] of [dad,mom].entries()) {
-      const mid=i?162:-162
-      place(parent,-stepX,mid,i?'Mother':'Father')
-      parents[parent].forEach((id,j)=>place(id,-stepX*2,mid+(j?81:-81),j?'Grandmother':'Grandfather'))
-    }
-    const [first,second]=parents[parents[dad][0]]
-    place(first,-stepX*3,-243)
-    place(second,-stepX*3,-81)
-    const headings=['Today',sheet==='scott'?'Parents & uncle':'Parents','Grandparents','Great-grandparents']
-    headings.forEach((label,i)=>axis.push([-i*stepX,label]))
     if(sheet==='scott') {
-      place('terry-huston',-stepX,-235,'Uncle · Ron’s brother')
-      place('ron',-stepX,-89,'Father')
-      stack(parents['carl-k'],-1020,162,162)
-      // Fred appears twice in different records. There is no parent-child line across this gap.
-      stack(['arthur','fred','edward'],-1510,81,162)
-      stack(['charles','minnie'],-1850,0)
+      axis.push([0,'Scott & cousins'],[-340,'Parents, aunts & uncles'],[-680,'Grandparents'],[-1020,'Great-grandparents'])
+      place('scott',0,22,'Starting person')
+      place('ron',-340,-14,'Father')
+      place('dorinda',-340,84,'Mother')
+      for(const [id,y,label] of [
+        ['terry-huston',-397,'Uncle'],['randy',-261,'Uncle · Ron’s twin'],['dale',-131,'Uncle'],
+        ['deborah',182,'Aunt'],['delila',292,'Aunt'],['delight',402,'Aunt']
+      ]) {
+        place(id,-340,y,label)
+        stack((cousinGroups[id]||[]).map(([key])=>key),0,y,66)
+      }
+      stack(['dan','harriette'],-680,-223,154)
+      stack(['dewey','velma'],-1020,-223,154)
+      stack(['carl-k','terry'],-680,183,154)
+      stack(['fredrick','barbara'],-1020,183,154)
+      place('robert',-680,415)
+      place('georgeMack',-1020,415)
+      stack(['arthur','fred','edward'],-1510,106,162)
+      stack(['charles','minnie'],-1850,25)
       for(const son of ['arthur','fred','edward']) connect('charles',son)
       couples.push(['charles','minnie'])
-      gap(-1265,81,'Possible match')
-      note(-1678,-239,'The two Freds','Fred C. may be Carl’s father Fredrick. The census names Charles as the boys’ father.')
+      gap(-1265,106,'Possible match')
+      note(-1678,-240,'The two Freds','Fred C. may be Carl’s father Fredrick. The census names Charles as the boys’ father.')
       axis.push([-1510,'Sons in 1920'],[-1850,'Lake George'])
       beside('guards',-245,0,-4,'Dewey · 1921')
-      beside('karlsruhe',-245,134,4,'Fredrick & Barbara · 1930')
-      print('charles',-1850,235,-4,'Charles’s sons, 1920')
+      beside('karlsruhe',-245,125,4,'Fredrick & Barbara · 1930')
+      print('charles',-1850,260,-4,'Charles’s sons, 1920')
     } else {
-      beside('huwei',-266,-8,-4,'Class 34 · 1953<br>Faces unidentified')
-      note(-1020,245,'The Hsu family','The link from the earlier line to Adelina’s parents remains open.')
+      axis.push([0,'Today'],[-340,'Parents & uncle'],[-680,'Grandparents'],[-1020,'Great-grandparents'])
+      place('caitlin',0,0,'Starting person')
+      place('jim',-340,-253,'Uncle')
+      place('pete',-340,-102,'Father')
+      place('adelina',-340,162,'Mother')
+      stack(parents.pete,-680,-162,162)
+      stack(parents.adelina,-680,162,162)
+      stack(parents.greig,-1020,-248,148)
+      place('lutes',-1020,-35,'Cathy’s mother')
+      beside('huwei',-266,27,-4,'Class 34 · 1953<br>Faces unidentified')
+      note(-1020,274,'The Hsu family','The link from the earlier line to Adelina’s parents remains open.')
       gap(-1265,154,'Link unknown')
       gap(-1265,-243,'Possible match')
       place('allen',-1510,-243)
@@ -91,12 +101,31 @@ function layoutFor(sheet) {
       if(cards.has(child)) pair.forEach(id=>connect(id,child))
     }
   } else if(sheet==='smith') {
-    stack(['howard','sarah'],-stepX,0)
-    stack(['margie','paul','herbert','young-howard','frank','mary'],0,0,144)
-    for(const id of cards.keys()) if(cards.get(id).x===0) connect('howard',id)
-    couples.push(['howard','sarah'])
-    print('smith',-stepX,259,-4,'Smith Center, 1900')
-    axis.push([-stepX,'Household'],[0,'Howard’s children'])
+    stack(['margie','paul','herbert','young-howard','frank','mary'],0,0,148)
+    stack(['howard','sarah'],-340,0,215)
+    for(const [id,point] of cards)if(point.x===0)connect('howard',id)
+    stack(['paul-ohio','margaret','daniel','mary-ann'],-680,0,223)
+    stack(['paul-sr','naomi','aquilla','ann','brunner','rominger','martin','susanna'],-1020,0,164)
+    stack(['waterford','jane'],-1360,-490,164)
+    stack(['perine','mary-howard'],-1360,-164,164)
+    stack(['benjamin','dutton'],-1700,-82,164)
+    place('lemuel',-2040,-164)
+    stack(['hughston','austin'],-1850,-490,164)
+    place('francis',-2190,-408)
+    for(const [child,links] of Object.entries(earlierParents))
+      for(const [parent,kind] of links)connect(parent,child,kind)
+    couples.push(['howard','sarah'],['paul-sr','naomi'],['aquilla','ann'],['perine','mary-howard'],
+      ['benjamin','dutton'],['waterford','jane'],['martin','susanna'],['brunner','rominger'])
+    gap(-1605,-490,'Parents unknown')
+    note(-1390,160,'Two places called Hope','John and Anna left Hope in North Carolina for Hope in Indiana. Was Daniel with them?')
+    note(-1800,205,'Two Marys','The 1776 return lists a Mary aged 29 and another aged four. It gives no relationships.')
+    beside('smith',0,376,-4,'Smith Center · 1900')
+    beside('pacific',0,-174,4,'San Francisco · 1860')
+    beside('sarah-bruner',-340,410,3,'Sarah · 1870')
+    beside('hope',-340,10,-3,'Postmaster · 1835')
+    beside('austin-will',0,-170,-4,'Evesham · 1723')
+    axis.push([0,'Smith Center · 1900'],[-340,'Howard & Sarah'],[-680,'1860–1870'],[-1020,'Jones & Hauser'],
+      [-1360,'Perine & Huston'],[-1745,'Maryland & NJ'],[-2120,'Earlier records'])
   } else if(sheet==='harrison') {
     stack(['bazel','martha-s'],-stepX,0,178)
     stack(['almira','john-crose'],0,0,178)
@@ -116,8 +145,8 @@ function layoutFor(sheet) {
     print('filters',stepX,0,4,'Second drawing, 1966')
     axis.push([0,'Fayetteville'])
   }
-  const xs=axis.map(([x])=>x)
-  const limit=sheet==='smith'?450:recent?350:260
+  const xs=[...axis.map(([x])=>x),...Array.from(cards.values(),p=>p.x)]
+  const limit=sheet==='smith'?684:sheet==='scott'?506:recent?404:260
   return {sheet,cards,lines,couples,axis,scraps,notes,gaps,recent,limit,left:Math.min(...xs)-168,right:Math.max(...xs)+168}
 }
 
@@ -130,9 +159,11 @@ function cardMarkup(id,{x,y,caption},index) {
     const label=list.length+' '+(list.length===1?unit[type]:mediaLabels[type].toLowerCase())
     return `<a class="asset" draggable="false" href="${p.href}/${type}" title="${label}" aria-label="${p.name}, ${label}">${icon(type)}${list.length}</a>`
   }).join('')
-  const detail=date || caption || relation(id)
+  const cousin=!!cousinParents[id]
+  const kind=cousin?'cousin':(namesOnly.has(id)||id==='terry-huston')?'kin':''
+  const detail=cousin?'Cousin':date || caption || relation(id)
   const rotation=[-.65,.6,-.5,.25,-.45,.8,-.3][index%7]
-  return `<div class="node ${root?'root':''} ${badges?'has-media':''} tone-${p.side}" data-id="${id}"
+  return `<div class="node ${kind} ${root?'root':''} ${badges?'has-media':''} tone-${p.side}" data-id="${id}"
     style="left:${x}px;top:${y}px;--tilt:${rotation}deg" draggable="false">
     <span class="slip">
       ${portrait(p)}
@@ -144,14 +175,15 @@ function cardMarkup(id,{x,y,caption},index) {
 }
 function scrapbookContent(layout) {
   const {cards,lines,notes,scraps,gaps}=layout
-  const connections=lines.map(([a,b])=>{
+  const connections=lines.map(([a,b,kind])=>{
     const p=cards.get(a), q=cards.get(b)
     const left=p.x+120, right=q.x-120, bend=(left+right)/2
-    // Join the siblings at their parents’ midpoint so the four lines share a fork.
-    const curve=b==='ron'||b==='terry-huston'
-      ? `Q${bend} ${p.y} ${bend} -162 Q${bend} ${q.y} ${right} ${q.y}`
-      : `C${bend+24} ${p.y} ${bend-24} ${q.y} ${right} ${q.y}`
-    return `<path data-parent="${a}" data-child="${b}" d="M${left} ${p.y} ${curve}"/>`
+    // Sibling lines share a fork halfway between their parents.
+    const fork={dan:-223,harriette:-223,'carl-k':183,terry:183,greig:-162,cathy:-162}[a]
+    const curve=fork===undefined
+      ? `C${bend+24} ${p.y} ${bend-24} ${q.y} ${right} ${q.y}`
+      : `Q${bend} ${p.y} ${bend} ${fork} Q${bend} ${q.y} ${right} ${q.y}`
+    return `<path class="${kind}" data-parent="${a}" data-child="${b}" d="M${left} ${p.y} ${curve}"/>`
   }).join('')
   return `<svg class="connections" width="1" height="1" aria-hidden="true">${connections}</svg>
     ${layout.couples.map(([a,b])=>`<span class="married" aria-label="Married" style="left:${cards.get(a).x}px;top:${(cards.get(a).y+cards.get(b).y)/2}px">&amp;</span>`).join('')}
@@ -185,18 +217,20 @@ function albumHeader(sheet,onMap=false) {
 }
 function tree({sheet}) {
   const recent=['scott','caitlin'].includes(sheet)
-  const jumps = sheet==='caitlin' ? [['xizeng','Xu Xizeng'],['yongqi','Yongqi'],['carl','Gowdys'],['caitlin','Today']] :
+  const wide=recent||sheet==='smith'
+  const jumps = sheet==='smith'? [['austin','New Jersey'],['ann','Jones'],['daniel','Bruner'],['howard','Smith Center']] :
+    sheet==='caitlin' ? [['xizeng','Xu Xizeng'],['yongqi','Yongqi'],['carl','Gowdys'],['caitlin','Today']] :
     [['charles','Charles’s sons'],['dan','Grandparents'],['scott','Today']]
   return `<div class="scrapbook">
     ${albumHeader(sheet)}
     ${recent?'':`<div class="lead-switch"><label class="select"><select aria-label="Research lead" data-nav>
       ${Object.entries(sheets).slice(2).map(([key,entry])=>`<option value="${entry.hash}" ${key===sheet?'selected':''}>${entry.title}</option>`).join('')}</select>${icon('down')}</label>
-      <span>${concerns[sheet]}</span></div>`}
+      <span>${sheet==='smith'?'Link to Scott unconfirmed. Dashed lines show possible parents. Dotted lines follow family accounts.':concerns[sheet]}</span></div>`}
     <div class="album-body">
       <div class="map" tabindex="0" role="region" aria-label="Family scrapbook" aria-describedby="map-guide">
         <div class="ruler" aria-hidden="true"></div>
         <div class="paper"></div>
-        ${recent?`<div class="jumps"><span>Zoom to a branch</span>
+        ${wide?`<div class="jumps"><span>Zoom to a branch</span>
           ${jumps.map(([id,label])=>`<button data-zoom-to="${id}">${label}</button>`).join('')}</div>`:''}
       </div>
       <div class="detail"></div>
@@ -207,7 +241,7 @@ function tree({sheet}) {
         ${control('out','minus','Zoom out')}<button data-action="reset" aria-label="Reset view" title="Reset view">100%</button>${control('in','plus','Zoom in')}
         ${control('fit','fit','Fit entire tree') + control('expand','expand','Expand view')}
       </div>
-      ${recent?`<div class="travel"><span class="hint">Drag to move · Scroll to zoom</span>${control('earlier','left','Earlier generations','Earlier')}${control('later','right','Later generations','Later')}</div>`:''}
+      ${wide?`<div class="travel"><span class="hint">Drag to move · Scroll to zoom</span>${control('earlier','left','Earlier generations','Earlier')}${control('later','right','Later generations','Later')}</div>`:''}
       <span id="map-guide">Scroll to zoom. Drag to move. Select a person to open their profile. Use arrow keys to pan, plus and minus to zoom and zero to reset.</span>
     </div>
   </div>`
@@ -237,11 +271,16 @@ function mountAlbum(sheet,wide) {
   const minScale=()=>Math.min(.43,fitScale())
   const fitScale=()=>Math.min(w/(layout.right-layout.left),h/(layout.limit*2),1.25)
   function reset() {
+    if(sheet==='smith') {
+      camera={x:w<650?-250:-520,y:0,scale:Math.min(.95,Math.max(.6,h/880),Math.max(.57,w/1020))}
+      paint()
+      return
+    }
     if (!layout.recent) return fit()
     // On narrow screens start with the youngest two or three generations.
     const count=w<650?2:w<1000?3:4
     const prints=sheet==='scott' && count===4 ? 220 : 0
-    const scale=Math.max(.48,Math.min(w/(count*stepX-30+prints),h/692,1.22))
+    const scale=Math.max(.48,Math.min(w/(count*stepX-30+prints),h/(sheet==='scott'?970:760),1.22))
     camera={x:-(stepX*(count-1)+prints)/2,y:0,scale}
     paint()
   }
@@ -278,7 +317,7 @@ function mountAlbum(sheet,wide) {
     map.classList.toggle('edge',tx-1265*scale<70*scale)
     buttons.out.disabled=scale<=minScale()+.001
     buttons.in.disabled=scale>=2.24
-    if(layout.recent) {
+    if(buttons.earlier) {
       buttons.earlier.disabled=camera.x<=lo+1
       buttons.later.disabled=camera.x>=hi-1
     }
@@ -390,6 +429,7 @@ function mountAlbum(sheet,wide) {
       reset()
       if(id!==sheet) {
         camera.x=layout.cards.get(id).x
+        camera.y=layout.cards.get(id).y
         bringIntoView(id)
       }
       map.focus({preventScroll:true})
