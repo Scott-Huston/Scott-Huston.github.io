@@ -20,6 +20,7 @@ const pathTo = id => person(id).href
 // relationships get a solid connector. Possible matches have a labeled gap.
 const parents = {
   scott:['ron','dorinda'], ron:['dan','harriette'], dorinda:['carl-k','terry'],
+  'terry-huston':['dan','harriette'],
   dan:['dewey','velma'], 'carl-k':['fredrick','barbara'],
   caitlin:['pete','adelina'], pete:['greig','cathy'], adelina:['mingtan','wei'],
   greig:['james-g','mary-g']
@@ -33,7 +34,7 @@ function trace(id, chain = []) {
 trace('scott')
 trace('caitlin')
 const paths = {
-  scott: {label:'Scott’s family', anchor:'scott', keys:['scott','ron','dorinda','dan','harriette','carl-k','terry']},
+  scott: {label:'Scott’s family', anchor:'scott', keys:['scott','ron','terry-huston','dorinda','dan','harriette','carl-k','terry']},
   dan: {label:'Huston · Dan’s parents',anchor:'scott',keys:['dewey','velma']},
   north: {label:'Kriedeman · Carl’s parents', anchor:'scott',keys:['fredrick','barbara','fred','arthur','edward','charles','minnie']},
   caitlin: {label:'Caitlin’s family',anchor:'caitlin',keys:['caitlin','pete','adelina','greig','cathy','mingtan','wei']},
@@ -49,6 +50,7 @@ const chartOf = id => Object.keys(paths).find(key=>paths[key].keys.includes(id))
 const start = {huston:'scott',kriedeman:'fredrick',gowdy:'pete',hsu:'adelina',otwell:'harry',harrison:'bazel'}
 const relations = {
   scott:'Scott’s family',ron:'Scott’s father',dorinda:'Scott’s mother',dan:'Scott’s paternal grandfather',
+  'terry-huston':'Scott’s paternal uncle',
   harriette:'Scott’s paternal grandmother','carl-k':'Scott’s maternal grandfather',terry:'Scott’s maternal grandmother',
   velma:'Scott’s great-grandmother',dewey:'Scott’s great-grandfather',fredrick:'Scott’s great-grandfather',
   barbara:'Scott’s great-grandmother', caitlin:'Caitlin’s family', 'james-g':'Caitlin’s great-grandfather',
@@ -111,14 +113,14 @@ function shortName(id) {
   return nicknames[id] || person(id).name.split(' ')[0]
 }
 function routeLine(id) {
-  const line = ancestry.get(id)
+  const line = id==='terry-huston' ? ['scott','ron',id] : ancestry.get(id)
   if (!line || line.length<2) return ''
   return `<div class="trail" aria-label="Family path">${line.map(key=>
     `<a href="${pathTo(key)}" aria-label="${person(key).name}">${shortName(key)}</a>`).join(icon('next'))}</div>`
 }
 function relationshipTrail(id) {
-  if(!ancestry.has(id))return ''
-  return `<div class="kinship">${relation(id)}${routeLine(id)}</div>`
+  const trail=routeLine(id)
+  return trail?`<div class="kinship">${relation(id)}${trail}</div>`:''
 }
 function via(id, label, note='') {
   return `<a class="via" href="${pathTo(id)}"><span>${label}${note?`<small>${note}</small>`:''}</span>${icon('right')}</a>`
@@ -126,7 +128,8 @@ function via(id, label, note='') {
 function nextBranch(id) {
   switch(id) {
     case 'scott': return via('dewey','Dan’s parents','Dewey Huston and Velma Good')+via('fredrick','Carl’s parents','Fredrick Kriedeman and Barbara Bachmeier')
-    case 'ron': case 'dan': return via('dewey','Dan’s parents','Dewey Huston and Velma Good')
+    case 'ron': return via('terry-huston','Ron’s brother','Terry Huston')+via('dewey','Dan’s parents','Dewey Huston and Velma Good')
+    case 'dan': return via('dewey','Dan’s parents','Dewey Huston and Velma Good')
     case 'dorinda': case 'carl-k': return via('fredrick','Carl’s parents','Fredrick Kriedeman and Barbara Bachmeier')
     case 'caitlin': return via('james-g','Greig’s parents','James Gowdy and Mary Greig')+via('guangqin','The earlier Hsu line','Possible connection to Xu Guangqin')
     case 'pete': case 'greig': return via('james-g','Greig’s parents','James Gowdy and Mary Greig')

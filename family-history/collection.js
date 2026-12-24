@@ -291,6 +291,7 @@ const stories = {
 const generations = {
   scott: ['Scott Huston','Son','Ron Huston and Dorinda Kriedeman are Scott’s parents. His grandparents are Dan and Harriette on his father’s side, and Carl and Terry on his mother’s side.'],
   ron: ['Ron Huston','Father','Ron is Scott’s father and the son of Dan E. Huston and Harriette Otwell.'],
+  'terry-huston': ['Terry Huston','Paternal uncle','Terry was Ron Huston’s brother and a son of Dan E. Huston and Harriette Otwell. The family remembers him living near Missoula, Montana.'],
   dorinda: ['Dorinda Kriedeman','Mother','Dorinda is Scott’s mother and the daughter of Carl and Theresa “Terry” Kriedeman.'],
   dan: ['Dan E. Huston','Paternal grandfather','Dan is Ron’s father. The family identifies George Dewey Huston and Velma Good Huston as Dan’s parents.'],
   harriette: ['Harriette Otwell','Paternal grandmother','Harriette is Ron’s mother. She and Dan appear side by side in the 1949 Kansas State yearbook, tenth and eleventh from the left in the front row of the lower photo.'],
