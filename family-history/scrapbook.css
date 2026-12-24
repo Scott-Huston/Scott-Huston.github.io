@@ -211,7 +211,12 @@ main:has(.scrapbook),.album-body,.map {flex:1; min-height:0; min-width:0}
 }
 @media(max-height:640px) and (max-width:675px) {
   .scrapbook:has(.profile) .album-foot {display:none}
-  .scrapbook:has(.profile) .album-head {display:none}
+  /* Keep Tree / Map within reach while reading a profile on a short phone. */
+  body:has(.scrapbook .profile) .mast {padding-top:0}
+  body:has(.scrapbook .profile) .mast nav {height:38px}
+  body:has(.scrapbook .profile) .mast .brand,body:has(.scrapbook .profile) .mast #search {display:none}
+  .scrapbook:has(.profile) .album-head {display:grid}
+  .scrapbook:has(.profile) .tree-tabs {display:none}
   .detail {max-height:calc(100% - 112px)}
   .tree-tabs {width:100%}
 }
