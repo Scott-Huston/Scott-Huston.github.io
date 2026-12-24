@@ -407,3 +407,33 @@ dialog::backdrop {background:#12221cd4}
   .pedigree a {min-height:61px; padding-block:7px}
   .family-side>a {flex-shrink:0}
 }
+
+/* The Hsu line reads from the youngest person to the earliest generation. */
+.hsu-line {list-style:none; margin:0; padding:26px 6%}
+.hsu-line li {position:relative}
+.hsu-line li+li:before,.hsu-line .gap:after,.hsu-line .adoption:after {
+  content:''; display:block; width:0; height:19px; margin:0 auto; border-left:1px solid #8a927d
+}
+.hsu-line .gap,.hsu-line .adoption {text-align:center; font-size:15px; color:var(--warm); font-weight:500}
+.hsu-line .gap strong {display:block; font-weight:650; text-wrap:balance}
+.hsu-line .gap:before,.hsu-line .gap:after {border-left:2px dashed var(--warm)}
+.hsu-line .gap:before,.hsu-line .adoption:before {margin-bottom:6px}
+.hsu-line .gap:after,.hsu-line .adoption:after {margin-top:6px}
+.hsu-line .gap+li:before,.hsu-line .adoption+li:before {display:none}
+.hsu-line a {display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; padding:16px 5%; scroll-margin:32px; text-align:left}
+.hsu-line a>span:first-child {padding-top:3px}
+.hsu-line small {margin:0; font-weight:500}
+.hsu [lang=zh] {display:inline-block; font:500 .86em/1.2 "Songti SC","Noto Serif CJK SC",serif; letter-spacing:.045em; margin-left:.35em}
+.hsu .inline-detail {display:none}
+.hsu+.back {margin-top:20px; width:fit-content}
+@media (max-width:800px) {
+  .hsu aside {display:none}
+  .hsu-line {padding:18px 4%}
+  .hsu-line a {padding:13px 4%; gap:4px 8px}
+  .hsu .inline-detail {display:block; flex-basis:100%; font:400 15px/1.5 "DM Sans",sans-serif; letter-spacing:0; border-top:1px solid #ffffff45; margin-top:6px; padding-top:10px}
+  .hsu-line .gap,.hsu-line .adoption {font-size:14px}
+}
+@media (max-width:420px) {
+  .hsu-line a {flex-direction:column; align-items:start}
+  .hsu .inline-detail {flex-basis:auto}
+}

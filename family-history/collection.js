@@ -239,7 +239,32 @@ const grandparentsSources = {
 
 // Sibling groups show the children in a particular source. A "match" row compares
 // identities across records, so it never gets a parent-child connector.
+// Follow the line back from Caitlin. A break in the chart separates the two
+// groups. The family account counts from Xizeng, so the numbers run backwards.
+const hsuLine = [
+  ['caitlin', 'Caitlin Gowdy', 'Daughter', 'Caitlin’s mother, Adelina, passed down this family history. The earliest name in it is Xu Xizeng (徐希增).'],
+  ['adelina', 'Adelina Gowdy', 'Caitlin’s mother', 'One of Adelina’s parents may have been Xu Guangqin’s child. We don’t yet know which parent, or whether the connection is correct.'],
+  ['guangqin', 'Xu Guangqin', 'Generation 13', 'Xu Guangqin is the last person in the surviving line. He may have been Caitlin’s great-grandfather. The name of the grandparent who would connect them is missing.', '徐广勤'],
+  ['hongbin', 'Xu Hongbin', 'Generation 12', 'Xu Hongbin follows Xu Yongtu in the family line. His brother was Xu Hongjun (徐鸿均). Xu Guangqin comes next.', '徐鸿斌'],
+  ['yongtu', 'Xu Yongtu', 'Generation 11', 'Xu Yongtu was Xu Hongbin’s father. The family history spells his brother Xu Yongqi’s name two ways, 徐永琪 and 徐永祺.', '徐永图'],
+  ['qingjie', 'Xu Qingjie', 'Generation 10', 'Xu Zhenhai adopted Xu Qingjie as his heir. The next generation in the family line is Xu Yongtu.', '徐清洁'],
+  ['zhenhai', 'Xu Zhenhai', 'Generation 9', 'Xu Zhenhai took Xu Qingjie as his adopted heir. The account leaves Qingjie’s birth parents unnamed.', '徐振海'],
+  ['qiying', 'Xu Qiying', 'Generation 8', 'Xu Qiying is one generation before Xu Zhenhai, who adopted Xu Qingjie as his heir.', '徐其英'],
+  ['pengnian', 'Xu Pengnian', 'Generation 7', 'Xu Pengnian is halfway along the surviving line, six generations after Xu Xizeng and six before Xu Guangqin.', '徐彭年'],
+  ['zhijing', 'Xu Zhijing', 'Generation 6', 'Xu Zhijing follows Xu Wanxing and precedes Xu Pengnian in the family line.', '徐之敬'],
+  ['wanxing', 'Xu Wanxing', 'Generation 5', 'The family places Xu Wanxing four generations after the founder, Xu Xizeng. Xu Zhijing follows him.', '徐万兴'],
+  ['mingyu', 'Xu Mingyu', 'Generation 4', 'The family line places Xu Mingyu between Xu Zhenghui and Xu Wanxing.', '徐名雨'],
+  ['zhenghui', 'Xu Zhenghui', 'Generation 3', 'Xu Zhenghui comes two generations after Xu Xizeng and ten before Xu Guangqin.', '徐正会'],
+  ['dacong', 'Xu Dacong', 'Generation 2', 'Xu Dacong is the second name in the line, after Xu Xizeng and before Xu Zhenghui.', '徐大從'],
+  ['xizeng', 'Xu Xizeng', 'Generation 1', 'The family identifies Xu Xizeng as the founder of this branch. The next name in the line is Xu Dacong.', '徐希增']
+]
+
 const branches = {
+  hsu: {
+    name: 'Hsu', line: hsuLine,
+    context: 'Hsu and Xu are two spellings of 徐. Follow Caitlin’s maternal line back to a gap in the family tree, then explore thirteen earlier generations.',
+    note: 'The names follow the family’s account, which counts from Xu Xizeng. The surviving chart leaves a gap between Adelina and Xu Guangqin.'
+  },
   gowdy: {
     name: 'Gowdy', place: 'Ohio and Illinois', story: 'gowdy',
     context: 'The Gowdys are a separate family line. This part of the tree follows the family history published in 1919.',

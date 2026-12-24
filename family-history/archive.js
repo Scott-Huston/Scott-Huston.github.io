@@ -19,7 +19,7 @@ const icon = name => `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">$
 const external = (text, url) => `<a class="external" href="${url}" target="_blank" rel="noopener noreferrer">${text}${icon('link')}</a>`
 const entries = Object.entries
 const has = (list, id) => Object.hasOwn(list, id)
-const people = branch => [
+const people = branch => branch.line || [
   ...entries(branch.recent || {}).map(([id,values]) => [id,...values]),
   ...branch.rows.flatMap(row => row.pair || row.siblings),
   ...(branch.separate || [])
@@ -167,6 +167,39 @@ function historicChart(b, node) {
     <div class="pair">${b.separate.map(node).join('')}</div></div>`
 }
 
+function hsuTree(b, active) {
+  const [key, name, role, bio, han] = active
+  const chinese = text => text ? `<span lang="zh">${text}</span>` : ''
+  const gap = `<li class="gap">Missing generation · Adelina’s parent<strong>Xu Guangqin may be Caitlin’s great-grandfather</strong></li>`
+  const adoption = `<li class="adoption">Qingjie was Zhenhai’s adopted heir</li>`
+  const row = ([person, label, caption, details, characters]) => `
+    ${person === 'guangqin' ? gap : person === 'zhenhai' ? adoption : ''}
+    <li><a href="${memberPath('hsu',person)}" ${person === key ? 'aria-current="true"' : ''}>
+      <span>${label} ${chinese(characters)}</span><small>${caption}</small>
+      ${person === key ? `<span class="inline-detail">${details}</span>` : ''}
+    </a></li>`
+  const jump = (person, label) => {
+    const [,title,,,characters] = familyMember('hsu',person)
+    return `<a href="${memberPath('hsu',person)}">${icon('tree')}<span>${label}<small>${title} ${chinese(characters)}</small></span></a>`
+  }
+  return `<div class="tree hsu">
+    <ol class="chart tier hsu-line" aria-label="Hsu family, from recent generations to earlier ones">
+      ${b.line.map(row).join('')}
+    </ol>
+    <aside aria-live="polite">
+      <div class="meta">Hsu family <i></i> ${role}</div>
+      <h2>${name} ${chinese(han)}</h2><p>${bio}</p>
+      <div class="generations">
+        ${['caitlin','adelina','guangqin'].includes(key) ? '' : jump('caitlin','Back to Caitlin’s family')}
+        ${key === 'guangqin' ? '' : jump('guangqin','Caitlin’s possible great-grandfather')}
+        ${key === 'qingjie' ? '' : jump('qingjie','The adopted heir')}
+        ${key === 'xizeng' ? '' : jump('xizeng','First generation')}
+      </div>
+    </aside>
+  </div>
+  <a class="back" href="#tree/hsu">${icon('back')}Back to Caitlin’s family</a>`
+}
+
 function tree(id, selected) {
   if (!has(branches,id)) id = 'huston'
   const b = branches[id]
@@ -191,13 +224,13 @@ function tree(id, selected) {
     : danParents ? 'The Smith Center household is listed separately because its link to Dewey remains unconfirmed.' : b.note
   return `<div class="wrap page tree-page">
     <h1>Family tree</h1>
-    <div class="filters branches" aria-label="Family branch">${['huston','kriedeman','gowdy','otwell','harrison'].map(slug =>
+    <div class="filters branches" aria-label="Family branch">${['huston','kriedeman','gowdy','hsu','otwell','harrison'].map(slug =>
       `<a href="#tree/${slug}" ${id === slug ? 'aria-current="true"' : ''}>${branches[slug].name}</a>`).join('')}
     </div>
     ${id === 'huston' ? `<div class="subpages">${subpages.map(([target,label,current]) =>
       `<a href="#tree/huston/${target}" ${current ? 'aria-current="page"' : ''}>${label}</a>`).join('')}</div>` : ''}
     <p class="intro">${context}</p>
-    <div class="tree">
+    ${b.line ? hsuTree(b, active) : `<div class="tree">
       <section class="chart" aria-label="${b.name} family">
         ${recent ? recentChart(node) : danParents ? danChart() : historicChart(b,node)}
       </section>
@@ -209,25 +242,28 @@ function tree(id, selected) {
         <div class="evidence-list">${evidenceLink(record)}${related.map(([scan]) => evidenceLink(scan)).join('')}</div>
         <a href="#story/${storyKey}" class="back">${icon('book')}${stories[storyKey].title}</a>`}
       </aside>
-    </div>
+    </div>`}
     <p class="context">${note}</p>
   </div>`
 }
 
 // Only trusted archive text goes into the templates. User input is used for matching only.
 const index = [
-  ...entries(branches).flatMap(([id,b]) => people(b).map(([key,name,date,bio]) =>
-    ['Person', name, date, `tree/${id}/${key}`, (b.recent && has(b.recent,key) ? '' : memberPlace(b,key)) + ' ' + bio])),
+  ...entries(branches).flatMap(([id,b]) => people(b).map(([key,name,date,bio,detail]) =>
+    b.line ? ['Person', [name,detail].filter(Boolean).join(' '), `Hsu · ${date}`, `tree/${id}/${key}`, bio]
+      : ['Person', name, date, `tree/${id}/${key}`, (b.recent && has(b.recent,key) ? '' : memberPlace(b,key)) + ' ' + bio])),
   ...entries(stories).map(([id,s]) => ['Story',s.title,s.place, 'story/' + id, [s.years,s.intro,...s.body].join(' ')]),
   ...entries(records).map(([id,r]) => ['Record',r.title,r.year,'record/' + id,
     [r.source,r.note,r.type,...recordMembers(recordFamilies[id]).map(p => p.name)].join(' ')])
 ]
 function search() {
   const terms = query.value.trim().toLowerCase().split(/\s+/)
+  // Prioritize the person named in the query over relatives who mention them.
+  const titleMatches = ([,title]) => terms.filter(term => title.toLowerCase().includes(term)).length
   const matches = index.filter(([type,title,caption,,body]) => {
     const text = [type,title,caption,body].join(' ').toLowerCase()
     return terms.every(word => text.includes(word))
-  }).sort((a,b) => Number(b[1].toLowerCase().includes(terms[0])) - Number(a[1].toLowerCase().includes(terms[0])))
+  }).sort((a,b) => titleMatches(b) - titleMatches(a))
   results.innerHTML = matches.length ? matches.map(([type,title,caption,path]) =>
     `<a href="#${path}"><div class="meta">${type}</div><strong>${title}</strong><small>${caption}</small></a>`
   ).join('') : '<p>No matches. Try a surname, state or year.</p>'
@@ -242,7 +278,10 @@ document.querySelector('#search').onclick = () => {
 }
 query.addEventListener('input', search)
 query.addEventListener('keydown', e => {
-  if (e.key === 'Enter') results.querySelector('a')?.click()
+  // Enter may be confirming a character in a Chinese input method.
+  if (e.key !== 'Enter' || e.isComposing) return
+  e.preventDefault()
+  results.querySelector('a')?.click()
 })
 document.addEventListener('keydown', e => {
   if (e.key === '/' && !viewer.open && !finder.open && !e.metaKey && !e.ctrlKey) {
@@ -250,7 +289,12 @@ document.addEventListener('keydown', e => {
     document.querySelector('#search').click()
   }
 })
-results.addEventListener('click', e => { if (e.target.closest('a')) finder.close() })
+results.addEventListener('click', e => {
+  const link = e.target.closest('a')
+  if (!link) return
+  finder.close()
+  if (link.hash === location.hash) main.querySelector('.tier [aria-current]')?.focus()
+})
 for (const dialog of [finder, viewer]) dialog.addEventListener('click', e => {
   const r = dialog.getBoundingClientRect()
   if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) {
@@ -373,7 +417,7 @@ function render() {
       active?.focus({preventScroll:true})
       if (!sameBranch) window.scrollTo(0,0)
       active?.scrollIntoView({block:'nearest'})
-      if (matchMedia('(max-width: 800px)').matches) {
+      if (id !== 'hsu' && matchMedia('(max-width: 800px)').matches) {
         const aside = main.querySelector('aside')
         const end = aside.querySelector('p').getBoundingClientRect().bottom
         // Leave the selected person visible along with the details, even on a short screen.
