@@ -23,9 +23,16 @@ const montana=scott.find(item=>item.people.includes('terry-huston'))
 assert.equal(montana.place,'missoula')
 assert.equal(montana.r.year,null)
 assert.equal(recordMapLink(montana.key),'#map/scott/terry-huston/scott/uncle/all')
-assert.ok(!atCutoff(montana,1957,2012) && atCutoff(montana,2012,2012))
+const lastYear=scott.findLast(item=>item.r.year!==null).r.year
+assert.ok(!atCutoff(montana,2012,lastYear) && atCutoff(montana,lastYear,lastYear))
 assert.equal(scott.find(item=>item.place==='missoula' && item.people.includes('harriette')).r.year,2012)
-assert.deepEqual(Array.from(scott.filter(item=>item.people.includes('terry')),item=>item.place),['ward','seattle'])
+assert.deepEqual(Array.from(scott.filter(item=>item.people.includes('terry')),item=>item.place),['ward','seattle','kent'])
+const kent=scott.filter(item=>item.place==='kent')
+assert.deepEqual(Array.from(kent,item=>[item.people[0],item.r.year]),[
+  ['dan',2013],['carl-k',2017],['harriette',2024],['terry',2024]
+])
+assert.equal(new Set(kent.map(item=>item.r.source[1])).size,4)
+assert.ok(kent.every(item=>item.r.source[1].startsWith('https://www.gravelocator.cem.va.gov/ngl/NGLMap?ID=')))
 assert.equal(scott.find(item=>item.place==='seattle').r.year,1957)
 const family=layoutFor('scott')
 for(const parent of ['dan','harriette']){

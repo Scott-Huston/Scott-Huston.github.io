@@ -161,7 +161,8 @@ function timeline(family) {
         <a class="companion" href="#story/${s}">${icon('book')}${stories[s].title}</a></div></li>`
     }).join('')}</ol></div>`
 }
-const aliases = {mingtan:'徐铭谭 Hsu Ming-tan',yongqi:'徐永琪 Hsu Yung-chi',guangqin:'徐廣勤'}
+const aliases = {mingtan:'徐铭谭 Hsu Ming-tan',yongqi:'徐永琪 Hsu Yung-chi',guangqin:'徐廣勤',
+  harriette:'Harriette Irene Otwell Ree Huston',terry:'Theresa Dosch Sibela Faller'}
 const personTerms = p=>[p.name,p.han,aliases[p.id],dateFor(p),p.side,relation(p.id),p.label].join(' ')
 const termsFor = value=>value.trim().toLowerCase().split(/\s+/)
 const matches = (terms,text)=>terms.every(term=>text.toLowerCase().includes(term))
