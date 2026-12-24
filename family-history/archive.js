@@ -4,6 +4,10 @@ const finder = document.querySelector('#finder')
 const query = document.querySelector('#query')
 const results = document.querySelector('#results')
 const icons = {
+  document:'<path d="M6 2h8l5 5v15H5V2h1zm8 0v6h5M9 12h6m-6 4h6"/>',
+  picture:'<rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m3 19 6-6 3 3 5-6 5 6"/>',
+  directory:'<circle cx="9" cy="7" r="3.6"/><path d="M2 20v-1a7 6 0 0 1 14 0v1m0-16a3.5 3.5 0 0 1 0 7m2 3q4 1 4 6"/>',
+  collapse:'<path d="M9 3v6H3M15 3v6h6M3 15h6v6m6 0v-6h6"/>',
   right:'<path d="M3 12h17m-7-7 7 7-7 7"/>',
   left:'<path d="M21 12H4m7-7-7 7 7 7"/>',
   expand:'<path d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6M3 3l6 6m6 6 6 6M15 9l6-6M3 21l6-6"/>',
@@ -156,7 +160,7 @@ function timeline(family) {
     }).join('')}</ol></div>`
 }
 const aliases = {mingtan:'徐铭谭 Hsu Ming-tan',yongqi:'徐永琪 Hsu Yung-chi',guangqin:'徐廣勤'}
-const personTerms = p=>[p.name,p.han,aliases[p.id],p.side,relation(p.id),p.label].join(' ')
+const personTerms = p=>[p.name,p.han,aliases[p.id],dateFor(p),p.side,relation(p.id),p.label].join(' ')
 const termsFor = value=>value.trim().toLowerCase().split(/\s+/)
 const matches = (terms,text)=>terms.every(term=>text.toLowerCase().includes(term))
 function peoplePage(family) {
@@ -202,7 +206,7 @@ function story(id) {
 
 // All markup comes from the collection, never from the search box or URL.
 const index = [
-  ...directoryEntries.map(p=>['Person',full(p),relation(p.id),p.href,personTerms(p)+' '+p.bio]),
+  ...directoryEntries.map(p=>['Person',full(p),relation(p.id),p.href,[personTerms(p),p.bio].join(' ')]),
   ...entries(stories).map(([id,s])=>['Story',s.title,s.place,'#story/'+id,[s.years,s.intro,familyFor(id),...s.body].join(' ')]),
   ...entries(records).map(([id,r])=>['Record',r.title,r.year,'#record/'+id,
     [r.source,r.note,r.type,recordFamilies[id].branch,personTerms(person(ownerOf(id))),...recordMembers(recordFamilies[id]).map(p=>p.name)].join(' ')])
@@ -255,7 +259,6 @@ results.addEventListener('click', e => {
   const link = e.target.closest('a')
   if (!link) return
   finder.close()
-  if (link.hash === location.hash) main.querySelector('.node[aria-current]')?.focus()
 })
 for (const dialog of [finder, viewer]) dialog.addEventListener('click', e => {
   const r = dialog.getBoundingClientRect()
@@ -386,8 +389,9 @@ window.addEventListener('resize',()=>{if(viewer.open) refit?.()})
 function showRecord(id) {
   const r=records[id]
   const storyKey=storyFor(id)
+  const listing=main.querySelector('.profile') || main
   const visible=main.querySelector('.hero') ? slides.map(s=>s[0]) :
-    [...new Set(Array.from(main.querySelectorAll('a[href^="#record/"]'),a=>a.hash.split('/')[1]))]
+    [...new Set(Array.from(listing.querySelectorAll('a[href^="#record/"]'),a=>a.hash.split('/')[1]))]
   const order=visible.length>1 && visible.includes(id) ? visible : Object.keys(records)
   const current=order.indexOf(id)
   viewer.innerHTML=`<div class="bar"><h2 id="record-title" aria-live="polite">${r.title}</h2>
@@ -428,13 +432,6 @@ function showRecord(id) {
 }
 
 let lastPage=''
-let followPerson=false
-function showProfile() {
-  const active=main.querySelector('.node[aria-current]')
-  const target=matchMedia('(max-width: 900px)').matches ? main.querySelector('.profile') : active
-  target.focus({preventScroll:true})
-  target.scrollIntoView({block:target===active?'nearest':'start'})
-}
 function render() {
   const [section,id,detail]=location.hash.slice(1).split('/')
   if (section==='record' && has(records,id)) {
@@ -456,28 +453,31 @@ function render() {
     ['tree','people','stories','records','timeline'].includes(section)?section:'home'
   const path=location.hash || '#home'
   if (path!==lastPage) {
-    const sameChart = page==='tree' && main.querySelector('.chart a.node[href="'+(person(detail)?.href || '')+'"]')
-    draw(page,id,detail)
-    if (!sameChart) {
+    const route=page==='tree'?treeRoute(id,detail):null
+    if(!album || route?.sheet!==album.sheet) {
+      const wide=main.querySelector('.scrapbook.expanded')
+      album?.destroy()
+      album=null
+      draw(page,id,detail,route)
       main.focus({preventScroll:true})
       window.scrollTo(0,0)
+      if(route) {
+        album=mountAlbum(route.sheet,!!wide)
+      }
     }
-    if(page==='tree' && detail && followPerson) showProfile()
-    else if(page==='tree' && detail && main.querySelector('.lineage,.match') && !sameChart)
-      main.querySelector('.node[aria-current]').scrollIntoView({block:'nearest'})
+    if(route) album.select(route.id, path.split('/')[3])
     lastPage=path
   }
-  followPerson=false
   document.title=page==='home'?'The Huston Family Archive':
     (main.querySelector('.profile h2')?.innerText || main.querySelector('h1').innerText)+' · Huston Family Archive'
 }
-function draw(page,id,detail) {
+function draw(page,id,detail,route) {
   const filter=k=>has(branches,k)?k:''
-  main.innerHTML=page==='home'?home():page==='tree'?tree(id,detail):page==='story'?story(id):
+  main.innerHTML=page==='home'?home():page==='tree'?tree(route):page==='story'?story(id):
     page==='people'?peoplePage(filter(id)):page==='timeline'?timeline(filter(id)):shelf(page,id,filter(detail))
   if(page==='people') listPeople()
   const current=page==='story'?'stories':page==='people'?'tree':page
-  for (const link of document.querySelectorAll('nav a')) {
+  for (const link of document.querySelectorAll('header nav a')) {
     if (link.hash==='#'+current) link.setAttribute('aria-current','page')
     else link.removeAttribute('aria-current')
   }
@@ -490,17 +490,11 @@ main.addEventListener('input',e=>{if(e.target.matches('.name-find input')) listP
 document.addEventListener('click', e=>{
   if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
   if(e.target.closest('[data-find]')) openSearch('Person')
-  if(e.target.closest('.to-chart')) {
-    const selected=main.querySelector('.node[aria-current]')
-    selected.focus({preventScroll:true})
-    selected.scrollIntoView({block:'center'})
-  }
-  const link=e.target.closest('a[href^="#tree/"]')
-  if(!link) return
-  followPerson=!link.closest('.tree-tabs,.families,.other-views') && !link.matches('.earlier,.tree-link')
-  if(link.hash===location.hash && followPerson) {
-    showProfile()
-    followPerson=false
+  const link=e.target.closest('a[href^="#tree"]')
+  if(link && album && link.hash===location.hash) {
+    e.preventDefault()
+    const [,family,key,media]=link.hash.split('/')
+    album.select(treeRoute(family,key).id,media)
   }
 })
 // Keep the reader’s place in the page underneath an open scan.

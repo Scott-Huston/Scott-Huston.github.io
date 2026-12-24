@@ -235,26 +235,14 @@ nav a[aria-current]:after {bottom:-7px}
 .pic-huwei {--w:106%; --y:49%}
 @keyframes appear {from{opacity:.45} to{opacity:1}}
 /* A single selection controls the profile, path and chart. */
-.page-top,.tree-tabs,.chart-top,.identity,.trail,.read,.via,.earlier,[data-find],.to-chart {display:flex; align-items:center}
-.page-top,.chart-top,.via {justify-content:space-between; gap:15px}
+.page-top,.identity,.trail,.read,.via {display:flex; align-items:center}
+.page-top,.via {justify-content:space-between; gap:15px}
 .page-top h1 {font-size:clamp(42px,4.2vw,60px)}
-.tree-tabs {gap:32px; margin:26px 0; border-bottom:1px solid var(--rule)}
-.tree-tabs a {padding:0 0 13px; color:var(--body); white-space:nowrap}
-.tree-tabs [aria-current] {font-weight:650; color:var(--ink); box-shadow:0 2px var(--green)}
-.tree-tabs a:hover,.via:hover,.read:hover,[data-find]:hover,.trail a:hover,.earlier:hover {color:var(--warm)}
-.tree {display:grid; grid-template-columns:minmax(0,1fr) minmax(335px,32%); gap:3.2%; align-items:start}
-.tree-left {min-width:0}
-.chart-top {margin-bottom:18px}
+.via:hover,.read:hover,[data-find]:hover,.trail a:hover {color:var(--warm)}
 .select {position:relative; display:inline-flex; min-width:0; max-width:100%; font-size:15px}
 .select select {border:1px solid #cbcfc2; background:#fffefa; color:var(--ink); font:inherit; padding:10px 38px 10px 14px; border-radius:7px; appearance:none; cursor:pointer; min-width:0; max-width:100%; text-overflow:ellipsis}
 .select .icon {position:absolute; pointer-events:none; right:10px; top:50%; transform:translateY(-50%); width:18px}
-[data-find],.to-chart {gap:8px; font-size:15px; white-space:nowrap; font-weight:550}
-.caution {padding:0 0 14px; color:#80461f; text-wrap:pretty}
-.chart {background:var(--paper),#eeece2; border-radius:10px; padding:28px 3%; text-align:center; --stem:#939d89; border:1px solid #454d2e16}
-.chart small,.via small {display:block; font:400 13px/1.35 'DM Sans',sans-serif; letter-spacing:0; margin-top:4px}
-.node {background:#fffdf8; border:1px solid #d4d0c0; display:flex; flex-direction:column; gap:10px; align-items:center; justify-content:center; padding:15px 6px; border-radius:7px; font:500 19px/1.11 var(--serif); letter-spacing:-.022em; box-shadow:0 2px 3px #302c1c09; position:relative; text-wrap:balance; overflow-wrap:anywhere; min-width:0; scroll-margin:14px}
-.node:hover {border-color:var(--green)}
-.node[aria-current] {background:var(--green); color:white; border-color:var(--green)}
+.via small {display:block; font:400 13px/1.35 'DM Sans',sans-serif; letter-spacing:0; margin-top:4px}
 .monogram {display:grid; width:42px; height:42px; font:500 17px/1 var(--serif); border-radius:50%; background:#e6ebe2; color:var(--ink); place-items:center; flex:none; letter-spacing:-.015em; overflow:hidden; padding-top:.15em}
 .monogram:has(.crop) {padding-top:0}
 .monogram .crop {width:100%; height:100%}
@@ -263,27 +251,13 @@ nav a[aria-current]:after {bottom:-7px}
 .family-hsu {background:#f1e2d6}
 .family-gowdy {background:#dce8ea}
 .family-kriedeman {background:#efe4ce}
-.pedigree {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:4%}
-.elders {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-items:stretch; flex:1; position:relative}
-.family-side {display:flex; flex-direction:column; position:relative; padding-bottom:22px}
-.earlier {font-size:14px; gap:6px; justify-content:center; font-weight:600; margin:0 auto 16px}
-.earlier .icon {transform:rotate(90deg); width:16px}
-.family-side>.node,.origin a {width:75%; margin:38px auto 0; flex-direction:row; text-align:left; min-height:76px; gap:14px}
-.elders:after,.elders a:after,.family-side>.node:before,.family-side>.node:after,.origin a:before,.origin:before {content:''; position:absolute; background:var(--stem); width:1px; height:20px; left:50%; pointer-events:none}
-.elders a:after,.family-side>.node:after {top:calc(100% + 1px)}
-.elders:after {width:calc(50% + 5px); height:1px; left:calc(25% - 2.5px); top:calc(100% + 19px)}
-.family-side>.node:before,.origin a:before {bottom:calc(100% + 1px)}
-.family-side>.node:after {height:22px}
-.origin {position:relative; grid-column:1/-1}
-.origin:before {width:52%; left:24%; height:1px; top:0}
-.origin a {width:36%; margin-top:20px}
 .profile {position:sticky; top:20px; border:1px solid var(--rule); background:#fffefa; border-radius:10px; padding:clamp(18px,2.2vw,32px); box-shadow:0 6px 18px #58431b06; scroll-margin:15px}
 .profile:focus {outline:none}
 .identity {gap:16px}
 .identity .monogram {width:64px; height:64px; font-size:26px}
 .identity .meta {font-size:11px; letter-spacing:.07em}
 .identity h2 {font-size:clamp(27px,2.35vw,34px); margin:8px 0 0; text-wrap:balance}
-.identity small,.via small,.context {color:var(--body)}
+.identity small,.via small {color:var(--body)}
 .profile p {line-height:1.65; margin:19px 0}
 .trail {gap:3px; flex-wrap:wrap; padding-top:16px; font-size:14px}
 .trail .icon {width:14px; color:#7e8175}
@@ -294,36 +268,7 @@ nav a[aria-current]:after {bottom:-7px}
 .via,.read {padding:14px 0; border-top:1px solid var(--rule); text-align:left; gap:10px; font-weight:580; font-size:15px}
 .read>.icon:last-child {margin-left:auto}
 .read {color:var(--green)}
-.to-chart {display:none}
-.chart .via {font-size:14px; margin-top:16px}
-.chart>.via:first-child {margin:0; padding-top:0; border:0}
-.gap {margin-top:22px; border-top:1px dashed var(--warm); color:var(--warm)}
-.gap .via {margin:0; padding-bottom:0; border:0}
-.tier+.tier:before,.lineage>*+*:before {content:''; width:1px; height:30px; margin:0 auto; background:var(--stem); display:block}
-.tier>small {border-top:1px solid var(--stem); margin:0 0 14px; padding-top:8px}
-.pair {display:flex; justify-content:center; align-items:stretch}
-.pair .node {width:44%; flex-direction:row; text-align:left; padding:14px}
-.pair b {align-self:center; padding-inline:3%; font:italic 24px var(--serif); color:#85693d}
-.siblings {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
-.match {font-size:14px; color:var(--warm)}
-.match:before,.match:after {content:''; border-left:2px dashed var(--warm); display:block; width:1px; height:19px; margin:4px auto}
-.other-views {margin-top:22px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:28px}
-.context {margin-top:16px; font-size:15px}
-.lineage {display:grid; gap:23px; padding-top:15px}
-.lineage .node {padding:14px 5%; flex-direction:row; gap:16px}
-.lineage .node>span:last-child {flex:1; display:flex; align-items:center; flex-wrap:wrap; text-align:left; gap:6px}
-.lineage .node small {margin:0 0 0 auto}
-.lineage>*+* {position:relative}
-.lineage>*+*:before {position:absolute; bottom:100%; left:50%; height:24px}
-.brothers {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6%}
-.lineage .brothers .node {flex-direction:column; gap:8px}
-.lineage .brothers .node>span:last-child {display:block; text-align:center}
-.lineage .brothers:before {left:23.5%; width:26.5%; height:23px; background:none; border-left:1px solid var(--stem); border-top:1px solid var(--stem)}
-.brothers:after {content:''; position:absolute; width:6%; height:1px; left:47%; background:var(--stem); top:50%}
-.brothers+.node:before {width:53%; height:11px; border:1px solid var(--stem); border-top:0; left:23.5%; bottom:calc(100% + 11px); background:none}
-.brothers+.node:after {content:''; position:absolute; height:12px; width:1px; left:50%; bottom:100%; background:var(--stem)}
-.detail-hint {display:none}
-.profile .research {display:none; font-size:14px; border-left:2px solid #bc9470; padding-left:12px; color:#854824}
+.profile .research { font-size:14px; border-left:2px solid #bc9470; padding-left:12px; color:#854824}
 [lang=zh] {font-size:.86em; white-space:nowrap}
 
 /* Directory, timeline and reading */
@@ -384,14 +329,6 @@ figure .pic-huwei img {width:100%; filter:none}
   nav {gap:24px}
   kbd {display:none}
   .card .meta {letter-spacing:.035em; gap:7px}
-  .tree {gap:2.5%; grid-template-columns:minmax(0,1fr) 311px}
-  .chart {padding:20px 2%}
-  .elders {gap:6px}
-  .node,.pair .node {font-size:18px}
-  .pair .node {padding-inline:7px}
-  .chart small {font-size:12px}
-  .family-side>.node {width:90%}
-  .origin a {width:44%}
   .viewer-body aside {padding:20px}
   .families {gap:14px}
   .folio {padding:9% 5% 6% 6%; aspect-ratio:1.65}
@@ -427,21 +364,7 @@ figure .pic-huwei img {width:100%; filter:none}
   .records {grid-template-columns:repeat(3,minmax(0,1fr))}
   .page {margin-top:38px}
 }
-@media (min-width:901px) {
-  .profile {max-height:calc(100dvh - 40px); overflow:auto; scrollbar-width:thin; scrollbar-color:#c5c7b9 transparent}
-}
 @media (max-width:900px) {
-  .profile .research {display:block}
-  .detail-hint {display:block; font:500 12px/1.4 'DM Sans',sans-serif; border-top:1px solid #ffffff45; margin-top:5px; padding-top:4px}
-  .lineage .node .detail-hint {margin:0; border-top:0}
-  .lineage .brothers .detail-hint {margin-top:5px}
-  .tree {grid-template-columns:1fr; gap:22px}
-  .tree aside {position:static; grid-row:2}
-  .profile {padding:22px}
-  .to-chart {display:flex; margin-top:14px; padding:10px 0; color:var(--green)}
-  .tree-tabs {margin:17px 0 20px}
-  .chart-top {margin-bottom:14px}
-  .other-views {margin-top:15px}
   .viewer-body {grid-template-columns:minmax(0,1fr) 300px}
   .bar {padding:12px 15px}
   .bar h2 {font-size:25px}
@@ -531,36 +454,9 @@ figure .pic-huwei img {width:100%; filter:none}
   .chronicle strong {font-size:20px}
   .chronicle .meta {font-size:10px; gap:5px; letter-spacing:.05em}
   .companion {font-size:13px; gap:7px}
-  .tree-tabs {font-size:clamp(12px,3.6vw,15px); gap:0; justify-content:space-between}
-  .tree-tabs a {padding-bottom:10px}
-  .chart-top {gap:10px}
-  [data-find] {font-size:14px; gap:5px}
-  [data-find] .icon {width:17px}
-  .chart {padding:18px 3%}
-  .earlier {font-size:13px; gap:2px; line-height:1.3; min-height:34px; margin-bottom:10px; text-wrap:balance}
-  .elders {grid-template-columns:1fr; gap:6px; grid-template-rows:1fr 1fr; border:1px solid #b5b8a9; padding:4px; border-radius:9px}
-  .elders a:after,.elders:after {display:none}
-  .node {font-size:18px; padding:10px 5px}
-  .elders a {min-height:75px}
-  .elders .node[aria-current] {padding-block:6px}
-  .elders .monogram,.family-side>.node .monogram {display:none}
-  .family-side>.node {width:100%; margin-top:20px; min-height:82px; padding-block:8px; flex-grow:0; text-align:center}
-  .pedigree:has(.family-side>.node[aria-current]) .family-side>.node {min-height:100px}
-  .origin a {width:66%; gap:9px}
-  .pair .node {flex-direction:column; text-align:center; width:46%; padding:12px 6px; gap:8px}
-  .pair .node:only-child {width:74%; flex-direction:row; gap:12px}
-  .pair b {padding-inline:1.6%; font-size:21px}
-  .siblings {grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px}
-  .siblings .node:only-child,.siblings .node:last-child:nth-child(odd) {grid-column:1/-1}
-  .other-views {grid-template-columns:1fr}
-  .other-views a {padding:11px 0}
-  .profile {padding:18px}
   .identity .monogram {width:51px; height:51px; font-size:20px}
   .identity {gap:11px}
   .profile .meta {font-size:10px}
-  .lineage .node {gap:12px}
-  .lineage .node small {flex-basis:100%}
-  .lineage .brothers .node {padding:10px 5px}
   footer {margin-top:42px; padding:20px 0; font-size:14px}
   footer .brand {font-size:20px}
   footer .brand img {width:30px}
@@ -603,11 +499,9 @@ figure .pic-huwei img {width:100%; filter:none}
   .caption {font-size:11px}
   .caption>span {font-size:16px}
   .name-find span {display:none}
-  .chart .node {font-size:16px}
   .tools {gap:2px}
   .tools .locate {padding-inline:10px}
   .viewer-body aside {padding:14px}
-  .tree-page .page-top .icon:first-child {display:none}
   footer .brand img {display:none}
   #scope button {font-size:13px; padding-inline:7px}
 }
