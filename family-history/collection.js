@@ -3,7 +3,39 @@ const gowdyVolume = 'https://archive.org/download/familyhistorycom02gowd/familyh
 const kalamazoo = 'https://archive.org/download/bad0947.0001.001.umich.edu/bad0947.0001.001.umich.edu.pdf#page='
 const patent = 'https://patentimages.storage.googleapis.com/54/9c/9d/9aabfacea6873d/US3277888.pdf#page='
 
+const directory = 'https://mps.lib.harvard.edu/assets/images/drs:'
 const records = {
+  huwei: {
+    title: 'Class 34 at Huwei', type: 'Pictures', year: 1953,
+    source: '空軍官校初訓大隊第三十四期學生結業紀念 · 李祖榮, 雲林縣虎尾鎮建國眷村再造協會, 國家文化記憶庫, 570453. Original scan with resized previews.',
+    url: 'https://tcmb.culture.tw/zh-tw/detail?id=570453&indexCode=Culture_Object',
+    license: ['CC BY-NC 3.0 TW or later','https://creativecommons.org/licenses/by-nc/3.0/tw/'],
+    note: 'The class gave this photograph to flight instructor Li Guo’an in January 1953. An Air Force roster lists a Xu Mingtan in this class. The archive does not identify individuals in the picture.'
+  },
+  exam: {
+    title: 'The military examination list', type: 'Articles', year: 1895,
+    source: 'Shen Bao, November 21, no. 8115, p. 2, detail',
+    url: 'https://archive.org/details/shenbao-1895.11-321/page/n1/mode/1up',
+    note: 'Six columns from the right, third row down, the newspaper gives Xu Yongqi’s name and his home district together. This was the metropolitan examination. His final place in the palace exam is still unknown.'
+  },
+  imperial: {
+    title: 'The imperial guard roster', type: 'Books', year: 1906,
+    source: '大清搢紳全書, summer 1906, vol. 1, Harvard scan 161',
+    url: directory+'45263517/full/2400,/0/default.jpg',
+    note: 'On the left page, white characters on a dark background introduce the imperial guards (御前侍衛). The roster lists several different grades.'
+  },
+  feather: {
+    title: 'The Blue Feather Guards', type: 'Books', year: 1906,
+    source: '大清搢紳全書, summer 1906, vol. 1, Harvard scan 163',
+    url: directory+'45263519/full/2400,/0/default.jpg',
+    note: 'Read from the right page to the left. The small heading 藍翎侍衛 marks the beginning of the Blue Feather Guards. The names continue on the next spread.'
+  },
+  register: {
+    title: 'Xu Yongqi in the imperial register', type: 'Books', year: 1906,
+    source: '大清搢紳全書, summer 1906, vol. 1, Harvard scan 164',
+    url: directory+'45263520/full/2400,/0/default.jpg',
+    note: 'Find 徐永祺 in the upper row of the left page, second column of names from the left. The characters below give his home as Shenzhou in Zhili.'
+  },
   house: {
     title: 'Old Gowdy Homestead', type: 'Pictures', year: 1919,
     source: 'Mahlon M. Gowdy, A Family History, vol. II, plate after p. 490', url: gowdyVolume + 298,
@@ -125,6 +157,39 @@ const stories = {
       ['Kansas State Alumni Association · Medallion award, July 1, 1982','https://www.k-state.com/news/070182medallionaward.php']
     ]
   },
+  feather: {
+    title: 'The man with the blue feather', place: 'Beijing, China', years: '1895–1910', cover: 'register',
+    person:'yongqi',
+    intro: 'Xu Chun remembered a saber, a court tablet and a certificate. A single detail about his great-uncle’s hat helped locate a name in the imperial register.',
+    body: [
+      'As a boy, Xu Chun saw the objects in the home of his grandfather’s brother. Writing in 1990, he recalled that Xu Yongqi had served in the imperial guard. He remembered a blue feather.',
+      'In November 1895, the Shanghai newspaper Shen Bao printed a list of men who had passed the military metropolitan exam. Count six columns from the right and three entries down. There is 徐永祺, Xu Yongqi, of Shenzhou. The family uses two spellings of his name. This is one of them.',
+      'The court directory for the summer of 1906 takes three openings to read. The first announces the imperial guards. Two leaves later comes the heading for the Blue Feather Guards, a specific grade. Turn the page again and the same name and district appear together.',
+      'The feather, the place and the name make a strong case. The roster does not name his relatives. A record naming his brother Xu Yongtu would help confirm the match, and his reported later post in Yanzhou remains an open question.'
+    ],
+    images:['exam','imperial','feather','register'],
+    links:[
+      ['Shen Bao · November 13, 1895, first examination list','https://archive.org/details/shenbao-1895.11-313/page/n1/mode/1up'],
+      ['Harvard Library · Imperial directory, summer 1906','https://commons.wikimedia.org/wiki/File:Harvard_drs_45263347_大清搢紳全書_v.1.pdf'],
+      ['Winter 1909 register · top row of the right page',directory+'45283270/full/2400,/0/default.jpg'],
+      ['Summer 1910 register · top row of the right page',directory+'45284388/full/2450,/0/default.jpg']
+    ]
+  },
+  huwei: {
+    title: 'A name in the last column', place: 'Huwei, Taiwan', years: '1953–1984', cover: 'huwei', person:'mingtan',
+    intro: 'An academy photograph came with a date and a class number. A roster of fighter pilots supplied a familiar name.',
+    body: [
+      'The inscription runs from right to left along the grass. It marks the end of initial flight training for Class 34 of the Air Force Academy. At the far left is the place and time, Huwei, January 1953.',
+      'In a history of the F-104 Starfighter, three authors collected names from unit museums and interviews with pilots. Look at the last entry in row 34 of their table. The three characters 徐銘譚 match the name of Caitlin’s maternal grandfather, Xu Mingtan.',
+      'Years later, the same name appears in a recollection of Hualien Air Base. In 1984, Yang Xiongfei needed quarters for a team of fifteen people. He remembered two officers who helped the group move in. One was the wing commander, Major General Xu Mingtan.',
+      'Neither account identifies relatives, so the link to Caitlin’s grandfather remains likely but unconfirmed. The academy photograph has no key to individual faces.'
+    ],
+    images:['huwei'],
+    links:[
+      ['Air Force journal · June 2020, p. 154, table 3, row 34','https://www.mnd.gov.tw/File/33444#page=9'],
+      ['Yang Xiongfei · Recollections of Hualien, section three','https://blog.udn.com/rose2132006/183062287']
+    ]
+  },
   kick: {
     person: 'dewey',
     title: 'The kick that cost twelve seats', place: 'Norman, Oklahoma', years: '1926', cover: 'guards',
@@ -179,6 +244,7 @@ const stories = {
     ]
   },
   almira: {
+    person:'almira',
     title: 'Almira rode west with her mother', place: 'Prairie Ronde, Michigan', years: '1828', cover: 'bazel',
     intro: 'A one-horse wagon carried Martha Harrison and her daughters. The boys had to keep the hogs out of the mud.',
     body: [
@@ -242,9 +308,11 @@ const grandparentsSources = {
 // Follow the line back from Caitlin. A break in the chart separates the two
 // groups. The family account counts from Xizeng, so the numbers run backwards.
 const hsuLine = [
-  ['caitlin', 'Caitlin Gowdy', 'Daughter', 'Caitlin’s mother, Adelina, passed down this family history. The earliest name in it is Xu Xizeng (徐希增).'],
-  ['adelina', 'Adelina Gowdy', 'Caitlin’s mother', 'One of Adelina’s parents may have been Xu Guangqin’s child. We don’t yet know which parent, or whether the connection is correct.'],
-  ['guangqin', 'Xu Guangqin', 'Generation 13', 'Xu Guangqin is the last person in the surviving line. He may have been Caitlin’s great-grandfather. The name of the grandparent who would connect them is missing.', '徐广勤'],
+  ['caitlin', 'Caitlin Gowdy', 'Daughter', 'Caitlin’s parents are Pete Gowdy and Adelina Gowdy.'],
+  ['adelina', 'Adelina Gowdy', 'Caitlin’s mother', 'Adelina is Caitlin’s mother and the daughter of Xu Mingtan and Wei.'],
+  ['mingtan', 'Xu Mingtan', 'Caitlin’s grandfather', 'Xu Mingtan was Adelina’s father. An Air Force training roster and a memoir both give his exact name. Neither identifies his family.', '徐銘譚'],
+  ['wei', 'Wei', 'Caitlin’s grandmother', 'Wei is Adelina’s mother and Caitlin’s maternal grandmother.', '魏'],
+  ['guangqin', 'Xu Guangqin', 'Generation 13', 'Xu Guangqin is the last person in the surviving line. He may have been Caitlin’s great-grandfather. The surviving family account does not identify his children.', '徐广勤'],
   ['hongbin', 'Xu Hongbin', 'Generation 12', 'Xu Hongbin follows Xu Yongtu in the family line. His brother was Xu Hongjun (徐鸿均). Xu Guangqin comes next.', '徐鸿斌'],
   ['yongtu', 'Xu Yongtu', 'Generation 11', 'Xu Yongtu was Xu Hongbin’s father. The family history spells his brother Xu Yongqi’s name two ways, 徐永琪 and 徐永祺.', '徐永图'],
   ['qingjie', 'Xu Qingjie', 'Generation 10', 'Xu Zhenhai adopted Xu Qingjie as his heir. The next generation in the family line is Xu Yongtu.', '徐清洁'],
@@ -262,12 +330,20 @@ const hsuLine = [
 const branches = {
   hsu: {
     name: 'Hsu', line: hsuLine,
+    sibling: ['yongqi', 'Xu Yongqi', 'Xu Yongtu’s brother', 'The family account describes Yongqi as an imperial guard. The register lists a man of that name from the right district among the Blue Feather Guards.', '徐永祺'],
     context: 'Hsu and Xu are two spellings of 徐. Follow Caitlin’s maternal line back to a gap in the family tree, then explore thirteen earlier generations.',
-    note: 'The names follow the family’s account, which counts from Xu Xizeng. The surviving chart leaves a gap between Adelina and Xu Guangqin.'
+    note: 'The names follow the family’s account, which counts from Xu Xizeng. The chart does not connect either of Adelina’s parents to Xu Guangqin.'
   },
   gowdy: {
+    recent: {
+      pete: ['Pete Gowdy','Caitlin’s father','Pete is Caitlin’s father and the son of Greig and Cathy Gowdy.'],
+      greig: ['Greig Allen Gowdy','Caitlin’s grandfather','Greig was Pete’s father. A 1938 birth announcement names his parents as James Gowdy and Mary Greig.'],
+      cathy: ['Cathy Gowdy','Caitlin’s grandmother','Cathy is Pete’s mother and Caitlin’s paternal grandmother.'],
+      'james-g': ['James Gowdy','Greig’s father','James and Mary Greig appear in their son’s birth announcement. James may be the James Allen in the 1919 family history. A record naming his own parents would settle the question.'],
+      'mary-g': ['Mary Greig','Greig’s mother','Mary’s family name became her son’s first name. Her sorority reported his birth in October 1938.']
+    },
     name: 'Gowdy', place: 'Ohio and Illinois', story: 'gowdy',
-    context: 'The Gowdys are a separate family line. This part of the tree follows the family history published in 1919.',
+    context: 'The 1919 family history ends this line with James Allen. He may be the James who appears in Greig’s birth announcement.',
     note: 'The 1919 family history follows four generations. Carl was James Henry’s son. The name of Carl’s mother needs confirmation.',
     rows: [
       {pair: [
@@ -347,7 +423,7 @@ const branches = {
     rows: [
       {pair: [
         ['bazel','Bazel Harrison','Died 1874','Judge Bazel Harrison and Martha Stillwell brought their family to Prairie Ronde, Michigan, in 1828. Their daughter Almira married John Crose. The Crose name is what led us here.','bazel'],
-        ['martha','Martha Stillwell','Died 1857','Stone’s account dates Martha’s wedding to March 17, 1790. She and her daughters rode together in a light wagon on the way to Michigan.','bazel']
+        ['martha-s','Martha Stillwell','Died 1857','Stone’s account dates Martha’s wedding to March 17, 1790. She and her daughters rode together in a light wagon on the way to Michigan.','bazel']
       ]},
       {pair: [
         ['almira','Almira Harrison','Age 25 in 1850','Almira appears with her husband in 1850 as Almira Crose. The account of her father’s funeral brings her two surnames together.','crose'],
@@ -360,7 +436,12 @@ const branches = {
 // Curate matches by source. A surname alone is never used to infer a link.
 // Keys come from the branch above. Order controls the reading order in the viewer.
 const recordFamilies = {
-  house: {branch:'gowdy', context:'The photograph shows a Gowdy home. The book places John and Prudence on a different farm.'},
+  huwei: {branch:'hsu',focus:'mingtan',context:'Possible connection to Caitlin’s grandfather, Xu Mingtan. No individual in the group has been identified.'},
+  exam: {branch:'hsu',members:{yongqi:'Exam candidate'}},
+  imperial: {branch:'hsu',focus:'yongqi',context:'The heading opens the guard roster. Xu Yongqi’s entry is on scan 164.'},
+  feather: {branch:'hsu',focus:'yongqi',context:'The heading gives the guard grade. Xu Yongqi’s entry follows on the next spread.'},
+  register: {branch:'hsu',members:{yongqi:'Guard, likely match'}},
+  house: {branch:'gowdy', focus:'john', context:'The photograph shows a Gowdy home. The book places John and Prudence on a different farm.'},
   dewey: {branch:'huston', members:{dewey:'Student'}},
   howard: {branch:'huston', members:{howard:'Father', sarah:'Wife', margie:'Daughter', paul:'Son', herbert:'Son', 'young-howard':'Son, age 5'}},
   club: {branch:'huston', members:{velma:'Club adviser'}},

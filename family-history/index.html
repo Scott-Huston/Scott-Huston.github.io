@@ -8,9 +8,10 @@
   <meta name="description" content="Explore the Huston, Kriedeman, Gowdy, Hsu (Xu), Otwell and Harrison families through stories, family trees, photographs, census pages and newspaper clippings.">
   <link rel="icon" type="image/svg+xml" href="oak.svg">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/newsreader-normal.woff2">
-  <link rel="stylesheet" href="archive.css?v=3">
-  <script src="collection.js?v=3" defer></script>
-  <script src="archive.js?v=3" defer></script>
+  <link rel="stylesheet" href="archive.css?v=4">
+  <script src="collection.js?v=4" defer></script>
+  <script src="families.js?v=4" defer></script>
+  <script src="archive.js?v=4" defer></script>
 </head>
 <body>
   <a href="#main" class="skip">Skip to content</a>
@@ -22,6 +23,7 @@
         <a href="#tree">Family tree</a>
         <a href="#stories">Stories</a>
         <a href="#records">Records</a>
+        <a href="#timeline">Timeline</a>
       </nav>
       <button id="search" aria-haspopup="dialog" aria-label="Search archive" aria-keyshortcuts="/" type="button">
         <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><path d="m16 16 5.5 5.5"/></svg>
@@ -43,6 +45,7 @@
   <dialog id="finder" aria-labelledby="search-title">
     <div class="bar"><h2 id="search-title">Search the archive</h2><button class="close" aria-label="Close search"></button></div>
     <input id="query" aria-label="Search by name, place, year or keyword" type="search" placeholder="Name, place, year or keyword" autocomplete="off">
+    <div id="scope" aria-label="Search category"></div>
     <div id="results"></div>
   </dialog>
   <dialog id="viewer" aria-labelledby="record-title"></dialog>

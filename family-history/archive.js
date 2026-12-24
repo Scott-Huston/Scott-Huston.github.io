@@ -4,6 +4,17 @@ const finder = document.querySelector('#finder')
 const query = document.querySelector('#query')
 const results = document.querySelector('#results')
 const icons = {
+  right:'<path d="M3 12h17m-7-7 7 7-7 7"/>',
+  left:'<path d="M21 12H4m7-7-7 7 7 7"/>',
+  expand:'<path d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6M3 3l6 6m6 6 6 6M15 9l6-6M3 21l6-6"/>',
+  next:'<path d="m9 5 7 7-7 7"/>',
+  user:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/>',
+  search:'<circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/>',
+  down:'<path d="m5 9 7 7 7-7"/>',
+  pin:'<path d="M20 10q0 6-8 12Q4 16 4 10a8 8 0 1 1 16 0"/><circle cx="12" cy="10" r="2.5"/>',
+  target:'<circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1"/>',
+  grid:'<path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/>',
+  list:'<path d="M3 5h2m-2 7h2m-2 7h2M9 5h12M9 12h12M9 19h12"/>',
   tree: '<rect x="8" y="2" width="8" height="6" rx="1"/><rect x="2" y="16" width="7" height="6" rx="1"/><rect x="15" y="16" width="7" height="6" rx="1"/><path d="M12 8v4m-6.5 4v-4h13v4"/>',
   book: '<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>',
   archive: '<path d="M4 9v12h16V9M2 4h20v5H2zm8 9h4"/>',
@@ -19,22 +30,73 @@ const icon = name => `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">$
 const external = (text, url) => `<a class="external" href="${url}" target="_blank" rel="noopener noreferrer">${text}${icon('link')}</a>`
 const entries = Object.entries
 const has = (list, id) => Object.hasOwn(list, id)
-const people = branch => branch.line || [
-  ...entries(branch.recent || {}).map(([id,values]) => [id,...values]),
-  ...branch.rows.flatMap(row => row.pair || row.siblings),
-  ...(branch.separate || [])
-]
-const familyMember = (branch,key) => people(branches[branch]).find(([id]) => id === key)
-const memberPlace = (b, key) => b.separatePlace && b.separate.some(([id]) => id === key) ? b.separatePlace : b.place
-const memberPath = (branch, key) => `#tree/${branch}${key ? '/' + key : ''}`
-const recordMembers = ({branch,members = {}}) => entries(members).map(([key, role]) =>
-  ({key, name:familyMember(branch,key)[1], role, href:memberPath(branch,key)}))
-const small = ['line','farm','guards','kick','theater','club','marquette','bazel','crose','smith','fred']
-const imagePath = (id, preview = false) => `images/${id}${preview && small.includes(id) ? '-small' : ''}.webp`
+const recordMembers = ({members = {}}) => entries(members).map(([key, role]) =>
+  ({key, name:person(key).name, role, href:pathTo(key)}))
+const small = ['huwei','register','feather','imperial','dewey','line','farm','guards','kick','theater','club','marquette','bazel','crose','smith','fred']
+const imagePath = (id, preview = false) => id === 'huwei' && !preview ? 'images/huwei.jpg' : `images/${id}${preview && small.includes(id) ? '-small' : ''}.webp`
 function crop(id, lazy = true) {
   return `<span class="crop pic-${id}"><img src="${imagePath(id, true)}" alt="" ${lazy ? 'loading="lazy"' : ''}></span>`
 }
 
+const slug = name => name.toLowerCase().replaceAll(' ', '-')
+const slides = [
+  ['house','Old Gowdy Homestead','Near Xenia, Ohio · Published 1919'],
+  ['club','The Extension Club','Manhattan, Kansas · 1949'],
+  ['huwei','Air Force Academy, Class 34','Huwei, Taiwan · January 1953'],
+  ['guards','Kansas State football','Manhattan, Kansas · 1921']
+]
+function slide(n) {
+  const [id,title,place] = slides[n]
+  return `<a href="#record/${id}" aria-haspopup="dialog" class="scene scene-${id}">${crop(id,false)}
+    <span class="caption"><span>${title}${icon('link')}</span>${place}</span></a>`
+}
+function home() {
+  photo = 0
+  return `<section class="hero" aria-label="Family archive highlights">
+    <div class="scene-wrap" aria-live="polite">${slide(0)}</div>
+    <div class="wrap spread">
+      <div class="welcome">
+        <h1>The Huston<br>Family <em>Archive</em></h1>
+        <p>Follow Scott and Caitlin’s family lines through photographs, handwritten records and the stories behind them.</p>
+        <div class="actions">
+          <a href="#tree" class="button">${icon('tree')}Explore family tree</a>
+          <a href="#records" class="button outline">${icon('archive')}Browse records</a>
+        </div>
+      </div>
+      <div class="slide-controls">
+        <button aria-label="Previous photograph" data-step="-1">${icon('left')}</button>
+        <button aria-label="Next photograph" data-step="1">${icon('right')}</button>
+      </div>
+    </div>
+  </section>
+  <div class="wrap">
+    <section class="shelf branches-home">
+      ${heading('Explore by family','people','All people')}
+      <div class="families">${[
+        ['huston','Scott’s father','dewey','ron'],
+        ['kriedeman','Scott’s mother','charles','dorinda'],
+        ['gowdy','Caitlin’s father','house','pete'],
+        ['hsu','Caitlin’s mother','register','adelina']
+      ].map(([family,side,img,person])=>`<a class="folio ${family}" href="${pathTo(person)}">
+        <div><h3>${branches[family].name}</h3><span>${side}’s side</span></div>
+        ${icon('right')}<span class="print">${crop(img)}</span></a>`).join('')}</div>
+    </section>
+    <section class="shelf">${heading('Featured stories','stories','All stories')}
+      ${storyCards(['velma','kick','huwei'])}</section>
+    <section class="shelf">${heading('From the records','records','All records')}
+      ${recordCards(['charles','feather','kick','invention'])}</section>
+  </div>`
+}
+function heading(title, path, label) {
+  return `<div class="section-title"><h2>${title}</h2><span></span><a class="text-link" href="#${path}">${label}${icon('right')}</a></div>`
+}
+let photo = 0
+main.addEventListener('click', e => {
+  const step = e.target.closest('[data-step]')
+  if (!step) return
+  photo = (photo + Number(step.dataset.step) + slides.length) % slides.length
+  main.querySelector('.scene-wrap').innerHTML = slide(photo)
+})
 function storyCards(ids) {
   return `<div class="grid stories">${ids.map(id => {
     const s = stories[id]
@@ -47,235 +109,135 @@ function recordCards(ids) {
   return `<div class="grid records">${ids.map(id => {
     const r = records[id]
     return `<a class="card" href="#record/${id}" aria-haspopup="dialog">${crop(id)}
-      <div class="meta">${r.year}<i></i>${r.type}</div><h3>${r.title}</h3></a>`
+      <div class="meta">${r.year}<i></i>${r.type}</div><h3>${r.title}</h3>
+      <span class="record-family">${branches[recordFamilies[id].branch].name} family</span></a>`
   }).join('')}</div>`
 }
-function heading(title, path, label) {
-  return `<div class="section-title"><h2>${title}</h2><span></span><a class="text-link" href="#${path}">${label}</a></div>`
+function evidenceLink(id) {
+  return `<a href="#record/${id}" class="evidence" aria-haspopup="dialog">${crop(id)}<span>${records[id].title}<small>${records[id].year} · ${records[id].type}</small></span>${icon('zoom')}</a>`
 }
 
-function home() {
-  return `<section class="hero">
-    <div class="wrap spread">
-      <div class="welcome">
-        <h1>The Huston<br>Family <em>Archive</em></h1>
-        <p>Explore generations of family history through photographs, original records, and the stories behind them.</p>
-        <div class="actions">
-          <a href="#tree" class="button">${icon('tree')}Explore family tree</a>
-          <a href="#records" class="button outline">${icon('archive')}Browse records</a>
-        </div>
-      </div>
-      <div class="collage" role="group" aria-label="Selected records">
-        <a href="#record/howard" class="paper index" aria-label="View Howard Huston’s census card" aria-haspopup="dialog">${crop('howard', false)}</a>
-        <a href="#record/house" class="paper print" aria-label="View the Old Gowdy Homestead" aria-haspopup="dialog">${crop('house', false)}</a>
-        <a href="#record/dewey" class="paper portrait" aria-label="View Dewey Huston’s 1927 portrait" aria-haspopup="dialog">${crop('dewey', false)}<span>Dewey Huston</span></a>
-        <img class="sprig" src="sprig.svg" alt="">
-      </div>
-    </div>
-  </section>
-  <div class="wrap">
-    <section class="shelf">${heading('Featured stories','stories','View all stories') }
-      ${storyCards(['velma','kick','almira'])}</section>
-    <section class="shelf">${heading('From the records','records','View all records')}
-      ${recordCards(['house','kick','invention','charles'])}</section>
-  </div>`
+function familyPicker(page, family) {
+  const options = [['','All families'], ...entries(branches).map(([k,b])=>[k,b.name]).sort((a,b)=>a[1].localeCompare(b[1]))]
+  return `<label class="select"><select data-nav aria-label="Filter by family">
+    ${options.map(([k,name])=>`<option value="#${page}${k?'/'+k:''}" ${k===family?'selected':''}>${name}</option>`).join('')}
+    </select>${icon('down')}</label>`
 }
-
-function shelf(kind, selected) {
+function shelf(kind, selected, family) {
   const isStory = kind === 'stories'
   const list = isStory ? stories : records
-  const category = x => isStory ? x.place.split(', ')[1] : x.type
-  const groups = [...new Set(Object.values(list).map(category))].sort()
+  const category = x => isStory ? x.place.split(', ').at(-1) : x.type
+  const ids = Object.keys(list).filter(id=>!family || (isStory?familyFor(id):recordFamilies[id].branch)===family)
+  const groups = [...new Set(ids.map(id=>category(list[id])))].sort()
   const active = groups.find(group => slug(group) === selected)
-  const ids = Object.keys(list).filter(id => !active || category(list[id]) === active)
-  return `<div class="wrap page"><h1>${isStory ? 'Family stories' : 'Historical records'}</h1>
-    <div class="filters" aria-label="Filter by ${isStory ? 'state' : 'type'}">${['All', ...groups].map(group => {
-      const isAll = group === 'All'
-      return `<a href="#${kind}${isAll ? '' : '/' + slug(group)}" ${(isAll ? !active : active === group) ? 'aria-current="true"' : ''}>${group}</a>`
-    }).join('')}</div>
-    ${isStory ? storyCards(ids) : recordCards(ids)}
+  const filtered = ids.filter(id => !active || category(list[id]) === active)
+  return `<div class="wrap page"><div class="page-top"><h1>${isStory?'Family stories':'Historical records'}</h1>
+    ${familyPicker(kind+'/all',family)}</div>
+    <div class="filters" aria-label="Filter by ${isStory?'region':'type'}">${['All', ...groups].map(group =>
+      `<a href="#${kind}/${slug(group)}${family?'/'+family:''}" ${(active||'All')===group?'aria-current="true"':''}>${group} <span>${group==='All'?ids.length:ids.filter(id=>category(list[id])===group).length}</span></a>`).join('')}</div>
+    ${isStory ? storyCards(filtered) : recordCards(filtered)}
     </div>`
 }
-const slug = name => name.toLowerCase().replaceAll(' ', '-')
-
+function timeline(family) {
+  const ids = Object.keys(records).filter(id=>!family || recordFamilies[id].branch===family).sort((a,b)=>records[a].year-records[b].year)
+  let year
+  return `<div class="wrap page chronicle">
+    <div class="page-top"><h1>Timeline</h1>${familyPicker('timeline',family)}</div>
+    <p class="subhead">${ids.length} records · ${[...new Set([records[ids[0]].year,records[ids.at(-1)].year])].join('–')}</p>
+    <ol>${ids.map(id=>{
+      const r=records[id], s=storyFor(id)
+      const first = year!==r.year
+      year=r.year
+      return `<li><time class="${first?'':'repeat'}">${year}</time>
+        <div><a href="#record/${id}" aria-haspopup="dialog">${crop(id)}
+        <span><span class="meta">${branches[recordFamilies[id].branch].name} <i></i> ${r.type}</span>
+        <strong>${r.title}</strong></span>${icon('zoom')}</a>
+        <a class="companion" href="#story/${s}">${icon('book')}${stories[s].title}</a></div></li>`
+    }).join('')}</ol></div>`
+}
+const aliases = {mingtan:'徐铭谭 Hsu Ming-tan',yongqi:'徐永琪 Hsu Yung-chi',guangqin:'徐廣勤'}
+const personTerms = p=>[p.name,p.han,aliases[p.id],p.side,relation(p.id),p.label].join(' ')
+const termsFor = value=>value.trim().toLowerCase().split(/\s+/)
+const matches = (terms,text)=>terms.every(term=>text.toLowerCase().includes(term))
+function peoplePage(family) {
+  return `<div class="wrap page people"><div class="page-top"><h1>All people</h1>${familyPicker('people',family)}</div>
+    <div class="name-find">${icon('search')}<input type="search" placeholder="Search names or relationships" aria-label="Search names or relationships">
+    <span role="status"></span></div><div class="directory"></div></div>`
+}
+function listPeople() {
+  const terms = termsFor(main.querySelector('.name-find input').value)
+  const family = location.hash.split('/')[1]
+  const found=directoryEntries.filter(p=>(!has(branches,family)||p.side===family) && matches(terms,personTerms(p))).sort((a,b)=>a.name.localeCompare(b.name))
+  main.querySelector('.name-find span').textContent=found.length+(found.length===1?' person':' people')
+  main.querySelector('.directory').innerHTML=found.map(p=>
+    `<a href="${p.href}">${portrait(p)}<span>${full(p)}<small>${relation(p.id)}</small></span>${icon('next')}</a>`).join('') || '<p>No matches. Try another name or family.</p>'
+}
+const license = r => r.license ? `<small class="license">${r.source} ${external(...r.license)}</small>` : ''
 function story(id) {
   const s = stories[id]
-  const {branch, focus} = recordFamilies[s.cover]
+  const who = subject(id)
+  const next = Object.keys(stories)[(Object.keys(stories).indexOf(id)+1)%Object.keys(stories).length]
   return `<article class="wrap page">
     <div class="narrow">
       <a href="#stories" class="back">${icon('back')}All stories</a>
       <div class="meta">${s.years}<i></i>${s.place}</div>
       <h1>${s.title}</h1>
       <p class="lead">${s.intro}</p>
+      <div class="story-person">${via(who,full(person(who)),relation(who))}${routeLine(who)}
+        ${!ancestry.has(who)?`<p>${concerns[chartOf(who)]}</p>`:''}</div>
       <figure>
         <a href="#record/${s.cover}" aria-label="Enlarge ${records[s.cover].title}" aria-haspopup="dialog">${crop(s.cover,false)}${icon('zoom')}</a>
-        <figcaption>${records[s.cover].note}</figcaption>
+        <figcaption>${records[s.cover].note}${license(records[s.cover])}</figcaption>
       </figure>
       <div class="prose">${s.body.map(p => `<p>${p}</p>`).join('')}</div>
-      <a class="button outline" href="${memberPath(branch, s.person || focus)}">${icon('tree')}Explore the ${branches[branch].name} branch</a>
+      <a class="button outline" href="${pathTo(who)}">${icon('tree')}See ${person(who).name} on the tree</a>
     </div>
     <section class="shelf">${heading('Story records', 'records', 'All records') }${recordCards(s.images)}</section>
     <section class="sources"><h2>Further sources</h2>
       ${s.links.map(([label,url]) => external(label,url)).join('')}
     </section>
+    <div class="next-story"><span class="meta">Next story</span><a href="#story/${next}">${stories[next].title}${icon("right")}</a></div>
   </article>`
 }
 
-function evidenceLink(id) {
-  return `<a href="#record/${id}" class="evidence" aria-haspopup="dialog">${crop(id)}${records[id].title}${icon('zoom')}</a>`
-}
-
-function recentChart(node) {
-  const person = (id, label) => node([id, generations[id][0], label])
-  return `<div class="pedigree tier">
-    <div class="family-side">
-      <div class="elders">${person('dan','Grandfather')}${person('harriette','Grandmother')}</div>
-      ${person('ron','Father')}
-    </div>
-    <div class="family-side">
-      <div class="elders">${person('carl-k','Grandfather')}${person('terry','Grandmother')}</div>
-      ${person('dorinda','Mother')}
-    </div>
-    <div class="origin">${person('scott','Son')}</div>
-  </div>`
-}
-
-function earlierLinks(key) {
-  const paternal = ['scott','ron','dan','harriette'].includes(key)
-  const maternal = ['scott','dorinda','carl-k','terry'].includes(key)
-  const source = grandparentsSources[key]
-  return `<div class="generations">
-    ${paternal ? `<a href="#tree/huston/dewey">${icon('tree')}<span>Dan’s parents<small>George Dewey and Velma Good Huston</small></span></a>` : ''}
-    ${maternal ? `<a href="#tree/kriedeman/fredrick">${icon('tree')}<span>Carl’s parents<small>Fredrick Kriedeman and Barbara Bachmeier</small></span></a>` : ''}
-  </div>${source ? external(...source) : ''}`
-}
-
-function historicChart(b, node) {
-  const rows = b.rows.map(row => row.pair
-    ? `<div class="tier${row.match ? ' match' : ''}">
-        ${row.match ? `<small>${row.match}</small>` : ''}
-        <div class="pair">${row.pair.map(node).join('<span aria-label="Spouses">&amp;</span>')}</div></div>`
-    : `<div class="tier"><div class="siblings${row.label ? ' trio' : ''}"><small>${row.label || 'Children listed'}</small>${row.siblings.map(node).join('')}</div></div>`
-  ).join('')
-  if (!b.separate || b.recent) return rows
-  const descendants = b === branches.kriedeman ? `<div class="descendants">
-    <small>Family account · Three generations</small>
-    <div>${['carl-k','dorinda','scott'].map(id =>
-      `<a href="${memberPath('huston',id)}">${generations[id][0]}<small>${id === 'carl-k' ? 'Grandfather' : generations[id][1]}</small></a>`).join('')}</div>
-  </div>` : ''
-  return rows + descendants + `<div class="tier separate"><small>${b.separateLabel}</small>
-    <div class="pair">${b.separate.map(node).join('')}</div></div>`
-}
-
-function hsuTree(b, active) {
-  const [key, name, role, bio, han] = active
-  const chinese = text => text ? `<span lang="zh">${text}</span>` : ''
-  const gap = `<li class="gap">Missing generation · Adelina’s parent<strong>Xu Guangqin may be Caitlin’s great-grandfather</strong></li>`
-  const adoption = `<li class="adoption">Qingjie was Zhenhai’s adopted heir</li>`
-  const row = ([person, label, caption, details, characters]) => `
-    ${person === 'guangqin' ? gap : person === 'zhenhai' ? adoption : ''}
-    <li><a href="${memberPath('hsu',person)}" ${person === key ? 'aria-current="true"' : ''}>
-      <span>${label} ${chinese(characters)}</span><small>${caption}</small>
-      ${person === key ? `<span class="inline-detail">${details}</span>` : ''}
-    </a></li>`
-  const jump = (person, label) => {
-    const [,title,,,characters] = familyMember('hsu',person)
-    return `<a href="${memberPath('hsu',person)}">${icon('tree')}<span>${label}<small>${title} ${chinese(characters)}</small></span></a>`
-  }
-  return `<div class="tree hsu">
-    <ol class="chart tier hsu-line" aria-label="Hsu family, from recent generations to earlier ones">
-      ${b.line.map(row).join('')}
-    </ol>
-    <aside aria-live="polite">
-      <div class="meta">Hsu family <i></i> ${role}</div>
-      <h2>${name} ${chinese(han)}</h2><p>${bio}</p>
-      <div class="generations">
-        ${['caitlin','adelina','guangqin'].includes(key) ? '' : jump('caitlin','Back to Caitlin’s family')}
-        ${key === 'guangqin' ? '' : jump('guangqin','Caitlin’s possible great-grandfather')}
-        ${key === 'qingjie' ? '' : jump('qingjie','The adopted heir')}
-        ${key === 'xizeng' ? '' : jump('xizeng','First generation')}
-      </div>
-    </aside>
-  </div>
-  <a class="back" href="#tree/hsu">${icon('back')}Back to Caitlin’s family</a>`
-}
-
-function tree(id, selected) {
-  if (!has(branches,id)) id = 'huston'
-  const b = branches[id]
-  const active = people(b).find(([key]) => selected === key) || people(b)[0]
-  const [key, name, role, bio, record, storyKey = b.story] = active
-  const recent = b.recent && has(b.recent,key)
-  const danParents = id === 'huston' && b.separate.includes(active)
-  const smith = id === 'huston' && !recent && !danParents
-  const context = recent ? 'Select a name to follow that branch.'
-    : danParents ? 'The family identifies George Dewey and Velma as Dan’s parents. The 1929 obituary names neither son.'
-    : smith ? 'Unconfirmed connection · This 1900 census household has yet to be linked to Scott’s family.'
-    : b.context
-  const subpages = [
-    ['scott','Scott’s family',recent], ['dewey','Dan’s parents',danParents], ['howard','Smith Center, 1900',smith]
-  ]
-  const related = entries(recordFamilies).filter(([scan, family]) =>
-    scan !== record && family.branch === id && family.members?.[key])
-  const node = ([person, label, year]) => `<a href="#tree/${id}/${person}" ${key === person ? 'aria-current="true"' : ''}>${label}<small>${year}</small></a>`
-  const danChart = () => `<div class="tier"><div class="pair">${b.separate.map(node).join('<span>&amp;</span>')}</div></div>
-    ${['dan','ron','scott'].map(person => `<div class="tier"><div class="pair">${node([person,...generations[person]])}</div></div>`).join('')}`
-  const note = recent ? 'The recent generations follow the family’s account. Earlier links are marked where the records leave questions open.'
-    : danParents ? 'The Smith Center household is listed separately because its link to Dewey remains unconfirmed.' : b.note
-  return `<div class="wrap page tree-page">
-    <h1>Family tree</h1>
-    <div class="filters branches" aria-label="Family branch">${['huston','kriedeman','gowdy','hsu','otwell','harrison'].map(slug =>
-      `<a href="#tree/${slug}" ${id === slug ? 'aria-current="true"' : ''}>${branches[slug].name}</a>`).join('')}
-    </div>
-    ${id === 'huston' ? `<div class="subpages">${subpages.map(([target,label,current]) =>
-      `<a href="#tree/huston/${target}" ${current ? 'aria-current="page"' : ''}>${label}</a>`).join('')}</div>` : ''}
-    <p class="intro">${context}</p>
-    ${b.line ? hsuTree(b, active) : `<div class="tree">
-      <section class="chart" aria-label="${b.name} family">
-        ${recent ? recentChart(node) : danParents ? danChart() : historicChart(b,node)}
-      </section>
-      <aside aria-live="polite">
-        <div class="meta">${recent ? key === 'scott' ? 'Family account' : role : memberPlace(b,key)}</div>
-        <h2>${name}</h2><p>${bio}</p>
-        ${recent ? earlierLinks(key) : `
-        ${id === 'kriedeman' ? `<a class="return-family back" href="#tree/huston/carl-k">${icon('tree')}See Carl in Scott’s family</a>` : ''}
-        <div class="evidence-list">${evidenceLink(record)}${related.map(([scan]) => evidenceLink(scan)).join('')}</div>
-        <a href="#story/${storyKey}" class="back">${icon('book')}${stories[storyKey].title}</a>`}
-      </aside>
-    </div>`}
-    <p class="context">${note}</p>
-  </div>`
-}
-
-// Only trusted archive text goes into the templates. User input is used for matching only.
+// All markup comes from the collection, never from the search box or URL.
 const index = [
-  ...entries(branches).flatMap(([id,b]) => people(b).map(([key,name,date,bio,detail]) =>
-    b.line ? ['Person', [name,detail].filter(Boolean).join(' '), `Hsu · ${date}`, `tree/${id}/${key}`, bio]
-      : ['Person', name, date, `tree/${id}/${key}`, (b.recent && has(b.recent,key) ? '' : memberPlace(b,key)) + ' ' + bio])),
-  ...entries(stories).map(([id,s]) => ['Story',s.title,s.place, 'story/' + id, [s.years,s.intro,...s.body].join(' ')]),
-  ...entries(records).map(([id,r]) => ['Record',r.title,r.year,'record/' + id,
-    [r.source,r.note,r.type,...recordMembers(recordFamilies[id]).map(p => p.name)].join(' ')])
+  ...directoryEntries.map(p=>['Person',full(p),relation(p.id),p.href,personTerms(p)+' '+p.bio]),
+  ...entries(stories).map(([id,s])=>['Story',s.title,s.place,'#story/'+id,[s.years,s.intro,familyFor(id),...s.body].join(' ')]),
+  ...entries(records).map(([id,r])=>['Record',r.title,r.year,'#record/'+id,
+    [r.source,r.note,r.type,recordFamilies[id].branch,personTerms(person(ownerOf(id))),...recordMembers(recordFamilies[id]).map(p=>p.name)].join(' ')])
 ]
+const scope = document.querySelector('#scope')
 function search() {
-  const terms = query.value.trim().toLowerCase().split(/\s+/)
-  // Prioritize the person named in the query over relatives who mention them.
-  const titleMatches = ([,title]) => terms.filter(term => title.toLowerCase().includes(term)).length
-  const matches = index.filter(([type,title,caption,,body]) => {
-    const text = [type,title,caption,body].join(' ').toLowerCase()
-    return terms.every(word => text.includes(word))
-  }).sort((a,b) => titleMatches(b) - titleMatches(a))
-  results.innerHTML = matches.length ? matches.map(([type,title,caption,path]) =>
-    `<a href="#${path}"><div class="meta">${type}</div><strong>${title}</strong><small>${caption}</small></a>`
-  ).join('') : '<p>No matches. Try a surname, state or year.</p>'
+  const terms = termsFor(query.value)
+  const kind = scope.querySelector('[aria-pressed=true]').dataset.kind
+  const score = ([type,title,,path])=>{
+    const names = type==='Person' ? title+' '+(aliases[path.split('/').at(-1)] || '') : title
+    return terms.filter(term=>names.toLowerCase().includes(term)).length
+  }
+  const found = index.filter(([type,title,caption,,body])=>(!kind || type===kind) && matches(terms,[type,title,caption,body].join(' ')))
+    .sort((a,b)=>score(b)-score(a))
+  results.innerHTML = found.length ? found.map(([type,title,caption,path])=>
+    `<a href="${path}"><div class="meta">${type}</div><strong>${title}</strong><small>${caption}</small></a>`
+  ).join('') : '<p>No matches. Try a surname, place or year.</p>'
+  results.scrollTop=0
 }
-finder.querySelector('.close').innerHTML = icon('close')
-finder.querySelector('.close').onclick = () => finder.close()
-document.querySelector('#search').onclick = () => {
-  query.value = ''
+function openSearch(initial='') {
+  scope.innerHTML = [['','All'],['Person','People'],['Story','Stories'],['Record','Records']].map(([key,label])=>
+    `<button data-kind="${key}" aria-pressed="${key===initial}">${label}</button>`).join('')
+  query.value=''
   search()
   finder.showModal()
   query.focus()
 }
+scope.onclick=e=>{
+  if(!e.target.matches('button')) return
+  for (const button of scope.children) button.setAttribute('aria-pressed',button===e.target)
+  search()
+}
+document.querySelector('#search').onclick=()=>openSearch()
+finder.querySelector('.close').innerHTML = icon('close')
+finder.querySelector('.close').onclick = () => finder.close()
 query.addEventListener('input', search)
 query.addEventListener('keydown', e => {
   // Enter may be confirming a character in a Chinese input method.
@@ -284,7 +246,7 @@ query.addEventListener('keydown', e => {
   results.querySelector('a')?.click()
 })
 document.addEventListener('keydown', e => {
-  if (e.key === '/' && !viewer.open && !finder.open && !e.metaKey && !e.ctrlKey) {
+  if (e.key === '/' && !e.target.matches('input,select') && !viewer.open && !finder.open && !e.metaKey && !e.ctrlKey) {
     e.preventDefault()
     document.querySelector('#search').click()
   }
@@ -293,7 +255,7 @@ results.addEventListener('click', e => {
   const link = e.target.closest('a')
   if (!link) return
   finder.close()
-  if (link.hash === location.hash) main.querySelector('.tier [aria-current]')?.focus()
+  if (link.hash === location.hash) main.querySelector('.node[aria-current]')?.focus()
 })
 for (const dialog of [finder, viewer]) dialog.addEventListener('click', e => {
   const r = dialog.getBoundingClientRect()
@@ -307,7 +269,7 @@ function familyPanel(id) {
   const family = recordFamilies[id]
   const {branch, parent, context} = family
   const members = recordMembers(family)
-  const target = memberPath(branch, family.focus || members[0]?.key)
+  const key=ownerOf(id)
   let content
   if (parent) {
     const father = members.find(p => p.key === parent)
@@ -318,131 +280,229 @@ function familyPanel(id) {
         ${children.map(p => `<a href="${p.href}" aria-label="${p.name}, son, age ${p.role}">${p.name.split(' ').slice(0,-1).join(' ')}<small>Age ${p.role}</small></a>`).join('')}
       </div></div>`
   } else if (members.length) {
-    content = `<div class="member-list">${members.map(p => `<a href="${p.href}"><span>${p.name}</span><small>${p.role}</small></a>`).join('')}</div>`
+    content = `<div class="member-list">${members.map(p => `<a href="${p.href}"><span>${full(person(p.key))}</span><small>${p.role}</small></a>`).join('')}</div>`
   } else {
     content = `<small>${context}</small>`
   }
   return `<section class="family-panel" aria-label="${branches[branch].name} family tree">
-    <a class="tree-link" href="${target}">${icon('tree')}View ${branches[branch].name} family tree</a>
-    ${content}
-    ${branches[branch].context?.startsWith('Research lead') ? `<small class="lead-note">${branches[branch].context}</small>` : ''}
+    <a class="tree-link" href="${pathTo(key)}">${icon('tree')}View ${branches[branch].name} family tree</a>
+    ${routeLine(key)}${content}
+    ${concerns[chartOf(key)] ? `<small class="lead-note">${concerns[chartOf(key)]}</small>` : ''}
   </section>`
 }
 
+// Coordinates are percentages of the full, uncropped scan.
+const highlights = {
+  exam:[28,67.65,9.86,31.6], imperial:[42,21.82,3.84,11.57],
+  feather:[59.79,19.07,3.34,11.5], register:[5.41,19.3,2.96,24.05],
+  dewey:[48.2,48.9,11.3,12.16], charles:[4,51,89,21]
+}
+function scanControls(id) {
+  const box=viewer.querySelector('.canvas')
+  const sheet=box.querySelector('.sheet')
+  const image=box.querySelector('img')
+  const [minus,fit,plus,find]=viewer.querySelectorAll('.tools button')
+  const target=highlights[id]
+  let zoom=1
+  let drag
+  function resize(scale, x=.5, y=.5) {
+    if (!image.naturalWidth || !viewer.open) return
+    zoom=Math.max(1,Math.min(scale,16))
+    const ratio= Math.min((box.clientWidth-16)/image.naturalWidth,(box.clientHeight-16)/image.naturalHeight)
+    sheet.style.width=zoom*ratio*image.naturalWidth+'px'
+    sheet.style.height=zoom*ratio*image.naturalHeight+'px'
+    box.classList.toggle('zoomed',zoom>1)
+    minus.disabled=zoom<=1
+    plus.disabled=zoom>=16
+    box.scrollLeft=sheet.clientWidth*x-box.clientWidth/2
+    box.scrollTop=sheet.clientHeight*y-box.clientHeight/2
+  }
+  function relative(x,y) {
+    const bounds=sheet.getBoundingClientRect()
+    return [(x-bounds.x)/bounds.width,(y-bounds.y)/bounds.height]
+  }
+  function magnify(factor) {
+    const rect=box.getBoundingClientRect()
+    resize(zoom*factor,...relative(rect.x+rect.width/2,rect.y+rect.height/2))
+  }
+  function reset() {
+    if(find) {
+      find.setAttribute('aria-pressed','false')
+      sheet.querySelector('.mark')?.remove()
+    }
+    resize(1)
+  }
+  function setReady(ready) {
+    for (const button of viewer.querySelectorAll('.tools button')) button.disabled=!ready
+    if(ready) reset()
+  }
+  image.onload=()=>setReady(true)
+  image.onerror=()=>{sheet.textContent='Scan unavailable. Use the original source link to view it.'}
+  setReady(image.complete && image.naturalWidth>0)
+  plus.onclick=()=>magnify(1.65)
+  minus.onclick=()=>magnify(1/1.65)
+  fit.onclick=reset
+  if(find) find.onclick=()=>{
+    if (sheet.querySelector('.mark')) return reset()
+    const [x,y,w,h]=target
+    find.setAttribute('aria-pressed','true')
+    sheet.insertAdjacentHTML('beforeend',`<i class="mark" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></i>`)
+    resize(1)
+    const factor=Math.min(box.clientWidth*84/(w*sheet.clientWidth),box.clientHeight*80/(h*sheet.clientHeight))
+    resize(factor,(x+w/2)/100,(y+h/2)/100)
+  }
+  box.onpointerdown=e=>{
+    if (e.button || !e.isPrimary) return
+    drag={x:e.clientX,y:e.clientY,left:box.scrollLeft,top:box.scrollTop}
+    box.setPointerCapture(e.pointerId)
+  }
+  box.onpointermove=e=>{
+    if(!drag || e.pointerType==='touch') return
+    box.scrollLeft=drag.left+drag.x-e.clientX
+    box.scrollTop=drag.top+drag.y-e.clientY
+  }
+  box.onpointercancel=()=>{drag=null}
+  box.onpointerup=e=>{
+    if(drag && Math.hypot(drag.x-e.clientX,drag.y-e.clientY)<5) {
+      if (zoom>1) reset()
+      else resize(2.5,...relative(e.clientX,e.clientY))
+    }
+    drag=null
+  }
+  viewer.onkeydown=e=>{
+    if(e.metaKey || e.ctrlKey || e.altKey) return
+    if(['+','='].includes(e.key)) plus.click()
+    else if(e.key==='-') minus.click()
+    else if(e.key==='0') reset()
+    else if(zoom===1 && ['ArrowLeft','ArrowRight'].includes(e.key))
+      viewer.querySelector(e.key==='ArrowLeft'?'.prev':'.next').click()
+    else return
+    e.preventDefault()
+  }
+  return reset
+}
+let refit
+window.addEventListener('resize',()=>{if(viewer.open) refit?.()})
 function showRecord(id) {
-  const r = records[id]
-  const [storyKey, s] = entries(stories).find(([,item]) => item.images.includes(id))
-  viewer.innerHTML = `<div class="bar"><h2 id="record-title">${r.title}</h2>
-      <button class="close" aria-label="Close record">${icon('close')}</button></div>
+  const r=records[id]
+  const storyKey=storyFor(id)
+  const visible=main.querySelector('.hero') ? slides.map(s=>s[0]) :
+    [...new Set(Array.from(main.querySelectorAll('a[href^="#record/"]'),a=>a.hash.split('/')[1]))]
+  const order=visible.length>1 && visible.includes(id) ? visible : Object.keys(records)
+  const current=order.indexOf(id)
+  viewer.innerHTML=`<div class="bar"><h2 id="record-title" aria-live="polite">${r.title}</h2>
+    <div class="paging">
+      <button class="prev" aria-label="Previous record">${icon('back')}</button>
+      <span>${current+1} / ${order.length}</span>
+      <button class="next" aria-label="Next record">${icon('next')}</button>
+      <button class="close" aria-label="Close record" autofocus>${icon('close')}</button>
+    </div></div>
     <div class="viewer-body">
       <div class="desk">
-        <div class="canvas" tabindex="0" aria-label="Scan. Zoom in to pan."><img src="${imagePath(id)}" draggable="false" alt="${r.title}. ${r.note}"></div>
+        <div class="canvas" tabindex="0" aria-label="Scan. Zoom in to pan."><div class="sheet"><img src="${imagePath(id)}" draggable="false" alt="${r.title}"></div></div>
         <div class="tools">
           <button aria-label="Zoom out">${icon('minus')}</button>
           <button aria-label="Fit page">${icon('fit')}</button>
           <button aria-label="Zoom in">${icon('plus')}</button>
+          ${highlights[id]?`<button class="locate" aria-pressed="false">${icon('target')}Find on page</button>`:''}
         </div>
       </div>
       <aside><div class="record-top"><div class="meta">${r.year}<i></i>${r.type}</div>
         ${external('View original',r.url)}</div>
         <p>${r.note}</p>
         ${familyPanel(id)}
-        <small class="credit">${r.source}</small>
-        <a href="#story/${storyKey}" class="back">${icon('book')}${s.title}</a>
+        ${license(r)||`<small class="credit">${r.source}</small>`}
+        <a href="#story/${storyKey}" class="back">${icon('book')}${stories[storyKey].title}</a>
       </aside>
     </div>`
-  viewer.querySelector('.close').onclick = dismissRecord
-  if (!viewer.open) viewer.showModal()
-  const box = viewer.querySelector('.canvas')
-  const scan = box.querySelector('img')
-  const [less, fit, more] = viewer.querySelectorAll('.tools button')
-  let level = 0
-  function zoom(to, x = box.clientWidth / 2, y = box.clientHeight / 2) {
-    const old = 1.65 ** level
-    level = Math.min(5, Math.max(0, to))
-    const factor = 1.65 ** level
-    const left = (box.scrollLeft + x) * factor / old - x
-    const top = (box.scrollTop + y) * factor / old - y
-    scan.style.width = scan.style.height = factor * 100 + '%'
-    box.scrollTo(left, top)
-    less.disabled = !level
-    more.disabled = level === 5
-    box.classList.toggle('zoomed', !!level)
-  }
-  less.onclick = () => zoom(level - 1)
-  more.onclick = () => zoom(level + 1)
-  fit.onclick = () => zoom(0)
-  zoom(0)
-  let drag
-  box.onpointerdown = e => {
-    drag = [e.clientX, e.clientY, box.scrollLeft, box.scrollTop]
-    box.setPointerCapture(e.pointerId)
-  }
-  box.onpointermove = e => {
-    if (!drag || e.pointerType === 'touch') return
-    box.scrollTo(drag[2] + drag[0] - e.clientX, drag[3] + drag[1] - e.clientY)
-  }
-  box.onpointerup = e => {
-    if (drag && Math.hypot(e.clientX - drag[0],e.clientY - drag[1]) < 5) {
-      const rect = box.getBoundingClientRect()
-      zoom(level ? 0 : 2, e.clientX - rect.left, e.clientY - rect.top)
+  viewer.querySelector('.close').onclick=dismissRecord
+  if(!viewer.open) viewer.showModal()
+  refit=scanControls(id)
+  for (const [selector,step] of [['.prev',-1],['.next',1]]) {
+    viewer.querySelector(selector).onclick=()=>{
+      history.replaceState(history.state,'','#record/'+order[(current+step+order.length)%order.length])
+      render()
+      viewer.querySelector(selector).focus({preventScroll:true})
     }
-    drag = null
   }
-  box.onpointercancel = () => { drag = null }
 }
 
-let lastPage = ''
+let lastPage=''
+let followPerson=false
+function showProfile() {
+  const active=main.querySelector('.node[aria-current]')
+  const target=matchMedia('(max-width: 900px)').matches ? main.querySelector('.profile') : active
+  target.focus({preventScroll:true})
+  target.scrollIntoView({block:target===active?'nearest':'start'})
+}
 function render() {
-  const [section, id, person] = location.hash.slice(1).split('/')
-  if (section === 'main') return
-  if (section === 'record' && has(records,id)) {
+  const [section,id,detail]=location.hash.slice(1).split('/')
+  if (section==='record' && has(records,id)) {
     if (!lastPage) {
       draw('records')
-      lastPage = '#records'
+      lastPage='#records'
     }
-    document.title = records[id].title + ' · Huston Family Archive'
+    document.title=records[id].title+' · Huston Family Archive'
     showRecord(id)
     return
   }
-  if (viewer.open) viewer.close()
-  const page = section === 'story' && has(stories,id) ? 'story'
-    : ['tree','stories','records'].includes(section) ? section : 'home'
-  const path = location.hash || '#home'
-  if (path !== lastPage) {
-    const sameBranch = page === 'tree' && lastPage.startsWith('#tree/' + id + '/')
-    draw(page,id,person)
-    if (sameBranch || (page === 'tree' && person)) {
-      const active = main.querySelector('.tier [aria-current]')
-      active?.focus({preventScroll:true})
-      if (!sameBranch) window.scrollTo(0,0)
-      active?.scrollIntoView({block:'nearest'})
-      if (id !== 'hsu' && matchMedia('(max-width: 800px)').matches) {
-        const aside = main.querySelector('aside')
-        const end = aside.querySelector('p').getBoundingClientRect().bottom
-        // Leave the selected person visible along with the details, even on a short screen.
-        const start = active?.getBoundingClientRect().top ?? 0
-        if (end > innerHeight) window.scrollBy(0, Math.max(0, Math.min(start - 12, end - innerHeight + 24)))
-      }
-    } else {
+  if (viewer.open) {
+    viewer.close()
+    refit=null
+    viewer.onkeydown=null
+    viewer.replaceChildren()
+  }
+  const page = section==='story' && has(stories,id)?'story':
+    ['tree','people','stories','records','timeline'].includes(section)?section:'home'
+  const path=location.hash || '#home'
+  if (path!==lastPage) {
+    const sameChart = page==='tree' && main.querySelector('.chart a.node[href="'+(person(detail)?.href || '')+'"]')
+    draw(page,id,detail)
+    if (!sameChart) {
       main.focus({preventScroll:true})
       window.scrollTo(0,0)
     }
-    lastPage = path
+    if(page==='tree' && detail && followPerson) showProfile()
+    else if(page==='tree' && detail && main.querySelector('.lineage,.match') && !sameChart)
+      main.querySelector('.node[aria-current]').scrollIntoView({block:'nearest'})
+    lastPage=path
   }
-  document.title = page === 'home' ? 'The Huston Family Archive'
-    : main.querySelector('h1').innerText + ' · Huston Family Archive'
+  followPerson=false
+  document.title=page==='home'?'The Huston Family Archive':
+    (main.querySelector('.profile h2')?.innerText || main.querySelector('h1').innerText)+' · Huston Family Archive'
 }
-
-function draw(page,id,person) {
-  main.innerHTML = page === 'home' ? home() : page === 'tree' ? tree(id, person)
-    : page === 'story' ? story(id) : shelf(page,id)
+function draw(page,id,detail) {
+  const filter=k=>has(branches,k)?k:''
+  main.innerHTML=page==='home'?home():page==='tree'?tree(id,detail):page==='story'?story(id):
+    page==='people'?peoplePage(filter(id)):page==='timeline'?timeline(filter(id)):shelf(page,id,filter(detail))
+  if(page==='people') listPeople()
+  const current=page==='story'?'stories':page==='people'?'tree':page
   for (const link of document.querySelectorAll('nav a')) {
-    if (link.hash === '#' + (page === 'story' ? 'stories' : page)) link.setAttribute('aria-current','page')
+    if (link.hash==='#'+current) link.setAttribute('aria-current','page')
     else link.removeAttribute('aria-current')
   }
 }
-
+document.querySelector('.skip').onclick=e=>{e.preventDefault(); main.focus()}
+main.addEventListener('change', e=>{
+  if (e.target.matches('[data-nav]')) location.hash=e.target.value
+})
+main.addEventListener('input',e=>{if(e.target.matches('.name-find input')) listPeople()})
+document.addEventListener('click', e=>{
+  if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+  if(e.target.closest('[data-find]')) openSearch('Person')
+  if(e.target.closest('.to-chart')) {
+    const selected=main.querySelector('.node[aria-current]')
+    selected.focus({preventScroll:true})
+    selected.scrollIntoView({block:'center'})
+  }
+  const link=e.target.closest('a[href^="#tree/"]')
+  if(!link) return
+  followPerson=!link.closest('.tree-tabs,.families,.other-views') && !link.matches('.earlier,.tree-link')
+  if(link.hash===location.hash && followPerson) {
+    showProfile()
+    followPerson=false
+  }
+})
 // Keep the reader’s place in the page underneath an open scan.
 document.addEventListener('click', e => {
   const link = e.target.closest('a[href^="#record/"]')
