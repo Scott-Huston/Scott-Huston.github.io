@@ -45,9 +45,11 @@ function layoutFor(sheet) {
     const [first,second]=parents[parents[dad][0]]
     place(first,-stepX*3,-243)
     place(second,-stepX*3,-81)
-    const headings=['Today','Parents','Grandparents','Great-grandparents']
+    const headings=['Today',sheet==='scott'?'Parents & uncle':'Parents','Grandparents','Great-grandparents']
     headings.forEach((label,i)=>axis.push([-i*stepX,label]))
     if(sheet==='scott') {
+      place('terry-huston',-stepX,-235,'Uncle · Ron’s brother')
+      place('ron',-stepX,-89,'Father')
       stack(parents['carl-k'],-1020,162,162)
       // Fred appears twice in different records. There is no parent-child line across this gap.
       stack(['arthur','fred','edward'],-1510,81,162)
@@ -145,7 +147,11 @@ function scrapbookContent(layout) {
   const connections=lines.map(([a,b])=>{
     const p=cards.get(a), q=cards.get(b)
     const left=p.x+120, right=q.x-120, bend=(left+right)/2
-    return `<path data-parent="${a}" data-child="${b}" d="M${left} ${p.y} C${bend+24} ${p.y} ${bend-24} ${q.y} ${right} ${q.y}"/>`
+    // Join the siblings at their parents’ midpoint so the four lines share a fork.
+    const curve=b==='ron'||b==='terry-huston'
+      ? `Q${bend} ${p.y} ${bend} -162 Q${bend} ${q.y} ${right} ${q.y}`
+      : `C${bend+24} ${p.y} ${bend-24} ${q.y} ${right} ${q.y}`
+    return `<path data-parent="${a}" data-child="${b}" d="M${left} ${p.y} ${curve}"/>`
   }).join('')
   return `<svg class="connections" width="1" height="1" aria-hidden="true">${connections}</svg>
     ${layout.couples.map(([a,b])=>`<span class="married" aria-label="Married" style="left:${cards.get(a).x}px;top:${(cards.get(a).y+cards.get(b).y)/2}px">&amp;</span>`).join('')}

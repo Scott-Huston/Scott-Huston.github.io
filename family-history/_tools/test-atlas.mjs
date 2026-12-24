@@ -6,11 +6,11 @@ import {runInNewContext} from 'node:vm'
 const scripts=['collection.js','families.js','scrapbook.js','atlas.js']
 const source=scripts.map(file=>readFileSync(new URL('../'+file,import.meta.url),'utf8')).join('\n')
 const {records,linkedRecords,mappedRecords,places,person,ownerOf,layoutFor,mapItems,recordMapLink,sheetFor,
-  project,mapWidth,mapHeight,regionNames}=
+  project,mapWidth,mapHeight,regionNames,atCutoff}=
   runInNewContext(source+`
     const entries=Object.entries
     ;({records,linkedRecords,mappedRecords,places,person,ownerOf,layoutFor,mapItems,recordMapLink,sheetFor,
-      project,mapWidth,mapHeight,regionNames})
+      project,mapWidth,mapHeight,regionNames,atCutoff})
   `)
 const basemap=readFileSync(new URL('../maps/world.svg',import.meta.url),'utf8')
 assert.ok(basemap.includes(`viewBox="0 0 ${mapWidth} ${mapHeight}"`))
@@ -18,14 +18,28 @@ const europe=mapItems('scott').filter(item=>item.region==='europe')
 assert.deepEqual(Array.from(europe,item=>item.place),['alsace','gueterberg'])
 for(const {r} of europe)assert.ok(r.lead && r.reference && r.source[1])
 const sources=Object.keys({...records,...linkedRecords})
+const scott=mapItems('scott')
+const montana=scott.find(item=>item.people.includes('terry-huston'))
+assert.equal(montana.place,'missoula')
+assert.equal(montana.r.year,null)
+assert.equal(recordMapLink(montana.key),'#map/scott/terry-huston/scott/uncle/all')
+assert.ok(!atCutoff(montana,1957,2012) && atCutoff(montana,2012,2012))
+assert.equal(scott.find(item=>item.place==='missoula' && item.people.includes('harriette')).r.year,2012)
+assert.deepEqual(Array.from(scott.filter(item=>item.people.includes('terry')),item=>item.place),['ward','seattle'])
+assert.equal(scott.find(item=>item.place==='seattle').r.year,1957)
+const family=layoutFor('scott')
+for(const parent of ['dan','harriette']){
+  assert.ok(family.lines.some(([from,to])=>from===parent && to==='terry-huston'))
+}
+assert.ok(!family.lines.some(([from,to])=>from==='terry-huston' && to==='scott'))
 const mapped=new Set()
 for(const group of Object.keys(mappedRecords)){
   const items=mapItems(group)
-  const years=items.map(item=>item.r.year)
+  const years=items.map(item=>item.r.year).filter(Number.isInteger)
   assert.ok(years[0]<years.at(-1),group+' needs a range of dates')
   assert.equal(new Set(items.map(item=>item.key)).size,items.length)
   for(const {key,place,r,people,region} of items){
-    assert.ok(Number.isInteger(r.year),key)
+    assert.ok(Number.isInteger(r.year)||r.year===null && r.type==='Family account',key)
     assert.ok(places[place],place)
     assert.ok(regionNames[region],region)
     const {x,y}=project(...places[place].slice(2))
@@ -35,7 +49,7 @@ for(const group of Object.keys(mappedRecords)){
       assert.ok(person(id),id)
       const sheet=sheetFor(id)
       assert.ok(layoutFor(sheet).cards.has(id),id)
-      assert.equal(recordMapLink(key,id),['#map',group,id,sheet,key,r.year].join('/'))
+      assert.equal(recordMapLink(key,id),['#map',group,id,sheet,key,r.year??'all'].join('/'))
     }
     mapped.add(key)
   }

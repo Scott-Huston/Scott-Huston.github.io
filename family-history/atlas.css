@@ -5,23 +5,37 @@
 .basemap {position:absolute; width:11310px; max-width:none; height:7000px; transform-origin:0 0; pointer-events:none}
 .geography::after {content:''; position:absolute; inset:0; pointer-events:none; background:var(--paper),radial-gradient(#80643520 .7px,transparent 1px); background-size:168px 168px,6px 6px; box-shadow:inset 0 0 40px #6c471617}
 .place-names span {position:absolute; transform:translate(-50%,-50%); white-space:nowrap; font-size:11px; color:#776e58; font-weight:600; letter-spacing:.13em; pointer-events:none}
-.place-pin {position:absolute; z-index:1; color:var(--green); font-weight:600; width:1px; height:1px; line-height:1.15; text-align:left}
+.place-pin {position:absolute; color:var(--green); font-weight:600; width:1px; height:1px; line-height:1.15; text-align:left}
 .place-pin i {left:0; top:0}
-.place-pin i,.place-pin span {position:absolute; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 4px #43381d33}
+.place-pin i,.place-pin span {position:absolute; z-index:1; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 4px #43381d33}
 .place-pin i {width:17px; height:17px; transform:translate(-50%,-50%); border-radius:50%; background:currentColor; border:2px solid var(--page)}
-.place-pin:before {content:''; position:absolute; left:0; top:-1px; width:var(--leader); background:currentColor; height:2px; transform-origin:left; transform:rotate(var(--rotate))}
+.place-pin:before {content:''; position:absolute; left:0; top:-1px; width:var(--leader); background:currentColor; height:2px; transform-origin:left; transform:rotate(var(--rotate)); pointer-events:none}
 .place-pin span {gap:7px; transform:translateY(-50%); padding:8px 11px; white-space:nowrap; background:#fffdf7; border-radius:5px; font-size:15px}
-.place-pin span:after {content:'';position:absolute;inset:-5px -2px}
+.place-pin span:after {content:'';position:absolute;inset:-2px}
 .place-pin b {font-size:12px; border-radius:12px; background:#e7eade; min-width:19px; padding:3px; text-align:center}
 .place-pin b:empty {display:none}
-.place-pin[aria-pressed=true] {color:#954b24; z-index:2}
+.place-pin[aria-pressed=true] {color:#954b24}
+.place-pin[aria-pressed=true] i,.place-pin[aria-pressed=true] span {z-index:2}
 .place-pin[aria-pressed=true] i {box-shadow:0 0 0 5px #a5623535}
 .place-pin[aria-pressed=true] i:after {content:''; width:5px; height:5px; border-radius:50%; background:var(--page)}
 .place-pin[aria-pressed=true] span {background:#944b25; color:#fffefa}
 .place-pin[aria-pressed=true] b {background:#ffffff29}
-.place-pin:hover,.place-pin:focus-visible {z-index:3}
+.place-pin:hover i,.place-pin:focus-visible i {z-index:2}
 .place-pin:hover span {text-decoration:underline; text-underline-offset:3px}
 .place-pin:focus-visible span {outline:3px solid var(--ink); outline-offset:3px}
+.compact .place-pin i {width:11px; height:11px; border-width:1.5px}
+.compact .place-pin[aria-pressed=true] i {box-shadow:0 0 0 2px #a5623535}
+.compact .place-pin[aria-pressed=true] i:after {width:3px; height:3px}
+.compact .place-pin:before {height:1px; top:0}
+.dense .place-pin i {width:8px; height:8px; border-width:1px}
+.compact .place-pin span {padding:6px 8px; font-size:13px; gap:5px}
+.compact .place-pin b {padding:2px; min-width:16px; font-size:11px}
+@media(max-width:720px), (max-height:540px){
+  .compact .place-pin span {padding:5px; font-size:12px; gap:3px}
+  .compact .place-pin span:after {inset:-1px}
+  .dense .place-pin span {padding:4px 5px; font-size:11px; min-height:24px}
+  .dense .place-pin b {font-size:10px; min-width:14px}
+}
 .region-choice,.atlas-zoom {display:flex; align-items:center; gap:2px; position:absolute; z-index:3; background:#fffcf6; border:1px solid #cbc5b4; border-radius:9px; box-shadow:0 2px 7px #493a2017; padding:3px}
 .region-choice {left:50%; top:16px; transform:translateX(-50%)}
 .region-choice button {padding:7px 16px; font-size:14px; white-space:nowrap; font-weight:550; border-radius:6px}
@@ -39,7 +53,7 @@
 .place-caution strong {display:block; margin-bottom:3px}
 .place-reference {margin-top:20px; padding-top:16px; border-top:1px solid var(--rule); font-size:14px; line-height:1.5}
 .place-reference a {margin-top:10px; font-size:14px; width:fit-content}
-.place-page .origin,.place-page .origin h2,.place-page .origin+.place-feature h3 {max-width:none}
+.place-page .origin,.place-page .text-only h2,.place-page .text-only~.place-feature h3 {max-width:none}
 .place-feature {margin:14px 0 10px}
 .place-feature .keepsake {display:block; position:relative; transform:rotate(-2deg); width:89%; max-width:295px; padding:10px; margin:24px auto 26px; background:white}
 .place-feature .keepsake:hover {transform:rotate(0deg) scale(1.025)}
@@ -133,7 +147,7 @@
 .place-trail a {border-top:1px solid var(--rule)}
 .place-trail a:hover {color:var(--warm)}
 .place-trail .icon {margin-left:auto}
-.place-trail time {color:var(--warm); font-variant-numeric:tabular-nums}
+.place-trail a span {color:var(--warm); font-variant-numeric:tabular-nums}
 .kinship {font-size:14px; color:var(--body); margin-top:6px}
 .kinship .trail {padding-top:3px; color:var(--green)}
 .record-place {padding-bottom:0; color:var(--green)}
