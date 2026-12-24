@@ -177,3 +177,10 @@
   .region-choice {top:5px; padding:2px}
   .region-choice button {padding:4px 9px; font-size:12px}
 }
+
+/* Preserve individual place labels on the crowded research map. */
+.pins.crowded .place-pin span {padding:2px 4px; min-height:21px; font-size:11px; gap:3px}
+.pins.crowded .place-pin b {font-size:10px; min-width:13px; padding:1px}
+@media (max-width:720px) and (min-height:481px) {
+  .atlas[data-group=leads] .atlas-chart {flex-basis:min(max(266px,53%),calc(100% - 90px))}
+}

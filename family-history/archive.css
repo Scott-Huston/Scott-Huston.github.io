@@ -513,3 +513,18 @@ figure .pic-huwei img {width:100%; filter:none}
 @media(prefers-reduced-motion:reduce) {
   * {transition:none !important; animation:none !important}
 }
+
+.new-research {line-height:1.6; margin:-6px 0 22px; color:var(--body)}
+.new-research a {display:inline-flex; align-items:center; gap:5px; color:var(--green); margin-right:12px}
+.new-research a:hover {text-decoration:underline}
+.new-research .icon {width:17px}
+
+.pic-boarding,.pic-sarah-bruner,.pic-west-children {--w:218%; --x:16%; --y:24%}
+.pic-pacific {--w:213%; --x:17%; --y:37%}
+.pic-wayne,.pic-milton,.pic-bruner,.pic-west-salem {--w:219%; --x:19%; --y:88%}
+.pic-harford {--w:217%; --x:87%; --y:68%}
+.pic-austin-will {--w:135%; --x:18%; --y:34%}
+.pic-austin-license {--w:152%; --x:53%; --y:74%}
+.pic-hughston-license {--w:162%; --x:66%; --y:53%}
+.pic-pacific-directory,.pic-leroy {--w:227%; --x:88%; --y:49%}
+.pic-hope,.pic-postmaster {--w:155%; --x:20%; --y:80%}

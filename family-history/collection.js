@@ -121,7 +121,7 @@ const records = {
   smith: {
     title: 'Eight Hustons in Smith Center', type: 'Census', year: 1900,
     source: 'U.S. census, Smith County, Kansas, district 165, sheet 1A', url: 'https://archive.org/details/12thcensusofpopu501unit/page/n258/mode/1up',
-    note: 'Start on line 40 and read through line 47. The occupation column describes Howard’s work in two words, “Peddling Medicine.”'
+    note: 'On line 40 look for “Peddling Medicine.” The birthplace columns give Maryland for both of Howard’s parents. The earlier censuses give New Jersey for Paul, his likely father.'
   },
   children: {
     title: 'The youngest Hustons', type: 'Census', year: 1900,
@@ -389,8 +389,8 @@ const branches = {
     note: 'The 1900 census lists these six children of Howard. The family’s connection to Scott is unconfirmed. The boy closest in age to George Dewey is listed as Frank D. in both the schedule and its index.',
     rows: [
       {pair: [
-        ['howard','Howard Huston','Born 1857','Howard was born in Ohio. At age 43, he sold medicine in Kansas. He and Sarah told the census taker they had been married sixteen years.','smith'],
-        ['sarah','Sarah B. Huston','Born 1861','Sarah was born in Illinois. She reported that both her parents were born in North Carolina. The census gives no maiden name.','howard']
+        ['howard','Howard Huston','Born 1857','Three censuses give Ohio as Howard’s birthplace. In 1900 the Kansas medicine seller’s entry gives Maryland for both parents. Paul, his likely father, appears as New Jersey-born in 1860 and 1870.','smith'],
+        ['sarah','Sarah B. Huston','Born 1861','Sarah was born in Illinois. She reported that both her parents were born in North Carolina. A nine-year-old Sarah in the Bruner household in 1870 fits those clues. The Kansas census gives no maiden name.','howard']
       ]},
       {siblings: [
         ['margie','Margie A. Huston','Age 12 in 1900','The oldest daughter’s name is faint on line 42. The index card helps with the reading of Margie A.','howard'],

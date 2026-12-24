@@ -3,13 +3,15 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 
-const scripts=['collection.js','families.js','scrapbook.js','atlas.js']
+const scripts=['collection.js','studies.js','families.js','scrapbook.js','atlas.js']
 const source=scripts.map(file=>readFileSync(new URL('../'+file,import.meta.url),'utf8')).join('\n')
 const {records,linkedRecords,mappedRecords,places,person,ownerOf,layoutFor,mapItems,recordMapLink,sheetFor,
+  namesOnly,mediaFor,dateFor,directoryEntries,sheets,
   project,mapWidth,mapHeight,regionNames,atCutoff}=
   runInNewContext(source+`
     const entries=Object.entries
     ;({records,linkedRecords,mappedRecords,places,person,ownerOf,layoutFor,mapItems,recordMapLink,sheetFor,
+      namesOnly,mediaFor,dateFor,directoryEntries,sheets,
       project,mapWidth,mapHeight,regionNames,atCutoff})
   `)
 const basemap=readFileSync(new URL('../maps/world.svg',import.meta.url),'utf8')
@@ -39,6 +41,29 @@ for(const parent of ['dan','harriette']){
   assert.ok(family.lines.some(([from,to])=>from===parent && to==='terry-huston'))
 }
 assert.ok(!family.lines.some(([from,to])=>from==='terry-huston' && to==='scott'))
+for(const [parent,children] of Object.entries({
+  'terry-huston':['tassie','tarra'],dale:['josh','jenna'],randy:['brett','kayla'],
+  deborah:['selina'],delila:['jeff','casey']
+})){
+  for(const child of children){
+    assert.ok(namesOnly.has(child))
+    assert.deepEqual(Array.from(family.lines.filter(([,to])=>to===child),line=>line[0]),[parent])
+    assert.equal(family.cards.get(child).x,family.cards.get('scott').x)
+  }
+}
+const leads=layoutFor('smith')
+assert.ok(leads.lines.some(([a,b,kind])=>a==='paul-ohio' && b==='howard' && kind==='possible'))
+assert.ok(!leads.lines.some(([,child])=>['waterford','daniel'].includes(child)))
+assert.ok(!leads.cards.has('dewey'))
+const allCards=Object.keys(sheets).flatMap(sheet=>[...layoutFor(sheet).cards.keys()])
+assert.deepEqual(allCards.sort(),Array.from(directoryEntries,p=>p.id).sort())
+assert.equal(new Set(allCards).size,allCards.length)
+for(const id of namesOnly){
+  const p=person(id)
+  assert.equal(dateFor(p),'',id)
+  assert.equal(mediaFor(p).length,0,id)
+  assert.doesNotMatch(p.label+' '+p.bio,/\d{4}|@|https?:/i,id)
+}
 const mapped=new Set()
 for(const group of Object.keys(mappedRecords)){
   const items=mapItems(group)
@@ -54,6 +79,7 @@ for(const group of Object.keys(mappedRecords)){
     assert.ok(people.length,key+' needs a person in this group')
     for(const id of people){
       assert.ok(person(id),id)
+      assert.ok(!namesOnly.has(id),id+' has a map record')
       const sheet=sheetFor(id)
       assert.ok(layoutFor(sheet).cards.has(id),id)
       assert.equal(recordMapLink(key,id),['#map',group,id,sheet,key,r.year??'all'].join('/'))

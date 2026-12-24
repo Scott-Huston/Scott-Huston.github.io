@@ -269,3 +269,18 @@ main:has(.scrapbook),.album-body,.map {flex:1; min-height:0; min-width:0}
 @media(max-height:680px) {
   .overview:not(.tiny) .jumps {display:none}
 }
+
+/* Keep established branches distinct from research leads at every zoom. */
+.connections .possible {stroke-dasharray:8 6; stroke:#a17c53}
+.connections .reported {stroke-dasharray:2 5; stroke-linecap:round}
+.node.kin:not(.root) .slip {min-height:80px; padding:9px 11px; gap:9px}
+.kin:not(.root) .slip strong {font-size:20px}
+.kin:not(.root) .slip small {margin-top:2px}
+.node.cousin .slip {min-height:54px; padding:5px 12px; gap:10px}
+.node.cousin .slip:before {display:none}
+.node.cousin .monogram {width:36px; height:36px; font-size:17px}
+.cousin .label {display:flex; align-items:center; justify-content:space-between}
+.cousin .label small {margin-top:0}
+.overview .cousin .label {justify-content:center}
+
+.paper:has(.cousin) .pressed {top:355px; left:-110px; width:105px}
