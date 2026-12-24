@@ -116,6 +116,10 @@ function routeLine(id) {
   return `<div class="trail" aria-label="Family path">${line.map(key=>
     `<a href="${pathTo(key)}" aria-label="${person(key).name}">${shortName(key)}</a>`).join(icon('next'))}</div>`
 }
+function relationshipTrail(id) {
+  if(!ancestry.has(id))return ''
+  return `<div class="kinship">${relation(id)}${routeLine(id)}</div>`
+}
 function via(id, label, note='') {
   return `<a class="via" href="${pathTo(id)}"><span>${label}${note?`<small>${note}</small>`:''}</span>${icon('right')}</a>`
 }
@@ -187,6 +191,7 @@ function profile(p) {
     <p>${p.bio}</p>
     ${caution?`<p class="research">${caution}</p>`:''}
     ${material.join('')}
+    ${placeTrail(id)}
     ${nextBranch(id)}
     <button class="to-chart" data-action="close" type="button">${icon('tree')}Back to tree</button>
   </aside>`

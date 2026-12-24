@@ -4,6 +4,8 @@ const finder = document.querySelector('#finder')
 const query = document.querySelector('#query')
 const results = document.querySelector('#results')
 const icons = {
+  play:'<path d="M6 4l13 8-13 8z" fill="currentColor"/>',
+  pause:'<path d="M8 5v14M16 5v14" stroke-width="3"/>',
   document:'<path d="M6 2h8l5 5v15H5V2h1zm8 0v6h5M9 12h6m-6 4h6"/>',
   picture:'<rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m3 19 6-6 3 3 5-6 5 6"/>',
   directory:'<circle cx="9" cy="7" r="3.6"/><path d="M2 20v-1a7 6 0 0 1 14 0v1m0-16a3.5 3.5 0 0 1 0 7m2 3q4 1 4 6"/>',
@@ -289,7 +291,8 @@ function familyPanel(id) {
   }
   return `<section class="family-panel" aria-label="${branches[branch].name} family tree">
     <a class="tree-link" href="${pathTo(key)}">${icon('tree')}View ${branches[branch].name} family tree</a>
-    ${routeLine(key)}${content}
+    ${relationshipTrail(key)}${content}
+    <a href="${recordMapLink(id)}" class="record-place">${icon('pin')}Show on map · ${records[id].year}</a>
     ${concerns[chartOf(key)] ? `<small class="lead-note">${concerns[chartOf(key)]}</small>` : ''}
   </section>`
 }
@@ -390,9 +393,10 @@ function showRecord(id) {
   const r=records[id]
   const storyKey=storyFor(id)
   const listing=main.querySelector('.profile') || main
-  const visible=main.querySelector('.hero') ? slides.map(s=>s[0]) :
-    [...new Set(Array.from(listing.querySelectorAll('a[href^="#record/"]'),a=>a.hash.split('/')[1]))]
-  const order=visible.length>1 && visible.includes(id) ? visible : Object.keys(records)
+  const mapped=album?.recordIds?.()
+  const visible=mapped || (main.querySelector('.hero') ? slides.map(s=>s[0]) :
+    [...new Set(Array.from(listing.querySelectorAll('a[href^="#record/"]'),a=>a.hash.split('/')[1]))])
+  const order=(mapped || visible.length>1) && visible.includes(id) ? visible : Object.keys(records)
   const current=order.indexOf(id)
   viewer.innerHTML=`<div class="bar"><h2 id="record-title" aria-live="polite">${r.title}</h2>
     <div class="paging">
@@ -423,6 +427,7 @@ function showRecord(id) {
   if(!viewer.open) viewer.showModal()
   refit=scanControls(id)
   for (const [selector,step] of [['.prev',-1],['.next',1]]) {
+    viewer.querySelector(selector).disabled=order.length===1
     viewer.querySelector(selector).onclick=()=>{
       history.replaceState(history.state,'','#record/'+order[(current+step+order.length)%order.length])
       render()
@@ -450,7 +455,7 @@ function render() {
     viewer.replaceChildren()
   }
   const page = section==='story' && has(stories,id)?'story':
-    ['tree','people','stories','records','timeline'].includes(section)?section:'home'
+    ['tree','map','people','stories','records','timeline'].includes(section)?section:'home'
   const path=location.hash || '#home'
   if (path!==lastPage) {
     const route=page==='tree'?treeRoute(id,detail):null
@@ -461,9 +466,8 @@ function render() {
       draw(page,id,detail,route)
       main.focus({preventScroll:true})
       window.scrollTo(0,0)
-      if(route) {
-        album=mountAlbum(route.sheet,!!wide)
-      }
+      if(route) album=mountAlbum(route.sheet,!!wide)
+      if(page==='map') album=mountAtlas(!!wide)
     }
     if(route) album.select(route.id, path.split('/')[3])
     lastPage=path
@@ -473,10 +477,10 @@ function render() {
 }
 function draw(page,id,detail,route) {
   const filter=k=>has(branches,k)?k:''
-  main.innerHTML=page==='home'?home():page==='tree'?tree(route):page==='story'?story(id):
+  main.innerHTML=page==='home'?home():page==='tree'?tree(route):page==='map'?atlas(id):page==='story'?story(id):
     page==='people'?peoplePage(filter(id)):page==='timeline'?timeline(filter(id)):shelf(page,id,filter(detail))
   if(page==='people') listPeople()
-  const current=page==='story'?'stories':page==='people'?'tree':page
+  const current=page==='story'?'stories':['people','map'].includes(page)?'tree':page
   for (const link of document.querySelectorAll('header nav a')) {
     if (link.hash==='#'+current) link.setAttribute('aria-current','page')
     else link.removeAttribute('aria-current')

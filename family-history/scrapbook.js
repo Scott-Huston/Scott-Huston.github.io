@@ -25,6 +25,12 @@ function layoutFor(sheet) {
   const stack=(ids,x,center,gap=160)=>ids.forEach((id,i)=>place(id,x,center+(i-(ids.length-1)/2)*gap))
   const connect=(from,to)=>lines.push([from,to])
   const print=(id,x,y,angle,caption)=>scraps.push({id,x,y,angle,caption})
+  // Keep each print beside its source's person even when the tree is rearranged.
+  function beside(id,dx,dy,angle,caption) {
+    const owner=ownerOf(id)
+    const {x,y}=cards.get(owner)
+    scraps.push({id,owner,x:x+dx,y:y+dy,angle,caption})
+  }
   const note=(x,y,title,text)=>notes.push({x,y,title,text})
   const gap=(x,y,text)=>gaps.push({x,y,text})
   const recent=sheet==='scott' || sheet==='caitlin'
@@ -51,13 +57,12 @@ function layoutFor(sheet) {
       gap(-1265,81,'Possible match')
       note(-1678,-239,'The two Freds','Fred C. may be Carl’s father Fredrick. The census names Charles as the boys’ father.')
       axis.push([-1510,'Sons in 1920'],[-1850,'Lake George'])
-      print('guards',-17,-205,5,'Kansas State, 1921')
-      print('karlsruhe',-16,206,-5,'Karlsruhe, 1930')
+      beside('guards',-245,0,-4,'Dewey · 1921')
+      beside('karlsruhe',-245,134,4,'Fredrick & Barbara · 1930')
       print('charles',-1850,235,-4,'Charles’s sons, 1920')
     } else {
-      print('house',-17,-205,5,'Gowdy homestead, 1919')
-      print('huwei',-16,206,-5,'Class 34, 1953')
-      note(-1020,154,'The Hsu family','The account goes back thirteen generations. We don’t yet know how it connects to Adelina’s parents.')
+      beside('huwei',-266,-8,-4,'Class 34 · 1953<br>Faces unidentified')
+      note(-1020,245,'The Hsu family','The link from the earlier line to Adelina’s parents remains open.')
       gap(-1265,154,'Link unknown')
       gap(-1265,-243,'Possible match')
       place('allen',-1510,-243)
@@ -74,10 +79,11 @@ function layoutFor(sheet) {
           place('yongqi',x,267)
           connect('qingjie','yongqi')
         }
-        if(id==='zhenhai') note(x,-84,'Adoption','Xu Zhenhai took Xu Qingjie as his heir.')
-        axis.push([x,i<4?'Gowdy & Hsu':'Hsu · Gen. '+(13-i)])
+        if(id==='zhenhai') note(x,-56,'Adoption','Xu Zhenhai took Xu Qingjie as his heir.')
+        axis.push([x,i<5?'Gowdy & Hsu':'Hsu · Gen. '+(13-i)])
       })
-      print('register',-3210,-164,4,'Guard register, 1906')
+      beside('house',-286,0,-4,'Another Gowdy farm<br>Published 1919')
+      beside('register',266,0,3,'Guard register · 1906')
     }
     for(const [child,pair] of Object.entries(parents)) {
       if(cards.has(child)) pair.forEach(id=>connect(id,child))
@@ -146,7 +152,7 @@ function scrapbookContent(layout) {
     ${gaps.map(({x,y,text})=>`<div class="missing" style="left:${x}px;top:${y}px"><span>${text}</span></div>`).join('')}
     ${notes.map(({x,y,title,text})=>`<div class="jot" style="left:${x}px;top:${y}px"><b>${title}</b>${text}</div>`).join('')}
     ${Array.from(cards,([id,point],i)=>cardMarkup(id,point,i)).join('')}
-    ${scraps.map(({id,x,y,angle,caption})=>`<a class="keepsake" aria-label="Open ${records[id].title}" aria-haspopup="dialog"
+    ${scraps.map(({id,x,y,angle,caption,owner})=>`<a class="keepsake" ${owner?`data-beside="${owner}"`:''} aria-label="Open ${records[id].title}. ${recordFamilies[id].context||''}" aria-haspopup="dialog"
       href="#record/${id}" draggable="false" style="left:${x}px;top:${y}px;--tilt:${angle}deg">
       ${crop(id,false)}<em>${caption}</em></a>`).join('')}
     ${layout.recent?'<img src="sprig.svg" alt="" class="pressed" draggable="false">':''}`
@@ -155,20 +161,28 @@ function scrapbookContent(layout) {
 function control(action, glyph, label, text='') {
   return `<button type="button" data-action="${action}" title="${label}" aria-label="${label}">${icon(glyph)}${text}</button>`
 }
+function albumHeader(sheet,onMap=false) {
+  const group=mapGroup(sheet)
+  return `<div class="album-head">
+    <h1>Family ${onMap?'map':'tree'}</h1>
+    <div class="view-choice" role="group" aria-label="Family view">
+      <a data-tree-view href="${sheets[sheet].hash}" ${onMap?'':'aria-current="page"'}>${icon('tree')}Tree</a>
+      <a data-map-view href="#map/${group}" ${onMap?'aria-current="page"':''}>${icon('pin')}Map</a>
+    </div>
+    <nav class="tree-tabs" aria-label="Family groups">${['scott','caitlin','smith'].map(k=>
+      `<a href="${onMap?'#map/'+mapGroup(k):sheets[k].hash}" ${group===mapGroup(k)?'aria-current="page"':''}>${k==='smith'?'Research leads':sheets[k].title}</a>`).join('')}</nav>
+    <div class="tree-actions">
+      <button data-find aria-label="Find a person" aria-haspopup="dialog">${icon('search')}<span>Find a person</span></button>
+      <a href="#people" class="directory-link" title="All people" aria-label="All people">${icon('directory')}</a>
+    </div>
+  </div>`
+}
 function tree({sheet}) {
   const recent=['scott','caitlin'].includes(sheet)
   const jumps = sheet==='caitlin' ? [['xizeng','Xu Xizeng'],['yongqi','Yongqi'],['carl','Gowdys'],['caitlin','Today']] :
     [['charles','Charles’s sons'],['dan','Grandparents'],['scott','Today']]
   return `<div class="scrapbook">
-    <div class="album-head">
-      <h1>Family tree</h1>
-      <nav class="tree-tabs" aria-label="Family groups">${['scott','caitlin','smith'].map(k=>
-        `<a href="${sheets[k].hash}" ${(sheet===k||(!recent&&k==='smith'))?'aria-current="page"':''}>${k==='smith'?'Research leads':sheets[k].title}</a>`).join('')}</nav>
-      <div class="tree-actions">
-        <button data-find aria-label="Find a person" aria-haspopup="dialog">${icon('search')}<span>Find a person</span></button>
-        <a href="#people" class="directory-link" title="All people" aria-label="All people">${icon('directory')}</a>
-      </div>
-    </div>
+    ${albumHeader(sheet)}
     ${recent?'':`<div class="lead-switch"><label class="select"><select aria-label="Research lead" data-nav>
       ${Object.entries(sheets).slice(2).map(([key,entry])=>`<option value="${entry.hash}" ${key===sheet?'selected':''}>${entry.title}</option>`).join('')}</select>${icon('down')}</label>
       <span>${concerns[sheet]}</span></div>`}
@@ -220,8 +234,9 @@ function mountAlbum(sheet,wide) {
     if (!layout.recent) return fit()
     // On narrow screens start with the youngest two or three generations.
     const count=w<650?2:w<1000?3:4
-    const scale=Math.max(.48,Math.min(w/(count*stepX-30),h/692,1.22))
-    camera={x:-stepX*(count-1)/2,y:0,scale}
+    const prints=sheet==='scott' && count===4 ? 220 : 0
+    const scale=Math.max(.48,Math.min(w/(count*stepX-30+prints),h/692,1.22))
+    camera={x:-(stepX*(count-1)+prints)/2,y:0,scale}
     paint()
   }
   function fit() {
@@ -302,6 +317,7 @@ function mountAlbum(sheet,wide) {
     }
   }
   function select(id,media) {
+    root.querySelector('[data-map-view]').href=mapLink(sheet,id)
     const old=selected
     if(old) nodes.get(old).removeAttribute('aria-current')
     if(!old && id) {
@@ -390,21 +406,31 @@ function mountAlbum(sheet,wide) {
     const link=e.target.closest('.node')
     if(link && e.target.matches(':focus-visible') && !pointers.size) bringIntoView(link.dataset.id)
   })
+  const pointers=paperGestures(map,pan,zoom,()=>camera.scale,dismiss)
+  return {sheet,select, destroy(){
+    resize.disconnect()
+    document.removeEventListener('keydown',keydown)
+    positions.set(sheet,selected && !movedWhileReading?beforeProfile:camera)
+  }}
+}
+
+// Both views use paper-space pan distances and screen-space zoom anchors.
+function paperGestures(map,pan,zoom,scale,dismiss) {
+  const pointers=new Map()
   map.addEventListener('wheel',e=>{
     e.preventDefault()
-    const unit=e.deltaMode===1?16:e.deltaMode===2?h:1
+    const unit=e.deltaMode===1?16:e.deltaMode===2?map.clientHeight:1
     if(!e.ctrlKey && (e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))) {
-      pan((e.deltaX||e.deltaY)*unit/camera.scale)
+      pan((e.deltaX||e.deltaY)*unit/scale())
       return
     }
     const box=map.getBoundingClientRect()
-    const factor=Math.exp(-limit(e.deltaY*unit*(e.ctrlKey ? .01 : .002),-.45,.45))
+    const factor=Math.exp(-Math.min(.45,Math.max(-.45,e.deltaY*unit*(e.ctrlKey ? .01 : .002))))
     zoom(factor,e.clientX-box.x,e.clientY-box.y)
   },{passive:false})
 
   // Start dragging on the paper or a card. Capture only when the finger
   // moves so a normal tap still follows the original link.
-  const pointers=new Map()
   let moved=false
   function gesture() {
     const [a,b]=pointers.values()
@@ -422,17 +448,15 @@ function mountAlbum(sheet,wide) {
     const prev=gesture()
     if(!moved && Math.hypot(e.clientX-prev.x,e.clientY-prev.y)<5) return
     moved=true
-    movedWhileReading=true
     map.setPointerCapture(e.pointerId)
     map.classList.add('panning')
     pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
     const now=gesture()
-    camera.x-=(now.x-prev.x)/camera.scale
-    camera.y-=(now.y-prev.y)/camera.scale
+    pan((prev.x-now.x)/scale(),(prev.y-now.y)/scale())
     if(prev.distance && now.distance) {
       const box=map.getBoundingClientRect()
       zoom(now.distance/prev.distance,now.x-box.x,now.y-box.y)
-    } else paint()
+    }
   }
   map.onpointerup=map.onpointercancel=map.onlostpointercapture=e=>{
     if(e.type==='lostpointercapture' && e.target!==map) return
@@ -443,12 +467,8 @@ function mountAlbum(sheet,wide) {
     if(moved && e.detail) {
       e.preventDefault()
       e.stopPropagation()
-    } else if(!e.target.closest('a,button')) dismiss()
+    } else if(!e.target.closest('a,button')) dismiss?.()
   },true)
   map.ondragstart=e=>e.preventDefault()
-  return {sheet,select, destroy(){
-    resize.disconnect()
-    document.removeEventListener('keydown',keydown)
-    positions.set(sheet,selected && !movedWhileReading?beforeProfile:camera)
-  }}
+  return pointers
 }
