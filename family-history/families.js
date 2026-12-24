@@ -63,8 +63,8 @@ const relations = {
 const relation = id => relations[id] || person(id).label
 // Birth years come from the family archive. A recorded age or event keeps its own label.
 const years = {
-  dewey:'1898–1929', velma:'1903–1995', greig:'Born 1938', terry:'1933–2024',
-  dan:'1928–2013', harriette:'Age 20 in 1950', 'carl-k':'Married 1953',
+  dewey:'1898–1929', velma:'1903–1995', greig:'Born 1938',
+  ...Object.fromEntries(Object.entries(tahoma).map(([id,entry])=>[id,lifeDates(entry,true)])),
   fredrick:'1903–1936', barbara:'1911–2004', charles:'1867–1920', minnie:'1870–1918',
   'older-fred':'1875–1926', martha:'Died 1926', john:'Born 1789',
   margie:'Born 1887', paul:'Born 1891', herbert:'Born 1893', 'young-howard':'Born 1894'
@@ -168,6 +168,8 @@ function mediaFor(p) {
   }
   const source=citations[p.id]
   if(source) files[source===collegeGroup?'picture':'document'].push({source})
+  const burial=tahoma[p.id]
+  if(burial) files.document.push({source:['Tahoma National Cemetery · '+burial.plot,vaMap(burial)]})
   for(const source of portraitsAtSource[p.id]||[]) files.picture.push({source})
   if(p.id==='harriette') files.document.push({source:['1950 census · Manhattan, sheet 29, line 9','https://nara-1950-census.s3.us-east-2.amazonaws.com/1950census/43290879-Kansas/43290879-Kansas-048098/43290879-Kansas-048098-0030.jpg']})
   if(p.story) reading.add(p.story)
@@ -177,7 +179,7 @@ function mediaFor(p) {
 function profile(p) {
   const id=p.id
   const caution = !ancestry.has(id) && concerns[chartOf(id)]
-  const date = dateFor(p)
+  const date = tahoma[id]?lifeDates(tahoma[id]):dateFor(p)
   const context = {neighbor:'Neighboring household',harrison:'Harrison research',smith:'Smith Center household',gowdy:'Gowdy family history',lineage:'Hsu family history'}
   const role = date===relation(id) ? context[chartOf(id)]||relation(id) : relation(id)
   const material=mediaFor(p).sort(([a],[b])=>Number(b==='book')-Number(a==='book')).map(([type,items])=>`<section tabindex="-1" data-media="${type}"><h3>${icon(type)}${mediaLabels[type]} <span>${items.length}</span></h3>

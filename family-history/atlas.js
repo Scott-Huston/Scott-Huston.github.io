@@ -10,6 +10,7 @@ const places={
   ward:['Ward Co.','North Dakota',-101.540537,48.216686],
   marquette:['Marquette','Michigan',-87.395833,46.550698],
   seattle:['Seattle','Washington',-122.33207,47.60621],
+  kent:['Kent','Washington',-122.093552,47.387128],
   missoula:['Missoula','Montana',-113.994,46.87215],
   xenia:['Xenia','Ohio',-83.940808,39.683133],
   oak:['Oak Park','Illinois',-87.78994,41.887164],
@@ -30,6 +31,7 @@ const mappedRecords={
     ward:['wedding'],
     marquette:['marquette'],
     seattle:['washington'],
+    kent:Object.keys(tahoma).map(id=>'tahoma-'+id),
     missoula:['buster','uncle'],
     alsace:['feist'],
     gueterberg:['franz']
@@ -48,6 +50,12 @@ const mappedRecords={
   }
 }
 const linkedRecords={
+  ...Object.fromEntries(Object.entries(tahoma).map(([id,entry])=>['tahoma-'+id,{
+    title:entry.name,type:'Cemetery record',year:Number(entry.death.slice(0,4)),people:[id],
+    source:['VA cemetery map',vaMap(entry)],archive:['VA Nationwide Gravesite Locator','https://www.gravelocator.cem.va.gov/ngl/'],
+    note:`${lifeDates(entry)}. ${entry.note}`,
+    reference:`Tahoma National Cemetery · ${entry.plot}. The pin marks the cemetery. The timeline uses the year of death. Search the VA locator for ${entry.name} to see the full entry.`
+  }])),
   washington:{title:'A job on the fourth day',type:'Family memoir',year:1957,people:['terry','carl-k'],
     note:'In October 1957, Terry and Carl Kriedeman left North Dakota for the Seattle area. On their fourth day, Terry urged Carl to ask about work at a gas station. Someone up the road on Des Moines Way needed help. Carl kept that job for nine years.',
     reference:'Theresa “Terry” Kriedeman, family memoir, p. 22. The Seattle pin represents the family’s move to south King County.'},
@@ -494,7 +502,7 @@ function placeCanvas(root,map,group,items,choosePlace,onOverview) {
     // At world scale fan crowded labels outwards in geographic order.
     // These are preferences only. A nearby free spot takes precedence.
     const directions={
-      seattle:[-1,-.5],missoula:[-1,1],ward:[-.8,-2],mchenry:[.7,-1.3],
+      seattle:[-1,-.5],kent:[-1,1],missoula:[-1,2],ward:[-.8,-2],mchenry:[.7,-1.3],
       marquette:[1,0],manhattan:[.8,1],norman:[-.6,2],
       alsace:[1,.7],gueterberg:[1,-.8],lake:[-.5,-1],fayetteville:[-.4,1]
     }

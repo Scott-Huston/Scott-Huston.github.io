@@ -294,7 +294,7 @@ const generations = {
   'terry-huston': ['Terry Huston','Paternal uncle','Terry was Ron Huston’s brother and a son of Dan E. Huston and Harriette Otwell. The family remembers him living near Missoula, Montana.'],
   dorinda: ['Dorinda Kriedeman','Mother','Dorinda is Scott’s mother and the daughter of Carl and Theresa “Terry” Kriedeman.'],
   dan: ['Dan E. Huston','Paternal grandfather','Dan is Ron’s father. The family identifies George Dewey Huston and Velma Good Huston as Dan’s parents.'],
-  harriette: ['Harriette Otwell','Paternal grandmother','Harriette is Ron’s mother. She and Dan appear side by side in the 1949 Kansas State yearbook, tenth and eleventh from the left in the front row of the lower photo.'],
+  harriette: ['Harriette “Ree” Otwell','Paternal grandmother','Harriette Irene Otwell was Ron’s mother. She and Dan sit side by side in the 1949 Kansas State yearbook, tenth and eleventh from the left in the front row of the lower photo. She later published a children’s book as Harriette Ree Huston.'],
   'carl-k': ['Carl Kriedeman','Maternal grandfather','Carl is Dorinda’s father. The family identifies Fredrick Kriedeman and Barbara Bachmeier as Carl’s parents. The Fred C. on the 1920 card is a probable match for Fredrick.'],
   terry: ['Theresa “Terry” Kriedeman','Maternal grandmother','Terry is Dorinda’s mother. Her marriage to Carl Kriedeman appears in the North Dakota index under the name Theresa Dosch.']
 }
@@ -302,6 +302,24 @@ const collegeGroup = ['Dan and Harriette · 1949 yearbook, p. 220','https://arch
 const marriageIndex = ['Carl and Terry · North Dakota marriage index','https://statemuseum.nd.gov/marriages/details?UNIQUE%20ID=7ef6186bfd2f11f19bbb00224843a3b6']
 const grandparentsSources = {
   dan:collegeGroup, harriette:collegeGroup, 'carl-k':marriageIndex, terry:marriageIndex
+}
+
+// VA Nationwide Gravesite Locator, Tahoma National Cemetery. The named
+// maps show the plots. The search entries supply dates, service and spouses.
+const tahoma = {
+  dan:{name:'Dan E. Huston',birth:'1928-07-28',death:'2013-04-05',map:8883679,plot:'Section A, row A, site 94',
+    note:'The VA lists Dan as a U.S. Army private first class during the World War II period. He shares a site with his wife, Ree.'},
+  'carl-k':{name:'Carl Kriedeman',birth:'1930-07-11',death:'2017-11-09',map:9600774,plot:'Section 3A, row A, site 40',
+    note:'The VA lists Carl as a U.S. Army corporal during the Korean War period. He shares a site with his wife, Terry.'},
+  harriette:{name:'Harriette Ree Huston',birth:'1929-10-13',death:'2024-04-01',map:10893919,plot:'Section A, row A, site 94',
+    note:'The VA names Dan E. Huston as Ree’s husband. Their records give the same site. Her college records list her as Harriette Irene Otwell.'},
+  terry:{name:'Theresa Kriedeman',birth:'1933-07-24',death:'2024-10-19',map:11008858,plot:'Section 3A, row A, site 40',
+    note:'The VA names Carl Kriedeman as Terry’s husband. They share a site here. Their 1953 marriage record in Ward County, North Dakota, lists her as Theresa Dosch.'}
+}
+const vaMap=entry=>'https://www.gravelocator.cem.va.gov/ngl/NGLMap?ID='+entry.map
+function lifeDates(entry,short=false) {
+  return [entry.birth,entry.death].map(date=>short?date.slice(0,4):
+    new Date(date).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'})).join(short?'–':' – ')
 }
 
 // Sibling groups show the children in a particular source. A "match" row compares
